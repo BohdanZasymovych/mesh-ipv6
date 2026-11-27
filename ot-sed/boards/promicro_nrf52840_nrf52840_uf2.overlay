@@ -1,0 +1,15 @@
+/* Trigger input: P0.17 (Pro Micro D2), connect to GND to trigger */
+/ {
+	sed_keys {
+		compatible = "gpio-keys";
+
+		sed_trigger: sed_trigger {
+			gpios = <&gpio0 17 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "SED trigger";
+		};
+	};
+
+	aliases {
+		sed-trigger = &sed_trigger;
+	};
+};
