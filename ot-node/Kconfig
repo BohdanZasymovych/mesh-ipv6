@@ -43,3 +43,12 @@ config OT_NODE_MONITOR_SWEEP_INTERVAL_SEC
 	default 30
 	range 5 3600
 	depends on OT_NODE_MONITOR
+
+config OT_NODE_MONITOR_LINE_MAX
+	int "Maximum length of one monitor output line in bytes"
+	default 2048
+	range 128 8192
+	depends on OT_NODE_MONITOR
+	help
+	  Size of the buffer one JSON line is built in. Longer lines are dropped
+	  with a warning, never sent half-finished.

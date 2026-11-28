@@ -1,6 +1,8 @@
 #include "monitor.h"
+#include <stdarg.h>
 #include <string.h>
 #include <zephyr/kernel.h>
+#include <zephyr/sys/printk.h>
 #include <zephyr/sys/util.h>
 #include <zephyr/logging/log.h>
 #include <openthread.h>
@@ -9,6 +11,7 @@
 #include <openthread/thread_ftd.h>
 #include <openthread/netdiag.h>
 #include <openthread/ip6.h>
+#include <openthread/link.h>
 
 // 2 hex characters per byte + terminating '\0'
 #define EXT_ADDR_STR_LEN (OT_EXT_ADDRESS_SIZE * 2 + 1)
@@ -35,7 +38,23 @@ typedef struct {
     otNetworkDiagChildEntry children[MON_MAX_DIAG_CHILDREN];
 } mon_node_report;
 
+/*
+ * Minimal JSON line writer: appends formatted text to a fixed buffer.
+ * Once something does not fit, `overflow` is set and all further appends are ignored.
+ * Strings written into lines are only hex digits, role names and mode letters, so no escaping is needed.
+ * Anything with free text (e.g. a vendor name) would have to be escaped first.
+ */
+struct json_writer {
+    char* buf;
+    size_t size;   /* total buffer size */
+    size_t pos;    /* chars written so far */
+    bool overflow; /* set once anything did not fit */
+};
+
 LOG_MODULE_REGISTER(monitor, CONFIG_OT_NODE_MONITOR_LOG_LEVEL);
+
+/* The readable table dumps exist only for debugging; skip the work when debug logs are compiled out */
+#define MON_DEBUG_LOGS (CONFIG_OT_NODE_MONITOR_LOG_LEVEL >= LOG_LEVEL_DBG)
 
 
 static void poll_handler(struct k_work* work);
@@ -58,6 +77,19 @@ static void diagnostic_cb(otError error, otMessage* msg, const otMessageInfo* in
 /* Print one decoded diagnostic response. Prints only the parts present in report->have. */
 static void log_node_report(const mon_node_report* report, uint32_t seq);
 
+static void jw_init(struct json_writer* w, char* buf, size_t size);
+static void jw_append(struct json_writer* w, const char* fmt, ...) __printf_like(2, 3);
+
+static void encode_hello(struct json_writer* w);
+
+/* Caller must hold the OpenThread lock (openthread_mutex_lock). */
+static void encode_self(struct json_writer* w, otInstance* ot);
+static void encode_sweep(struct json_writer* w, uint32_t seq);
+static void encode_node(struct json_writer* w, const mon_node_report* report, uint32_t seq);
+
+/* Send one finished line to the host, or drop it if it overflowed. The only place that decides where lines go. */
+static void emit_line(const struct json_writer* w);
+
 
 static K_WORK_DELAYABLE_DEFINE(poll_work, poll_handler);
 
@@ -67,6 +99,18 @@ static struct openthread_state_changed_callback state_changed_cb = {
 
 static uint32_t sweep_seq;    /* number of the last sweep sent, 0 = none yet */
 static int64_t last_sweep_ms; /* uptime in ms when it was sent */
+
+/*
+ * One shared line buffer. Every encoder runs with the OpenThread lock held: poll_handler and
+ * monitor_init take it, diagnostic_cb runs inside OpenThread with it held.
+ * So two lines can never be encoded at the same time. Only use line_buf with the lock held.
+ */
+static char line_buf[CONFIG_OT_NODE_MONITOR_LINE_MAX];
+static uint32_t dropped_lines; /* lines that did not fit into line_buf */
+
+static bool is_attached(otDeviceRole role) {
+    return role == OT_DEVICE_ROLE_CHILD || role == OT_DEVICE_ROLE_ROUTER || role == OT_DEVICE_ROLE_LEADER;
+}
 
 
 /*
@@ -88,7 +132,7 @@ static void log_router_table(otInstance* ot) {
         if (otThreadGetRouterInfo(ot, i, &routerInfo) == OT_ERROR_NONE) {
             char ext[EXT_ADDR_STR_LEN];
 
-            LOG_INF("router id=%u rloc16=0x%04x next_hop=%u cost=%u lq_in=%u lq_out=%u age=%u link=%u ext=%s",
+            LOG_DBG("router id=%u rloc16=0x%04x next_hop=%u cost=%u lq_in=%u lq_out=%u age=%u link=%u ext=%s",
                     routerInfo.mRouterId, routerInfo.mRloc16, routerInfo.mNextHop, routerInfo.mPathCost,
                     routerInfo.mLinkQualityIn, routerInfo.mLinkQualityOut, routerInfo.mAge, routerInfo.mLinkEstablished,
                     ext_addr_to_str(&routerInfo.mExtAddress, ext, sizeof(ext)));
@@ -106,7 +150,7 @@ static void log_child_table(otInstance* ot) {
 
             char ext[EXT_ADDR_STR_LEN];
 
-            LOG_INF("child rloc16=0x%04x timeout=%u age=%u lq_in=%u avg_rssi=%d mode=%c%c%c ext=%s", childInfo.mRloc16,
+            LOG_DBG("child rloc16=0x%04x timeout=%u age=%u lq_in=%u avg_rssi=%d mode=%c%c%c ext=%s", childInfo.mRloc16,
                     childInfo.mTimeout, childInfo.mAge, childInfo.mLinkQualityIn, childInfo.mAverageRssi,
                     childInfo.mRxOnWhenIdle ? 'r' : '-', childInfo.mFullThreadDevice ? 'd' : '-',
                     childInfo.mFullNetworkData ? 'n' : '-', ext_addr_to_str(&childInfo.mExtAddress, ext, sizeof(ext)));
@@ -121,7 +165,7 @@ static void log_neighbor_table(otInstance* ot) {
     while (otThreadGetNextNeighborInfo(ot, &neighborInfoIter, &neighborInfo) == OT_ERROR_NONE) {
         char ext[EXT_ADDR_STR_LEN];
 
-        LOG_INF("neighbor %s rloc16=0x%04x age=%u avg_rssi=%d last_rssi=%d lq_in=%u ext=%s",
+        LOG_DBG("neighbor %s rloc16=0x%04x age=%u avg_rssi=%d last_rssi=%d lq_in=%u ext=%s",
                 neighborInfo.mIsChild ? "child" : "router", neighborInfo.mRloc16, neighborInfo.mAge,
                 neighborInfo.mAverageRssi, neighborInfo.mLastRssi, neighborInfo.mLinkQualityIn,
                 ext_addr_to_str(&neighborInfo.mExtAddress, ext, sizeof(ext)));
@@ -154,7 +198,12 @@ static void send_diagnostic_sweep(otInstance* ot) {
     if (err == OT_ERROR_NONE) {
         last_sweep_ms = now;
         sweep_seq = seq;
-        LOG_INF("sweep %u sent", sweep_seq);
+        LOG_DBG("sweep %u sent", sweep_seq);
+
+        struct json_writer w;
+        jw_init(&w, line_buf, sizeof(line_buf));
+        encode_sweep(&w, seq);
+        emit_line(&w);
     } else {
         LOG_ERR("sending sweep failed: %s", otThreadErrorToString(err));
     }
@@ -169,9 +218,9 @@ static void log_node_report(const mon_node_report* report, uint32_t seq) {
     if (report->have & MON_HAVE_EXT_ADDR) { ext_addr_to_str(&report->ext_addr, ext, sizeof(ext)); }
 
     if (have_rloc16) {
-        LOG_INF("sweep %u: node rloc16=0x%04x ext=%s type=%s", seq, report->rloc16, ext, is_child ? "child" : "router");
+        LOG_DBG("sweep %u: node rloc16=0x%04x ext=%s type=%s", seq, report->rloc16, ext, is_child ? "child" : "router");
     } else {
-        LOG_INF("sweep %u: node rloc16=? ext=%s", seq, ext);
+        LOG_DBG("sweep %u: node rloc16=? ext=%s", seq, ext);
     }
 
     if (report->have & MON_HAVE_ROUTE) {
@@ -181,20 +230,20 @@ static void log_node_report(const mon_node_report* report, uint32_t seq) {
             const otNetworkDiagRouteData* route = &report->route.mRouteData[i];
 
             if (have_rloc16 && !is_child && route->mRouterId == own_router_id) {
-                LOG_INF("  route to id=%u (self)", route->mRouterId);
+                LOG_DBG("  route to id=%u (self)", route->mRouterId);
                 continue;
             }
 
             const bool link = route->mLinkQualityIn > 0 || route->mLinkQualityOut > 0;
 
-            LOG_INF("  route to id=%u lq_in=%u lq_out=%u cost=%u%s%s", route->mRouterId, route->mLinkQualityIn,
+            LOG_DBG("  route to id=%u lq_in=%u lq_out=%u cost=%u%s%s", route->mRouterId, route->mLinkQualityIn,
                     route->mLinkQualityOut, route->mRouteCost, link ? " link" : "",
                     route->mRouteCost == 0 ? " unreachable" : "");
         }
     }
 
     if (report->have & MON_HAVE_CHILDREN) {
-        if (report->child_count == 0) { LOG_INF("  no children"); }
+        if (report->child_count == 0) { LOG_DBG("  no children"); }
 
         for (uint8_t i = 0; i < report->child_count; ++i) {
             const otNetworkDiagChildEntry* child = &report->children[i];
@@ -205,19 +254,170 @@ static void log_node_report(const mon_node_report* report, uint32_t seq) {
             const char mode_n = child->mMode.mNetworkData ? 'n' : '-';
 
             if (have_rloc16) {
-                LOG_INF("  child rloc16=0x%04x lq=%u timeout=%us mode=%c%c%c", report->rloc16 | child->mChildId,
+                LOG_DBG("  child rloc16=0x%04x lq=%u timeout=%us mode=%c%c%c", report->rloc16 | child->mChildId,
                         child->mLinkQuality, timeout_s, mode_r, mode_d, mode_n);
             } else {
-                LOG_INF("  child id=%u lq=%u timeout=%us mode=%c%c%c", child->mChildId, child->mLinkQuality, timeout_s,
+                LOG_DBG("  child id=%u lq=%u timeout=%us mode=%c%c%c", child->mChildId, child->mLinkQuality, timeout_s,
                         mode_r, mode_d, mode_n);
             }
         }
     }
 }
 
+static void jw_init(struct json_writer* w, char* buf, size_t size) {
+    w->buf = buf;
+    w->size = size;
+    w->pos = 0;
+    w->overflow = (size == 0);
+
+    if (size > 0) { buf[0] = '\0'; }
+}
+
+static void jw_append(struct json_writer* w, const char* fmt, ...) {
+    if (w->overflow) { return; }
+
+    va_list ap;
+    va_start(ap, fmt);
+    /* Returns the length the text would have, even if it did not fit */
+    const int ret = vsnprintk(w->buf + w->pos, w->size - w->pos, fmt, ap);
+    va_end(ap);
+
+    /* ret == remaining space is also an overflow: the terminating '\0' must fit too */
+    if (ret < 0 || (size_t) ret >= w->size - w->pos) {
+        w->overflow = true;
+        return;
+    }
+
+    w->pos += ret;
+}
+
+/* {"t":"hello","fw":"ot-node-monitor","poll":15,"sweep":20} */
+static void encode_hello(struct json_writer* w) {
+    jw_append(w, "{\"t\":\"hello\",\"fw\":\"ot-node-monitor\",\"poll\":%d,\"sweep\":%d}",
+              CONFIG_OT_NODE_MONITOR_INTERVAL_SEC, CONFIG_OT_NODE_MONITOR_SWEEP_INTERVAL_SEC);
+}
+
+/*
+ * {"t":"self","role":"leader","ext":"…","rloc16":"0x8c00","partition":823198216,"leader":35,
+ *  "neighbors":[{"rloc16":"0x8c01","ext":"…","child":true,"avg_rssi":-79,"last_rssi":-80,"lq_in":3,"age":0}]}
+ * rloc16, partition, leader and neighbors only while attached: when detached they are stale.
+ */
+static void encode_self(struct json_writer* w, otInstance* ot) {
+    const otDeviceRole role = otThreadGetDeviceRole(ot);
+    char ext[EXT_ADDR_STR_LEN];
+
+    jw_append(w, "{\"t\":\"self\",\"role\":\"%s\",\"ext\":\"%s\"", otThreadDeviceRoleToString(role),
+              ext_addr_to_str(otLinkGetExtendedAddress(ot), ext, sizeof(ext)));
+
+    if (is_attached(role)) {
+        jw_append(w, ",\"rloc16\":\"0x%04x\",\"partition\":%u,\"leader\":%u", otThreadGetRloc16(ot),
+                  otThreadGetPartitionId(ot), otThreadGetLeaderRouterId(ot));
+
+        jw_append(w, ",\"neighbors\":[");
+
+        otNeighborInfo info;
+        otNeighborInfoIterator iter = OT_NEIGHBOR_INFO_ITERATOR_INIT;
+        bool first = true;
+
+        while (otThreadGetNextNeighborInfo(ot, &iter, &info) == OT_ERROR_NONE) {
+            jw_append(w,
+                      "%s{\"rloc16\":\"0x%04x\",\"ext\":\"%s\",\"child\":%s,\"avg_rssi\":%d,\"last_rssi\":%d,"
+                      "\"lq_in\":%u,\"age\":%u}",
+                      first ? "" : ",", info.mRloc16, ext_addr_to_str(&info.mExtAddress, ext, sizeof(ext)),
+                      info.mIsChild ? "true" : "false", info.mAverageRssi, info.mLastRssi, info.mLinkQualityIn,
+                      info.mAge);
+            first = false;
+        }
+
+        jw_append(w, "]");
+    }
+
+    jw_append(w, "}");
+}
+
+/* {"t":"sweep","seq":3} */
+static void encode_sweep(struct json_writer* w, uint32_t seq) {
+    jw_append(w, "{\"t\":\"sweep\",\"seq\":%u}", seq);
+}
+
+/*
+ * {"t":"node","seq":3,"ext":"…","rloc16":"0x8c00","type":"router",
+ *  "routes":[{"id":55,"lq_in":2,"lq_out":2,"cost":2}],
+ *  "children":[{"id":1,"rloc16":"0x8c01","lq":3,"timeout":256,"mode":"rdn"}]}
+ * Same rules as log_node_report: a missing TLV means the key is left out, the self route is skipped,
+ * cost 0 means unreachable, LQ > 0 means a direct link.
+ */
+static void encode_node(struct json_writer* w, const mon_node_report* report, uint32_t seq) {
+    const bool have_rloc16 = (report->have & MON_HAVE_RLOC16) != 0;
+    const bool is_child = have_rloc16 && (report->rloc16 & MON_CHILD_ID_MASK) != 0;
+    const uint8_t own_router_id = report->rloc16 >> MON_ROUTER_ID_SHIFT;
+
+    jw_append(w, "{\"t\":\"node\",\"seq\":%u", seq);
+
+    if (report->have & MON_HAVE_EXT_ADDR) {
+        char ext[EXT_ADDR_STR_LEN];
+        jw_append(w, ",\"ext\":\"%s\"", ext_addr_to_str(&report->ext_addr, ext, sizeof(ext)));
+    }
+
+    if (have_rloc16) {
+        jw_append(w, ",\"rloc16\":\"0x%04x\",\"type\":\"%s\"", report->rloc16, is_child ? "child" : "router");
+    }
+
+    if (report->have & MON_HAVE_ROUTE) {
+        const uint8_t count = MIN(report->route.mRouteCount, ARRAY_SIZE(report->route.mRouteData));
+        bool first = true;
+
+        jw_append(w, ",\"routes\":[");
+
+        for (uint8_t i = 0; i < count; ++i) {
+            const otNetworkDiagRouteData* route = &report->route.mRouteData[i];
+
+            if (have_rloc16 && !is_child && route->mRouterId == own_router_id) { continue; }
+
+            jw_append(w, "%s{\"id\":%u,\"lq_in\":%u,\"lq_out\":%u,\"cost\":%u}", first ? "" : ",", route->mRouterId,
+                      route->mLinkQualityIn, route->mLinkQualityOut, route->mRouteCost);
+            first = false;
+        }
+
+        jw_append(w, "]");
+    }
+
+    if (report->have & MON_HAVE_CHILDREN) {
+        jw_append(w, ",\"children\":[");
+
+        for (uint8_t i = 0; i < report->child_count; ++i) {
+            const otNetworkDiagChildEntry* child = &report->children[i];
+            const uint32_t timeout_s = (child->mTimeout >= 4) ? BIT(child->mTimeout - 4) : 0;
+
+            jw_append(w, "%s{\"id\":%u", (i == 0) ? "" : ",", child->mChildId);
+
+            /* Child RLOC16 = parent RLOC16 with the child ID in the low bits */
+            if (have_rloc16) { jw_append(w, ",\"rloc16\":\"0x%04x\"", report->rloc16 | child->mChildId); }
+
+            jw_append(w, ",\"lq\":%u,\"timeout\":%u,\"mode\":\"%c%c%c\"}", child->mLinkQuality, timeout_s,
+                      child->mMode.mRxOnWhenIdle ? 'r' : '-', child->mMode.mDeviceType ? 'd' : '-',
+                      child->mMode.mNetworkData ? 'n' : '-');
+        }
+
+        jw_append(w, "]");
+    }
+
+    jw_append(w, "}");
+}
+
+static void emit_line(const struct json_writer* w) {
+    if (w->overflow) {
+        ++dropped_lines;
+        LOG_WRN("line longer than %u bytes, dropped (%u so far)", (unsigned int) w->size, dropped_lines);
+        return;
+    }
+
+    LOG_INF("%s", w->buf);
+}
+
 static void diagnostic_cb(otError error, otMessage* msg, const otMessageInfo* info, void* ctx) {
     if (error != OT_ERROR_NONE) {
-        LOG_ERR("Error while receiving network diagnostic response");
+        LOG_ERR("Error while receiving network diagnostic response: %s", otThreadErrorToString(error));
         return;
     }
 
@@ -225,7 +425,7 @@ static void diagnostic_cb(otError error, otMessage* msg, const otMessageInfo* in
 
     char peer[OT_IP6_ADDRESS_STRING_SIZE];
     otIp6AddressToString(&info->mPeerAddr, peer, sizeof(peer));
-    LOG_INF("sweep %u: response from %s", seq, peer);
+    LOG_DBG("sweep %u: response from %s", seq, peer);
 
     static otNetworkDiagTlv tlv;
     otNetworkDiagIterator networkDiagIter = OT_NETWORK_DIAGNOSTIC_ITERATOR_INIT;
@@ -235,7 +435,7 @@ static void diagnostic_cb(otError error, otMessage* msg, const otMessageInfo* in
 
     while (otThreadGetNextDiagnosticTlv(msg, &networkDiagIter, &tlv) == OT_ERROR_NONE) {
         const uint8_t tlvType = tlv.mType;
-        LOG_INF("  tlv type=%u", tlvType);
+        LOG_DBG("  tlv type=%u", tlvType);
 
         switch (tlvType) {
             case OT_NETWORK_DIAGNOSTIC_TLV_EXT_ADDRESS:
@@ -262,6 +462,11 @@ static void diagnostic_cb(otError error, otMessage* msg, const otMessageInfo* in
     }
 
     log_node_report(&report, seq);
+
+    struct json_writer w;
+    jw_init(&w, line_buf, sizeof(line_buf));
+    encode_node(&w, &report, seq);
+    emit_line(&w);
 }
 
 static void poll_handler(struct k_work* work) {
@@ -271,12 +476,19 @@ static void poll_handler(struct k_work* work) {
 
     const otDeviceRole role = otThreadGetDeviceRole(ot);
     const uint16_t rloc16 = otThreadGetRloc16(ot);
-    LOG_INF("role=%s, rloc=0x%04x", otThreadDeviceRoleToString(role), rloc16);
+    LOG_DBG("role=%s, rloc=0x%04x", otThreadDeviceRoleToString(role), rloc16);
 
-    if (role == OT_DEVICE_ROLE_CHILD || role == OT_DEVICE_ROLE_ROUTER || role == OT_DEVICE_ROLE_LEADER) {
-        log_router_table(ot);
-        log_child_table(ot);
-        log_neighbor_table(ot);
+    struct json_writer w;
+    jw_init(&w, line_buf, sizeof(line_buf));
+    encode_self(&w, ot);
+    emit_line(&w);
+
+    if (is_attached(role)) {
+        if (MON_DEBUG_LOGS) {
+            log_router_table(ot);
+            log_child_table(ot);
+            log_neighbor_table(ot);
+        }
         send_diagnostic_sweep(ot);
     }
 
@@ -292,6 +504,13 @@ static void on_state_changed(otChangedFlags flags, void* user_data) {
 
 int monitor_init(void) {
     LOG_INF("Monitor started");
+
+    openthread_mutex_lock();
+    struct json_writer w;
+    jw_init(&w, line_buf, sizeof(line_buf));
+    encode_hello(&w);
+    emit_line(&w);
+    openthread_mutex_unlock();
 
     const int err = openthread_state_changed_callback_register(&state_changed_cb);
 
