@@ -52,3 +52,12 @@ config OT_NODE_MONITOR_LINE_MAX
 	help
 	  Size of the buffer one JSON line is built in. Longer lines are dropped
 	  with a warning, never sent half-finished.
+
+config OT_NODE_MONITOR_TX_BUF_SIZE
+	int "Data port transmit buffer in bytes"
+	default 4096
+	range 512 32768
+	depends on OT_NODE_MONITOR
+	help
+	  Lines wait here until the USB driver takes them. A line that does not
+	  fit completely is dropped, so the host never receives half a line.

@@ -2,7 +2,11 @@
 #include <stdarg.h>
 #include <string.h>
 #include <zephyr/kernel.h>
+#include <zephyr/device.h>
+#include <zephyr/devicetree.h>
+#include <zephyr/drivers/uart.h>
 #include <zephyr/sys/printk.h>
+#include <zephyr/sys/ring_buffer.h>
 #include <zephyr/sys/util.h>
 #include <zephyr/logging/log.h>
 #include <openthread.h>
@@ -101,12 +105,26 @@ static uint32_t sweep_seq;    /* number of the last sweep sent, 0 = none yet */
 static int64_t last_sweep_ms; /* uptime in ms when it was sent */
 
 /*
- * One shared line buffer. Every encoder runs with the OpenThread lock held: poll_handler and
- * monitor_init take it, diagnostic_cb runs inside OpenThread with it held.
+ * One shared line buffer. Every encoder runs with the OpenThread lock held: poll_handler takes it,
+ * diagnostic_cb runs inside OpenThread with it held. (The hello line uses its own small buffer.)
  * So two lines can never be encoded at the same time. Only use line_buf with the lock held.
  */
 static char line_buf[CONFIG_OT_NODE_MONITOR_LINE_MAX];
-static uint32_t dropped_lines; /* lines that did not fit into line_buf */
+static uint32_t dropped_lines;
+
+/*
+ * Data port: second USB serial port (CDC ACM), defined in extra_conf/monitor.overlay.
+ * Lines go into tx_rb whole (or not at all); the UART callback moves bytes from there to the driver.
+ * tx_lock protects tx_rb between emit_line (puts) and the UART callback (gets).
+ */
+#if !DT_HAS_CHOSEN(ot_monitor_uart)
+#error "Monitor data port missing: build with -DEXTRA_DTC_OVERLAY_FILE=extra_conf/monitor.overlay"
+#endif
+
+static const struct device* const data_uart = DEVICE_DT_GET(DT_CHOSEN(ot_monitor_uart));
+RING_BUF_DECLARE(tx_rb, CONFIG_OT_NODE_MONITOR_TX_BUF_SIZE);
+static struct k_spinlock tx_lock;
+static bool host_connected; /* DTR state seen by the last emit_line */
 
 static bool is_attached(otDeviceRole role) {
     return role == OT_DEVICE_ROLE_CHILD || role == OT_DEVICE_ROLE_ROUTER || role == OT_DEVICE_ROLE_LEADER;
@@ -405,6 +423,70 @@ static void encode_node(struct json_writer* w, const mon_node_report* report, ui
     jw_append(w, "}");
 }
 
+/* True if a program on the host has the data port open. */
+static bool data_port_host_connected(void) {
+    uint32_t dtr = 0;
+
+    if (uart_line_ctrl_get(data_uart, UART_LINE_CTRL_DTR, &dtr) != 0) { return false; }
+
+    return dtr != 0;
+}
+
+/* Queue one whole line plus '\n'. Returns false (and queues nothing) if it does not fit completely. */
+static bool data_port_queue(const char* buf, size_t len) {
+    bool queued = false;
+    k_spinlock_key_t key = k_spin_lock(&tx_lock);
+
+    if (ring_buf_space_get(&tx_rb) >= len + 1) {
+        ring_buf_put(&tx_rb, (const uint8_t*) buf, len);
+        ring_buf_put(&tx_rb, (const uint8_t*) "\n", 1);
+        queued = true;
+    }
+
+    k_spin_unlock(&tx_lock, key);
+
+    /* Ask the driver to call data_uart_cb when it can take data. After the unlock, see data_uart_cb. */
+    if (queued) { uart_irq_tx_enable(data_uart); }
+
+    return queued;
+}
+
+/*
+ * Called by the CDC ACM driver when it can take more data (in this USB stack from a work queue,
+ * but written like an interrupt handler: no logging, no OpenThread calls, no waiting).
+ */
+static void data_uart_cb(const struct device* dev, void* user_data) {
+    ARG_UNUSED(user_data);
+
+    if (!uart_irq_update(dev)) { return; }
+
+    while (uart_irq_tx_ready(dev)) {
+        uint8_t* data;
+        k_spinlock_key_t key = k_spin_lock(&tx_lock);
+
+        /* Look at the next contiguous bytes without copying them */
+        const uint32_t len = ring_buf_get_claim(&tx_rb, &data, 64);
+
+        if (len == 0) {
+            ring_buf_get_finish(&tx_rb, 0);
+            /*
+             * Disable while still holding the lock: emit_line puts data under the same lock and enables
+             * only after it, so it can never be switched off right after new data was queued.
+             */
+            uart_irq_tx_disable(dev);
+            k_spin_unlock(&tx_lock, key);
+            return;
+        }
+
+        /* The driver may take fewer bytes than offered; remove only what it actually took */
+        const int sent = uart_fifo_fill(dev, data, len);
+        ring_buf_get_finish(&tx_rb, sent > 0 ? (uint32_t) sent : 0);
+        k_spin_unlock(&tx_lock, key);
+
+        if (sent <= 0) { break; }
+    }
+}
+
 static void emit_line(const struct json_writer* w) {
     if (w->overflow) {
         ++dropped_lines;
@@ -412,7 +494,37 @@ static void emit_line(const struct json_writer* w) {
         return;
     }
 
-    LOG_INF("%s", w->buf);
+    /* With debug logs on, the JSON is also visible on the shell port */
+    LOG_DBG("%s", w->buf);
+
+    /* Nobody has the port open: drop the line, so no stale lines arrive in a burst on the next connect */
+    if (!data_port_host_connected()) {
+        if (host_connected) {
+            host_connected = false;
+            /* Forget what was queued for the old connection */
+            k_spinlock_key_t key = k_spin_lock(&tx_lock);
+            ring_buf_reset(&tx_rb);
+            k_spin_unlock(&tx_lock, key);
+        }
+        return;
+    }
+
+    /* A program just opened the port: start its stream with a hello */
+    if (!host_connected) {
+        host_connected = true;
+
+        char hello_buf[96];
+        struct json_writer hello;
+        jw_init(&hello, hello_buf, sizeof(hello_buf));
+        encode_hello(&hello);
+
+        if (!hello.overflow) { (void) data_port_queue(hello.buf, hello.pos); }
+    }
+
+    if (!data_port_queue(w->buf, w->pos)) {
+        ++dropped_lines;
+        LOG_WRN("data port buffer full, line dropped (%u so far)", dropped_lines);
+    }
 }
 
 static void diagnostic_cb(otError error, otMessage* msg, const otMessageInfo* info, void* ctx) {
@@ -505,14 +617,19 @@ static void on_state_changed(otChangedFlags flags, void* user_data) {
 int monitor_init(void) {
     LOG_INF("Monitor started");
 
-    openthread_mutex_lock();
-    struct json_writer w;
-    jw_init(&w, line_buf, sizeof(line_buf));
-    encode_hello(&w);
-    emit_line(&w);
-    openthread_mutex_unlock();
+    if (!device_is_ready(data_uart)) {
+        LOG_ERR("Monitor data port %s not ready", data_uart->name);
+        return -ENODEV;
+    }
 
-    const int err = openthread_state_changed_callback_register(&state_changed_cb);
+    int err = uart_irq_callback_user_data_set(data_uart, data_uart_cb, NULL);
+
+    if (err) {
+        LOG_ERR("Failed to set data port callback: %d", err);
+        return err;
+    }
+
+    err = openthread_state_changed_callback_register(&state_changed_cb);
 
     if (err) {
         LOG_ERR("Failed to register state changed callback: %d", err);
