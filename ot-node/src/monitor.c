@@ -1,4 +1,5 @@
 #include "monitor.h"
+#include <string.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/util.h>
 #include <zephyr/logging/log.h>
@@ -11,6 +12,28 @@
 
 // 2 hex characters per byte + terminating '\0'
 #define EXT_ADDR_STR_LEN (OT_EXT_ADDRESS_SIZE * 2 + 1)
+
+// Max child entries a Child Table TLV can carry
+#define MON_MAX_DIAG_CHILDREN (OT_NETWORK_BASE_TLV_MAX_LENGTH / sizeof(otNetworkDiagChildEntry))
+
+/* Bits for report.have: which TLVs were present in the response */
+#define MON_HAVE_EXT_ADDR BIT(0)
+#define MON_HAVE_RLOC16   BIT(1)
+#define MON_HAVE_ROUTE    BIT(2)
+#define MON_HAVE_CHILDREN BIT(3)
+
+/* RLOC16 layout: bits 15..10 = router ID, bits 8..0 = child ID (0 for the router itself) */
+#define MON_ROUTER_ID_SHIFT 10
+#define MON_CHILD_ID_MASK   0x01ff
+
+typedef struct {
+    uint8_t have;
+    otExtAddress ext_addr;
+    uint16_t rloc16;
+    otNetworkDiagRoute route;
+    uint8_t child_count;
+    otNetworkDiagChildEntry children[MON_MAX_DIAG_CHILDREN];
+} mon_node_report;
 
 LOG_MODULE_REGISTER(monitor, CONFIG_OT_NODE_MONITOR_LOG_LEVEL);
 
@@ -31,6 +54,9 @@ static void log_neighbor_table(otInstance* ot);
 static void send_diagnostic_sweep(otInstance* ot);
 
 static void diagnostic_cb(otError error, otMessage* msg, const otMessageInfo* info, void* ctx);
+
+/* Print one decoded diagnostic response. Prints only the parts present in report->have. */
+static void log_node_report(const mon_node_report* report, uint32_t seq);
 
 
 static K_WORK_DELAYABLE_DEFINE(poll_work, poll_handler);
@@ -123,7 +149,7 @@ static void send_diagnostic_sweep(otInstance* ot) {
 
     const uint32_t seq = sweep_seq + 1;
 
-    otError err = otThreadSendDiagnosticGet(ot, &dst, tlvs, ARRAY_SIZE(tlvs), diagnostic_cb, (void*) seq);
+    otError err = otThreadSendDiagnosticGet(ot, &dst, tlvs, ARRAY_SIZE(tlvs), diagnostic_cb, (void*) (uintptr_t) seq);
 
     if (err == OT_ERROR_NONE) {
         last_sweep_ms = now;
@@ -131,6 +157,61 @@ static void send_diagnostic_sweep(otInstance* ot) {
         LOG_INF("sweep %u sent", sweep_seq);
     } else {
         LOG_ERR("sending sweep failed: %s", otThreadErrorToString(err));
+    }
+}
+
+static void log_node_report(const mon_node_report* report, uint32_t seq) {
+    const bool have_rloc16 = (report->have & MON_HAVE_RLOC16) != 0;
+    const bool is_child = have_rloc16 && (report->rloc16 & MON_CHILD_ID_MASK) != 0;
+    const uint8_t own_router_id = report->rloc16 >> MON_ROUTER_ID_SHIFT;
+
+    char ext[EXT_ADDR_STR_LEN] = "?";
+    if (report->have & MON_HAVE_EXT_ADDR) { ext_addr_to_str(&report->ext_addr, ext, sizeof(ext)); }
+
+    if (have_rloc16) {
+        LOG_INF("sweep %u: node rloc16=0x%04x ext=%s type=%s", seq, report->rloc16, ext, is_child ? "child" : "router");
+    } else {
+        LOG_INF("sweep %u: node rloc16=? ext=%s", seq, ext);
+    }
+
+    if (report->have & MON_HAVE_ROUTE) {
+        const uint8_t count = MIN(report->route.mRouteCount, ARRAY_SIZE(report->route.mRouteData));
+
+        for (uint8_t i = 0; i < count; ++i) {
+            const otNetworkDiagRouteData* route = &report->route.mRouteData[i];
+
+            if (have_rloc16 && !is_child && route->mRouterId == own_router_id) {
+                LOG_INF("  route to id=%u (self)", route->mRouterId);
+                continue;
+            }
+
+            const bool link = route->mLinkQualityIn > 0 || route->mLinkQualityOut > 0;
+
+            LOG_INF("  route to id=%u lq_in=%u lq_out=%u cost=%u%s%s", route->mRouterId, route->mLinkQualityIn,
+                    route->mLinkQualityOut, route->mRouteCost, link ? " link" : "",
+                    route->mRouteCost == 0 ? " unreachable" : "");
+        }
+    }
+
+    if (report->have & MON_HAVE_CHILDREN) {
+        if (report->child_count == 0) { LOG_INF("  no children"); }
+
+        for (uint8_t i = 0; i < report->child_count; ++i) {
+            const otNetworkDiagChildEntry* child = &report->children[i];
+
+            const uint32_t timeout_s = (child->mTimeout >= 4) ? BIT(child->mTimeout - 4) : 0;
+            const char mode_r = child->mMode.mRxOnWhenIdle ? 'r' : '-';
+            const char mode_d = child->mMode.mDeviceType ? 'd' : '-';
+            const char mode_n = child->mMode.mNetworkData ? 'n' : '-';
+
+            if (have_rloc16) {
+                LOG_INF("  child rloc16=0x%04x lq=%u timeout=%us mode=%c%c%c", report->rloc16 | child->mChildId,
+                        child->mLinkQuality, timeout_s, mode_r, mode_d, mode_n);
+            } else {
+                LOG_INF("  child id=%u lq=%u timeout=%us mode=%c%c%c", child->mChildId, child->mLinkQuality, timeout_s,
+                        mode_r, mode_d, mode_n);
+            }
+        }
     }
 }
 
@@ -149,9 +230,38 @@ static void diagnostic_cb(otError error, otMessage* msg, const otMessageInfo* in
     static otNetworkDiagTlv tlv;
     otNetworkDiagIterator networkDiagIter = OT_NETWORK_DIAGNOSTIC_ITERATOR_INIT;
 
+    static mon_node_report report;
+    memset(&report, 0, sizeof(report));
+
     while (otThreadGetNextDiagnosticTlv(msg, &networkDiagIter, &tlv) == OT_ERROR_NONE) {
-        LOG_INF("  tlv type=%u", tlv.mType);
+        const uint8_t tlvType = tlv.mType;
+        LOG_INF("  tlv type=%u", tlvType);
+
+        switch (tlvType) {
+            case OT_NETWORK_DIAGNOSTIC_TLV_EXT_ADDRESS:
+                report.have |= MON_HAVE_EXT_ADDR;
+                report.ext_addr = tlv.mData.mExtAddress;
+                break;
+            case OT_NETWORK_DIAGNOSTIC_TLV_SHORT_ADDRESS:
+                report.have |= MON_HAVE_RLOC16;
+                report.rloc16 = tlv.mData.mAddr16;
+                break;
+            case OT_NETWORK_DIAGNOSTIC_TLV_ROUTE:
+                report.have |= MON_HAVE_ROUTE;
+                report.route = tlv.mData.mRoute;
+                break;
+            case OT_NETWORK_DIAGNOSTIC_TLV_CHILD_TABLE: {
+                report.have |= MON_HAVE_CHILDREN;
+                const uint8_t n = MIN(tlv.mData.mChildTable.mCount, MON_MAX_DIAG_CHILDREN);
+                report.child_count = n;
+                memcpy(report.children, tlv.mData.mChildTable.mTable, n * sizeof(report.children[0]));
+                break;
+            }
+            default: break;
+        }
     }
+
+    log_node_report(&report, seq);
 }
 
 static void poll_handler(struct k_work* work) {
