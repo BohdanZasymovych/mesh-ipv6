@@ -17,12 +17,33 @@ LOG_MODULE_REGISTER(sed_shell, CONFIG_OT_SED_LOG_LEVEL);
 
 #define SETTINGS_ROOT       "sed"
 #define SETTINGS_KEY_TARGET SETTINGS_ROOT "/target"
+#define SETTINGS_KEY_TYPE   SETTINGS_ROOT "/type"
+#define SETTINGS_KEY_BOOT   SETTINGS_ROOT "/boot"
 #define PERIOD_MAX_S        86400
+
+static uint32_t boot_count;
+
+static int load_type(size_t len, settings_read_cb read_cb, void* cb_arg) {
+    uint8_t con;
+
+    if (len != sizeof(con) || read_cb(cb_arg, &con, sizeof(con)) != sizeof(con)) return -EINVAL;
+    heartbeat_set_confirmable(con);
+    return 0;
+}
+
+static int load_boot(size_t len, settings_read_cb read_cb, void* cb_arg) {
+    if (len != sizeof(boot_count) || read_cb(cb_arg, &boot_count, sizeof(boot_count)) != sizeof(boot_count)) {
+        return -EINVAL;
+    }
+    return 0;
+}
 
 static int settings_set(const char* name, size_t len, settings_read_cb read_cb, void* cb_arg) {
     char addr[OT_IP6_ADDRESS_STRING_SIZE];
     ssize_t n;
 
+    if (settings_name_steq(name, "type", NULL)) return load_type(len, read_cb, cb_arg);
+    if (settings_name_steq(name, "boot", NULL)) return load_boot(len, read_cb, cb_arg);
     if (!settings_name_steq(name, "target", NULL)) return -ENOENT;
     if (len >= sizeof(addr)) return -EINVAL;
 
@@ -44,7 +65,16 @@ int sed_settings_load(void) {
     int ret = settings_subsys_init();
 
     if (ret == 0) ret = settings_load_subtree(SETTINGS_ROOT);
-    if (ret != 0) LOG_ERR("Loading settings failed: %d", ret);
+    if (ret != 0) {
+        LOG_ERR("Loading settings failed: %d", ret);
+        return ret;
+    }
+
+    boot_count++;
+    heartbeat_set_boot(boot_count);
+    ret = settings_save_one(SETTINGS_KEY_BOOT, &boot_count, sizeof(boot_count));
+    if (ret != 0) LOG_ERR("Saving boot counter failed: %d", ret);
+    LOG_INF("Boot %u", (unsigned int) boot_count);
     return ret;
 }
 
@@ -90,6 +120,37 @@ static int cmd_period(const struct shell* sh, size_t argc, char** argv) {
     return 0;
 }
 
+static int cmd_type(const struct shell* sh, size_t argc, char** argv) {
+    struct heartbeat_status st;
+    uint8_t con;
+    int ret;
+
+    if (argc == 1) {
+        heartbeat_get_status(&st);
+        shell_print(sh, "%s", st.confirmable ? "con" : "non");
+        return 0;
+    }
+
+    if (strcmp(argv[1], "con") == 0) {
+        con = 1;
+    } else if (strcmp(argv[1], "non") == 0) {
+        con = 0;
+    } else {
+        shell_error(sh, "Type must be con or non");
+        return -EINVAL;
+    }
+
+    heartbeat_set_confirmable(con);
+    ret = settings_save_one(SETTINGS_KEY_TYPE, &con, sizeof(con));
+    if (ret != 0) {
+        shell_warn(sh, "Type set, but saving it failed (%d): it is lost on reboot", ret);
+        return 0;
+    }
+
+    shell_print(sh, "Heartbeat type: %s, saved", argv[1]);
+    return 0;
+}
+
 static int cmd_send(const struct shell* sh, size_t argc, char** argv) {
     ARG_UNUSED(argc);
     ARG_UNUSED(argv);
@@ -126,7 +187,9 @@ static int cmd_status(const struct shell* sh, size_t argc, char** argv) {
     }
     shell_print(sh, "poll period: %u ms", (unsigned int) poll_ms);
     shell_print(sh, "target:      %s", st.target[0] != '\0' ? st.target : "(not set)");
-    shell_print(sh, "heartbeat:   %s, every %u s", st.running ? "running" : "stopped", (unsigned int) st.period_s);
+    shell_print(sh, "heartbeat:   %s, every %u s, %s", st.running ? "running" : "stopped", (unsigned int) st.period_s,
+                st.confirmable ? "CON" : "NON");
+    shell_print(sh, "boot:        %u", (unsigned int) st.boot);
     shell_print(sh, "seq:         %u", (unsigned int) st.seq);
     shell_print(sh, "last result: %s", st.last_result);
     return 0;
@@ -136,8 +199,9 @@ SHELL_STATIC_SUBCMD_SET_CREATE(
         sed_cmds,
         SHELL_CMD_ARG(target, NULL, "Show or set the heartbeat target: sed target [<ML-EID>]", cmd_target, 1, 1),
         SHELL_CMD_ARG(period, NULL, "Set the heartbeat period: sed period <seconds>", cmd_period, 2, 0),
+        SHELL_CMD_ARG(type, NULL, "Show or set the message type: sed type [con|non]", cmd_type, 1, 1),
         SHELL_CMD(send, NULL, "Send one heartbeat now", cmd_send),
-        SHELL_CMD(status, NULL, "Role, parent, poll period, target, seq, last result", cmd_status),
+        SHELL_CMD(status, NULL, "Role, parent, poll period, target, type, boot, seq, last result", cmd_status),
         SHELL_SUBCMD_SET_END);
 
 SHELL_CMD_REGISTER(sed, &sed_cmds, "Sleepy end device heartbeat", NULL);

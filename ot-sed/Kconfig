@@ -35,6 +35,17 @@ config SED_HEARTBEAT_TARGET
 	help
 	  Overridden at runtime by "sed target <ipv6>", which is saved in flash.
 
+config SED_HEARTBEAT_CON
+	bool "Send confirmable (CON) heartbeats"
+	default y
+	help
+	  If disabled, heartbeats are non-confirmable (NON). Overridden at runtime by "sed type con|non",
+	  which is saved in flash.
+
+config SED_LED
+	bool "Blink LED0 on heartbeats: once = sent/acknowledged, three times = error"
+	default y
+
 config SED_TRIGGER_DEBOUNCE_MS
 	int "Trigger debounce time (ms)"
 	default 50

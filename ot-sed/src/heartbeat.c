@@ -14,10 +14,14 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/atomic.h>
 
+#include "led.h"
+
 LOG_MODULE_REGISTER(heartbeat, CONFIG_OT_SED_LOG_LEVEL);
 
 #define HB_URI_PATH    "hb"
-#define HB_PAYLOAD_MAX 64
+#define HB_PAYLOAD_MAX 80
+#define BLINK_OK       1
+#define BLINK_ERROR    3
 
 static void periodic_handler(struct k_work* work);
 static void send_now_handler(struct k_work* work);
@@ -27,6 +31,8 @@ static K_WORK_DEFINE(send_now_work, send_now_handler);
 
 static atomic_t running;
 static atomic_t period_s = ATOMIC_INIT(CONFIG_SED_HEARTBEAT_PERIOD_SEC);
+static atomic_t confirmable = ATOMIC_INIT(IS_ENABLED(CONFIG_SED_HEARTBEAT_CON));
+static atomic_t boot;
 
 // Guarded by the OpenThread mutex
 static uint32_t seq;
@@ -41,8 +47,9 @@ static int build_payload(otInstance* instance, uint32_t n, char* buf, size_t len
 
     otLinkGetFactoryAssignedIeeeEui64(instance, &eui64);
 
-    int ret = snprintf(buf, len, "{\"id\":\"%02x%02x\",\"seq\":%u,\"up\":%u}", eui64.m8[6], eui64.m8[7],
-                       (unsigned int) n, (unsigned int) (k_uptime_get() / MSEC_PER_SEC));
+    int ret = snprintf(buf, len, "{\"id\":\"%02x%02x\",\"boot\":%u,\"seq\":%u,\"up\":%u}", eui64.m8[6], eui64.m8[7],
+                       (unsigned int) atomic_get(&boot), (unsigned int) n,
+                       (unsigned int) (k_uptime_get() / MSEC_PER_SEC));
 
     return (ret < 0 || (size_t) ret >= len) ? -ENOMEM : ret;
 }
@@ -57,13 +64,15 @@ static void response_handler(void* context, otMessage* message, const otMessageI
 
         snprintf(last_result, sizeof(last_result), "seq %u: response %u.%02u", n, code >> 5, code & 0x1f);
         LOG_INF("Heartbeat %u: response %u.%02u", n, code >> 5, code & 0x1f);
+        led_blink((code >> 5) == 2 ? BLINK_OK : BLINK_ERROR);
     } else {
         snprintf(last_result, sizeof(last_result), "seq %u: %s", n, otThreadErrorToString(result));
         LOG_WRN("Heartbeat %u: no response (%s)", n, otThreadErrorToString(result));
+        led_blink(BLINK_ERROR);
     }
 }
 
-static otError coap_post(otInstance* instance, const char* payload, size_t len, uint32_t n) {
+static otError coap_post(otInstance* instance, const char* payload, size_t len, uint32_t n, bool con) {
     otMessageInfo info;
     otMessage* message;
     otError err;
@@ -71,7 +80,7 @@ static otError coap_post(otInstance* instance, const char* payload, size_t len, 
     message = otCoapNewMessage(instance, NULL);
     if (message == NULL) return OT_ERROR_NO_BUFS;
 
-    otCoapMessageInit(message, OT_COAP_TYPE_CONFIRMABLE, OT_COAP_CODE_POST);
+    otCoapMessageInit(message, con ? OT_COAP_TYPE_CONFIRMABLE : OT_COAP_TYPE_NON_CONFIRMABLE, OT_COAP_CODE_POST);
     otCoapMessageGenerateToken(message, OT_COAP_DEFAULT_TOKEN_LENGTH);
 
     err = otCoapMessageAppendUriPathOptions(message, HB_URI_PATH);
@@ -82,7 +91,8 @@ static otError coap_post(otInstance* instance, const char* payload, size_t len, 
         memset(&info, 0, sizeof(info));
         info.mPeerAddr = target_addr;
         info.mPeerPort = OT_DEFAULT_COAP_PORT;
-        err = otCoapSendRequest(instance, message, &info, response_handler, (void*) (uintptr_t) n);
+        // NON gets no reply from the CLI resource: a handler would only report a false timeout
+        err = otCoapSendRequest(instance, message, &info, con ? response_handler : NULL, (void*) (uintptr_t) n);
     }
 
     // On success the stack owns the message
@@ -95,18 +105,21 @@ static void send_heartbeat(void) {
     otInstance* instance = openthread_get_default_instance();
     char payload[HB_PAYLOAD_MAX];
     uint32_t n = ++seq;
+    bool con = atomic_get(&confirmable);
     otError err;
     int len;
 
     if (!target_valid) {
         snprintf(last_result, sizeof(last_result), "seq %u: no target", (unsigned int) n);
         LOG_WRN("Heartbeat %u skipped: no target. Set one with: sed target <router ML-EID>", (unsigned int) n);
+        led_blink(BLINK_ERROR);
         return;
     }
 
     if (otThreadGetDeviceRole(instance) < OT_DEVICE_ROLE_CHILD) {
         snprintf(last_result, sizeof(last_result), "seq %u: not attached", (unsigned int) n);
         LOG_WRN("Heartbeat %u skipped: not attached to a Thread network", (unsigned int) n);
+        led_blink(BLINK_ERROR);
         return;
     }
 
@@ -114,19 +127,26 @@ static void send_heartbeat(void) {
     if (len < 0) {
         snprintf(last_result, sizeof(last_result), "seq %u: payload too long", (unsigned int) n);
         LOG_ERR("Heartbeat %u: payload does not fit in %d bytes", (unsigned int) n, HB_PAYLOAD_MAX);
+        led_blink(BLINK_ERROR);
         return;
     }
 
-    err = coap_post(instance, payload, len, n);
+    err = coap_post(instance, payload, len, n, con);
     if (err != OT_ERROR_NONE) {
         snprintf(last_result, sizeof(last_result), "seq %u: send failed (%s)", (unsigned int) n,
                  otThreadErrorToString(err));
         LOG_WRN("Heartbeat %u: send failed (%s)", (unsigned int) n, otThreadErrorToString(err));
+        led_blink(BLINK_ERROR);
         return;
     }
 
-    snprintf(last_result, sizeof(last_result), "seq %u: waiting for response", (unsigned int) n);
-    LOG_INF("Heartbeat %u sent to [%s]: %s", (unsigned int) n, target_str, payload);
+    if (con) {
+        snprintf(last_result, sizeof(last_result), "seq %u: waiting for response", (unsigned int) n);
+    } else {
+        snprintf(last_result, sizeof(last_result), "seq %u: sent (NON)", (unsigned int) n);
+        led_blink(BLINK_OK);
+    }
+    LOG_INF("Heartbeat %u sent (%s) to [%s]: %s", (unsigned int) n, con ? "CON" : "NON", target_str, payload);
 }
 
 static void periodic_handler(struct k_work* work) {
@@ -203,9 +223,19 @@ void heartbeat_set_period(uint32_t seconds) {
     if (atomic_get(&running)) k_work_reschedule(&periodic_work, K_SECONDS(seconds));
 }
 
+void heartbeat_set_confirmable(bool con) {
+    atomic_set(&confirmable, con);
+}
+
+void heartbeat_set_boot(uint32_t n) {
+    atomic_set(&boot, n);
+}
+
 void heartbeat_get_status(struct heartbeat_status* status) {
     status->running = atomic_get(&running);
+    status->confirmable = atomic_get(&confirmable);
     status->period_s = atomic_get(&period_s);
+    status->boot = atomic_get(&boot);
 
     openthread_mutex_lock();
     status->seq = seq;
