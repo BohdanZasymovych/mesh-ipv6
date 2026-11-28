@@ -3,12 +3,12 @@
 # Finds the NICENANO drive wherever the distro mounts it
 # (/media/$USER on Ubuntu and Pop!_OS, /run/media/$USER on Fedora and Arch).
 #
-# Usage: scripts/flash.sh ot-node|ot-rcp
+# Usage: scripts/flash.sh ot-node|ot-rcp|ot-sed
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
 app="${1:-}"
-[[ "$app" == ot-node || "$app" == ot-rcp ]] || die "usage: $0 ot-node|ot-rcp"
+[[ "$app" =~ ^ot-(node|rcp|sed)$ ]] || die "usage: $0 ot-node|ot-rcp|ot-sed"
 
 uf2=""
 # build/<app>/<app>/... with sysbuild (the NCS default), build/<app>/... without
@@ -21,7 +21,12 @@ done
 [[ -n "$uf2" ]] || die "no firmware found. Build it first: scripts/build.sh $app"
 
 find_drive() {
-	findmnt -rn -S LABEL=NICENANO -o TARGET 2>/dev/null | head -1
+	local dev=/dev/disk/by-label/NICENANO
+	# Not every desktop mounts it automatically
+	if [[ -e "$dev" ]] && ! findmnt -rn -S LABEL=NICENANO >/dev/null; then
+		udisksctl mount -b "$dev" >/dev/null 2>&1 || true
+	fi
+	findmnt -rn -S LABEL=NICENANO -o TARGET 2>/dev/null | head -1 || true
 }
 
 drive="$(find_drive)"
