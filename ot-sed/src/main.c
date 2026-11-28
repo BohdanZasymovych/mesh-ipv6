@@ -14,6 +14,7 @@
 #include <zephyr/logging/log.h>
 
 #include "heartbeat.h"
+#include "led.h"
 #include "sed_shell.h"
 #include "trigger.h"
 
@@ -86,6 +87,7 @@ static void thread_autostart(void) {
 }
 
 int main(void) {
+    led_init();
     heartbeat_init();
     sed_settings_load();
     trigger_init();

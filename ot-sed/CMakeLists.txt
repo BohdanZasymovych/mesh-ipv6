@@ -12,6 +12,7 @@ project(ot_sed)
 target_sources(app PRIVATE
   src/main.c
   src/heartbeat.c
+  src/led.c
   src/trigger.c
   src/sed_shell.c
 )
