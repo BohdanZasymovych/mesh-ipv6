@@ -1,3 +1,25 @@
 {
-    "cmake.sourceDirectory": "${workspaceFolder}/ot-node"
+    // C/C++ language support comes from clangd (see .clangd in the repo root).
+    // It reads build/<app>/<app>/compile_commands.json, so build an app once
+    // with scripts/build.sh before opening its sources.
+    "clangd.arguments": [
+        "--query-driver=**/arm-zephyr-eabi-gcc*,**/arm-zephyr-eabi-g++*",
+        "--background-index",
+        "--header-insertion=never",
+        "--completion-style=detailed"
+    ],
+
+    // Turn off the Microsoft C/C++ IntelliSense so it doesn't fight clangd
+    "C_Cpp.intelliSenseEngine": "disabled",
+
+    // Zephyr apps are configured by west, not by CMake Tools. Don't let it
+    // configure them with the host compiler.
+    "cmake.configureOnOpen": false,
+    "cmake.ignoreCMakeListsMissing": true,
+
+    "files.associations": {
+        "*.conf": "properties",
+        "Kconfig*": "kconfig",
+        "*.overlay": "dts"
+    }
 }

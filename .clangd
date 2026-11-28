@@ -1,0 +1,38 @@
+# clangd config for the Zephyr / NCS apps.
+# Each app has its own compile database, written by `scripts/build.sh <app>`
+# (sysbuild puts it in build/<app>/<app>/). Build an app once to get
+# completion and diagnostics in its sources.
+
+If:
+  PathMatch: ot-node/.*
+CompileFlags:
+  CompilationDatabase: build/ot-node/ot-node
+---
+If:
+  PathMatch: ot-rcp/.*
+CompileFlags:
+  CompilationDatabase: build/ot-rcp/ot-rcp
+---
+If:
+  PathMatch: ot-sed/.*
+CompileFlags:
+  CompilationDatabase: build/ot-sed/ot-sed
+---
+# GCC-only flags from the Zephyr toolchain that clang does not understand
+CompileFlags:
+  Remove:
+    - -fno-reorder-functions
+    - -fno-freestanding
+    - -fno-defer-pop
+    - -fno-printf-return-value
+    - -fno-tree-ter
+    - -mfp16-format=*
+    - --param=*
+    - -specs=*
+    - --specs=*
+    - -fdiagnostics-color=*
+    - -Wno-volatile
+    - -mabi=*
+    - -fmacro-prefix-map=*
+Diagnostics:
+  UnusedIncludes: None
