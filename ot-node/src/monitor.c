@@ -2,10 +2,12 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/util.h>
 #include <zephyr/logging/log.h>
+#include <openthread.h>
 #include <openthread/thread.h>
 #include <openthread/instance.h>
-#include <openthread.h>
 #include <openthread/thread_ftd.h>
+#include <openthread/netdiag.h>
+#include <openthread/ip6.h>
 
 // 2 hex characters per byte + terminating '\0'
 #define EXT_ADDR_STR_LEN (OT_EXT_ADDRESS_SIZE * 2 + 1)
@@ -25,12 +27,20 @@ static void log_child_table(otInstance* ot);
 /* Caller must hold the OpenThread lock (openthread_mutex_lock). */
 static void log_neighbor_table(otInstance* ot);
 
+/* Caller must hold the OpenThread lock (openthread_mutex_lock). */
+static void send_diagnostic_sweep(otInstance* ot);
+
+static void diagnostic_cb(otError error, otMessage* msg, const otMessageInfo* info, void* ctx);
+
 
 static K_WORK_DELAYABLE_DEFINE(poll_work, poll_handler);
 
 static struct openthread_state_changed_callback state_changed_cb = {
         .otCallback = on_state_changed,
 };
+
+static uint32_t sweep_seq;    /* number of the last sweep sent, 0 = none yet */
+static int64_t last_sweep_ms; /* uptime in ms when it was sent */
 
 
 /*
@@ -92,6 +102,58 @@ static void log_neighbor_table(otInstance* ot) {
     }
 }
 
+static void send_diagnostic_sweep(otInstance* ot) {
+    const int64_t now = k_uptime_get();
+
+    if (sweep_seq != 0 && now - last_sweep_ms < CONFIG_OT_NODE_MONITOR_SWEEP_INTERVAL_SEC * MSEC_PER_SEC) { return; }
+
+    otIp6Address dst;
+
+    if (otIp6AddressFromString("ff03::2", &dst) != OT_ERROR_NONE) {
+        LOG_ERR("bad sweep address");
+        return;
+    }
+
+    static const uint8_t tlvs[] = {
+            OT_NETWORK_DIAGNOSTIC_TLV_EXT_ADDRESS,
+            OT_NETWORK_DIAGNOSTIC_TLV_SHORT_ADDRESS,
+            OT_NETWORK_DIAGNOSTIC_TLV_ROUTE,
+            OT_NETWORK_DIAGNOSTIC_TLV_CHILD_TABLE,
+    };
+
+    const uint32_t seq = sweep_seq + 1;
+
+    otError err = otThreadSendDiagnosticGet(ot, &dst, tlvs, ARRAY_SIZE(tlvs), diagnostic_cb, (void*) seq);
+
+    if (err == OT_ERROR_NONE) {
+        last_sweep_ms = now;
+        sweep_seq = seq;
+        LOG_INF("sweep %u sent", sweep_seq);
+    } else {
+        LOG_ERR("sending sweep failed: %s", otThreadErrorToString(err));
+    }
+}
+
+static void diagnostic_cb(otError error, otMessage* msg, const otMessageInfo* info, void* ctx) {
+    if (error != OT_ERROR_NONE) {
+        LOG_ERR("Error while receiving network diagnostic response");
+        return;
+    }
+
+    uint32_t seq = (uint32_t) (uintptr_t) ctx;
+
+    char peer[OT_IP6_ADDRESS_STRING_SIZE];
+    otIp6AddressToString(&info->mPeerAddr, peer, sizeof(peer));
+    LOG_INF("sweep %u: response from %s", seq, peer);
+
+    static otNetworkDiagTlv tlv;
+    otNetworkDiagIterator networkDiagIter = OT_NETWORK_DIAGNOSTIC_ITERATOR_INIT;
+
+    while (otThreadGetNextDiagnosticTlv(msg, &networkDiagIter, &tlv) == OT_ERROR_NONE) {
+        LOG_INF("  tlv type=%u", tlv.mType);
+    }
+}
+
 static void poll_handler(struct k_work* work) {
     otInstance* ot = openthread_get_default_instance();
 
@@ -105,6 +167,7 @@ static void poll_handler(struct k_work* work) {
         log_router_table(ot);
         log_child_table(ot);
         log_neighbor_table(ot);
+        send_diagnostic_sweep(ot);
     }
 
     openthread_mutex_unlock();

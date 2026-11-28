@@ -37,3 +37,9 @@ config OT_NODE_MONITOR_INTERVAL_SEC
 	default 5
 	range 1 3600
 	depends on OT_NODE_MONITOR
+
+config OT_NODE_MONITOR_SWEEP_INTERVAL_SEC
+	int "Minimum time between network diagnostic sweeps in seconds"
+	default 30
+	range 5 3600
+	depends on OT_NODE_MONITOR
