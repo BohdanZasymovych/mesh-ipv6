@@ -31,3 +31,9 @@ config OT_NODE_MONITOR
 	bool "Topology monitor"
 	help
 	  Collect Thread network topology and report it to the host.
+
+config OT_NODE_MONITOR_INTERVAL_SEC
+	int "Monitor poll interval in seconds"
+	default 5
+	range 1 3600
+	depends on OT_NODE_MONITOR

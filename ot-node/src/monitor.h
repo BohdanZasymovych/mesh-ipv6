@@ -3,4 +3,4 @@
 
 int monitor_init(void);
 
-#endif // __MONITOR_H__
+#endif  // __MONITOR_H__
