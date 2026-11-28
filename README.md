@@ -9,6 +9,7 @@ A laptop with one board acts as a Thread Border Router, connects the mesh to the
 ```
 ot-node/        firmware for mesh nodes: OpenThread CLI over USB (copy of the NCS cli sample)
 ot-rcp/         firmware for the Border Router radio (copy of the NCS coprocessor sample)
+ot-sed/         Sleepy End Device: CoAP heartbeat to a router, GPIO trigger (based on ot-node)
 compose.yaml    OpenThread Border Router in Docker, uses an ot-rcp board
 scripts/        build, flash, Border Router and Matter plug helpers
 docs/           border-router.md: laptop as Border Router + IKEA Matter plug
@@ -28,16 +29,16 @@ Check a laptop with `scripts/doctor.sh`. It lists what is missing and how to fix
 
 ## Building and flashing
 
-Open a terminal in the NCS v3.4.2 toolchain environment (so that `west` works), then from the repo root:
+Open a terminal in the NCS v3.4.2 toolchain environment, so that `west` works (in VS Code: Ctrl+Shift+P → **nRF Connect: Create Shell Terminal**), then from the repo root:
 
 ```bash
-scripts/build.sh ot-node      # or ot-rcp
+scripts/build.sh ot-node      # or ot-rcp, ot-sed
 scripts/flash.sh ot-node      # then double-tap RST to GND when asked
 ```
 
-`flash.sh` waits for the `NICENANO` USB drive, copies `zephyr.uf2` to it and the board reboots into the new firmware. It finds the drive wherever the distro mounts it (`/media/$USER` on Ubuntu, `/run/media/$USER` on Fedora and Arch).
+`flash.sh` waits for the `NICENANO` USB drive, copies `zephyr.uf2` to it and the board reboots into the new firmware. It finds the drive wherever the distro mounts it (`/media/$USER` on Ubuntu, `/run/media/$USER` on Fedora and Arch), and mounts it itself if the desktop does not (e.g. COSMIC on Pop!_OS). Keep only one board in bootloader mode at a time.
 
-Flash `ot-node` to every mesh board. Flash `ot-rcp` to one board only, the Border Router radio.
+Flash `ot-node` to every mesh board. Flash `ot-rcp` to one board only, the Border Router radio. `ot-sed` is a sleepy end device, see [ot-sed/README.md](ot-sed/README.md).
 
 <details>
 <summary>Without the scripts</summary>
