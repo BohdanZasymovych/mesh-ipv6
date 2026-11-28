@@ -1,0 +1,54 @@
+#
+# Copyright (c) 2020 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+config CDC_ACM_SERIAL_PRODUCT_STRING
+	default "Thread SED"
+	depends on USB_DEVICE_STACK_NEXT
+
+config OPENTHREAD_POLL_PERIOD
+	default 3000
+
+menu "Zephyr Kernel"
+source "Kconfig.zephyr"
+endmenu
+
+module = OT_SED
+module-str = ot_sed
+source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
+
+config SED_LOW_POWER
+	bool "Suspend the console and unused RAM once attached"
+
+menu "SED heartbeat"
+
+config SED_HEARTBEAT_PERIOD_SEC
+	int "Heartbeat period (s)"
+	default 10
+	range 1 86400
+
+config SED_HEARTBEAT_TARGET
+	string "Default heartbeat target (router ML-EID)"
+	default ""
+	help
+	  Overridden at runtime by "sed target <ipv6>", which is saved in flash.
+
+config SED_HEARTBEAT_CON
+	bool "Send confirmable (CON) heartbeats"
+	default y
+	help
+	  If disabled, heartbeats are non-confirmable (NON). Overridden at runtime by "sed type con|non",
+	  which is saved in flash.
+
+config SED_LED
+	bool "Blink LED0 on heartbeats: once = sent/acknowledged, three times = error"
+	default y
+
+config SED_TRIGGER_DEBOUNCE_MS
+	int "Trigger debounce time (ms)"
+	default 50
+	range 1 1000
+
+endmenu
