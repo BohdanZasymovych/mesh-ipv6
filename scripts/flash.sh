@@ -3,22 +3,35 @@
 # Finds the NICENANO drive wherever the distro mounts it
 # (/media/$USER on Ubuntu and Pop!_OS, /run/media/$USER on Fedora and Arch).
 #
-# Usage: scripts/flash.sh ot-node|ot-rcp|ot-sed
+# Usage: scripts/flash.sh APP [VARIANT...]   (the same words as for scripts/build.sh)
+#   e.g. scripts/flash.sh ot-node monitor
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
+case "${1:-}" in
+-h | --help)
+	echo "Usage: scripts/flash.sh APP [VARIANT...]"
+	echo "Flash the build made by scripts/build.sh with the same APP and VARIANTs ($FIRMWARE_APPS)."
+	echo "Example: scripts/flash.sh ot-node monitor"
+	exit 0
+	;;
+esac
+
 app="${1:-}"
-[[ "$app" =~ ^ot-(node|rcp|sed)$ ]] || die "usage: $0 ot-node|ot-rcp|ot-sed"
+[[ " $FIRMWARE_APPS " == *" $app "* ]] || die "unknown app '${app}'. Usage: scripts/flash.sh APP [VARIANT...]"
+shift
+variants=("$@")
+out="$(build_dir "$app" "${variants[@]}")"
 
 uf2=""
-# build/<app>/<app>/... with sysbuild (the NCS default), build/<app>/... without
-for f in "$REPO_ROOT/build/$app/$app/zephyr/zephyr.uf2" "$REPO_ROOT/build/$app/zephyr/zephyr.uf2"; do
+# <build>/<app>/... with sysbuild (the NCS default), <build>/... without
+for f in "$out/$app/zephyr/zephyr.uf2" "$out/zephyr/zephyr.uf2"; do
 	if [[ -f "$f" ]]; then
 		uf2="$f"
 		break
 	fi
 done
-[[ -n "$uf2" ]] || die "no firmware found. Build it first: scripts/build.sh $app"
+[[ -n "$uf2" ]] || die "no firmware in ${out#"$REPO_ROOT"/}. Build it first: scripts/build.sh $app${variants[*]:+ ${variants[*]}}"
 
 find_drive() {
 	local dev=/dev/disk/by-label/NICENANO

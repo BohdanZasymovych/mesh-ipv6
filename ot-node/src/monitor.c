@@ -66,7 +66,8 @@ struct json_writer {
 LOG_MODULE_REGISTER(monitor, CONFIG_OT_NODE_MONITOR_LOG_LEVEL);
 
 /* The readable table dumps exist only for debugging; skip the work when debug logs are compiled out */
-#define MON_DEBUG_LOGS (CONFIG_OT_NODE_MONITOR_LOG_LEVEL >= LOG_LEVEL_DBG)
+/* IS_ENABLED: without CONFIG_LOG the level options do not exist at all, which counts as off */
+#define MON_DEBUG_LOGS IS_ENABLED(CONFIG_OT_NODE_MONITOR_LOG_LEVEL_DBG)
 
 
 static void poll_handler(struct k_work* work);
@@ -126,7 +127,7 @@ static uint32_t dropped_lines;
  * tx_lock protects tx_rb between emit_line (puts) and the UART callback (gets).
  */
 #if !DT_HAS_CHOSEN(ot_monitor_uart)
-#error "Monitor data port missing: build with -DEXTRA_DTC_OVERLAY_FILE=extra_conf/monitor.overlay"
+#error "Monitor data port missing (extra_conf/monitor.overlay): build with scripts/build.sh ot-node monitor"
 #endif
 
 static const struct device* const data_uart = DEVICE_DT_GET(DT_CHOSEN(ot_monitor_uart));

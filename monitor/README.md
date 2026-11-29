@@ -8,9 +8,8 @@ Shows the Thread mesh as a graph in the browser. The data comes from one `ot-nod
 Build and flash the monitor board (once):
 
 ```bash
-scripts/build.sh ot-node -- -DEXTRA_CONF_FILE="extra_conf/monitor.conf;extra_conf/debug.conf" \
-                            -DEXTRA_DTC_OVERLAY_FILE=extra_conf/monitor.overlay
-scripts/flash.sh ot-node
+scripts/build.sh ot-node monitor
+scripts/flash.sh ot-node monitor
 ```
 
 Then, with the board plugged in and Thread started on it (`ot ifconfig up`, `ot thread start` in its shell):

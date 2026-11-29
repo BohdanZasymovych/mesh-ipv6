@@ -35,6 +35,8 @@ scripts/build.sh ot-node      # or ot-rcp, ot-sed
 scripts/flash.sh ot-node      # then double-tap RST to GND when asked
 ```
 
+Variant names after the app add files from its `extra_conf/` folder, e.g. `scripts/build.sh ot-node monitor`; flash with the same words (`scripts/flash.sh ot-node monitor`). Each combination is built in its own folder, so variants do not overwrite each other. `scripts/build.sh --help` lists the variants of every app.
+
 `flash.sh` waits for the `NICENANO` USB drive, copies `zephyr.uf2` to it and the board reboots into the new firmware. It finds the drive wherever the distro mounts it (`/media/$USER` on Ubuntu, `/run/media/$USER` on Fedora and Arch), and mounts it itself if the desktop does not. Keep only one board in bootloader mode at a time.
 
 Flash `ot-node` to every mesh board. Flash `ot-rcp` to one board only, the Border Router radio. `ot-sed` is a sleepy end device, see [ot-sed/README.md](ot-sed/README.md). Build variants of `ot-node` (topology monitor, debug logs): [ot-node/README.md](ot-node/README.md).
@@ -127,9 +129,8 @@ One `ot-node` board built as the monitor asks all routers for their tables and s
 Flash the monitor board once (the other boards stay plain `ot-node`):
 
 ```bash
-scripts/build.sh ot-node -- -DEXTRA_CONF_FILE="extra_conf/monitor.conf;extra_conf/debug.conf" \
-                            -DEXTRA_DTC_OVERLAY_FILE=extra_conf/monitor.overlay
-scripts/flash.sh ot-node
+scripts/build.sh ot-node monitor
+scripts/flash.sh ot-node monitor
 ```
 
 Start Thread on it as on any node, then launch the UI and open http://localhost:8000:

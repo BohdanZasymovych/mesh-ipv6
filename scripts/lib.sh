@@ -27,6 +27,30 @@ die() {
 	exit 1
 }
 
+FIRMWARE_APPS="ot-node ot-rcp ot-sed"
+
+# list_variants APP: build variants of APP, one per line. A variant is a name with
+# APP/extra_conf/<name>.conf and/or APP/extra_conf/<name>.overlay.
+list_variants() {
+	local f
+	for f in "$REPO_ROOT/$1/extra_conf/"*.conf "$REPO_ROOT/$1/extra_conf/"*.overlay; do
+		[[ -e "$f" ]] || continue
+		f="${f##*/}"
+		echo "${f%.*}"
+	done | sort -u
+}
+
+# build_dir APP [VARIANT...]: build folder for this combination, e.g. build/ot-node-debug-monitor.
+# Variants are sorted, so their order on the command line does not matter.
+build_dir() {
+	local name="$1" v
+	shift
+	for v in $(printf '%s\n' "$@" | sort -u); do
+		name+="-$v"
+	done
+	echo "$REPO_ROOT/build/$name"
+}
+
 # require_var NAME: stop if the variable is empty.
 require_var() {
 	[[ -n "${!1:-}" ]] || die "$1 is not set. Copy .env.example to .env and fill it in"
