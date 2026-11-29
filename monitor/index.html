@@ -118,7 +118,7 @@
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--child)" stroke="var(--child-stroke)" stroke-width="2"/></svg><span>child</span>
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="var(--router)"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="var(--muted)" stroke-width="1.5"/></svg><span>monitor board</span>
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--stale)"/></svg><span>stopped answering (removed after <span id="expire">3</span> missed sweeps)</span>
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="var(--child-stroke)" stroke-width="2" stroke-dasharray="4 3"/></svg><span>only reported by others (e.g. sleepy child)</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="var(--child-stroke)" stroke-width="2" stroke-dasharray="4 3"/></svg><span>did not answer the sweep, only reported by others</span>
         <i style="background:var(--lq3)"></i><span>link quality 3</span>
         <i style="background:var(--lq2)"></i><span>link quality 2</span>
         <i style="background:var(--lq1)"></i><span>link quality 1</span>
@@ -235,6 +235,13 @@ function renderGraph() {
 
   const pos = layout(nodes, links);
   const isHovered = (type, key) => hovered && hovered.type === type && hovered.key === key;
+
+  /* Grow the drawing area so children and their labels outside the circle are never cut off */
+  const margin = 70;   // node radius + label
+  const xs = Object.values(pos).map((p) => p.x), ys = Object.values(pos).map((p) => p.y);
+  const minX = Math.min(0, ...xs.map((x) => x - margin)), maxX = Math.max(W, ...xs.map((x) => x + margin));
+  const minY = Math.min(0, ...ys.map((y) => y - margin)), maxY = Math.max(H, ...ys.map((y) => y + margin));
+  svg.setAttribute("viewBox", `${minX} ${minY} ${maxX - minX} ${maxY - minY}`);
   const staleKeys = new Set(nodes.filter(isStale).map((n) => n.key));
 
   for (const l of links) {
@@ -267,7 +274,8 @@ function renderGraph() {
       class: "body", cx: p.x, cy: p.y, r,
       fill: stale ? "var(--stale)" : router ? (n.role === "leader" ? "var(--leader)" : "var(--router)") : "var(--child)",
       stroke: router || stale ? "none" : "var(--child-stroke)", "stroke-width": 2,
-      "stroke-dasharray": n.reported ? "" : "4 3", opacity: n.reported ? 1 : 0.6,
+      /* Dashed, but in full colour: it is present (its parent reports it), it just does not answer itself */
+      "stroke-dasharray": n.reported ? "" : "5 3",
     }));
     if (router) {
       g.append(el("svg:text", {
@@ -299,7 +307,8 @@ function nodeTip(n) {
   const parts = [el("b", {}, `${n.role[0].toUpperCase()}${n.role.slice(1)} ${n.rloc16 || ""}`)];
   parts.push(row("ext address", n.ext || "unknown", true));
   if (n.mode) parts.push(row("mode", n.mode, true));
-  parts.push(row("last answer", n.reported ? `${ago(n.seen, state.now)} ago` : "did not answer"));
+  parts.push(row("last answer", n.reported ? `${ago(n.seen, state.now)} ago` : "no answer to the sweep"));
+  if (!n.reported) parts.push(row("known from", "its parent's child table"));
   if (isStale(n)) {
     parts.push(row("missed sweeps", `${n.missed} (removed after ${state.expire})`));
   }
@@ -381,7 +390,7 @@ function renderPanel() {
       role.append(el("span", { class: `badge ${stale ? "stale" : n.role}` }, n.role + (n.monitor ? " ◎" : "")));
       tr.append(role,
         el("td", { class: "mono" }, n.rloc16 || "?"),
-        el("td", { class: "mono" + (n.ext ? "" : " muted") }, n.ext || "did not answer"),
+        el("td", { class: "mono" + (n.ext ? "" : " muted") }, n.ext || "unknown"),
         el("td", { class: "muted" }, ago(n.seen, state.now) + (stale ? ` · missed ${n.missed}` : "")));
       return tr;
     });

@@ -218,7 +218,8 @@ class Topology:
                 link["lq"] = min(link["lq"], lq) if link["lq"] else lq
 
             def placeholder(rloc, role, mode=None):
-                """A node that was mentioned by others but did not answer itself (e.g. a sleepy child)."""
+                """A node that was mentioned by others (a parent's child table, a router's route table)
+                but did not answer the sweep itself. Nothing is assumed about why."""
                 key = f"rloc:0x{rloc:04x}"
                 # Its own address list is unknown; the RLOC can be computed from the mesh-local prefix
                 addresses = []
@@ -256,6 +257,9 @@ class Topology:
             monitor_key = monitor_ext if monitor_ext in nodes else None
             for nb in self.monitor.get("neighbors", []):
                 other = nb.get("ext") if nb.get("ext") in nodes else by_rloc.get(int(nb["rloc16"], 16))
+                # A neighbor of the monitor that did not answer: the monitor's neighbor table still knows its ext address
+                if other and not nodes[other]["ext"]:
+                    nodes[other]["ext"] = nb.get("ext")
                 if monitor_key and other:
                     link = links.get(tuple(sorted((monitor_key, other))))
                     if link:
