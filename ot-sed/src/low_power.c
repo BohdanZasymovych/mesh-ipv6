@@ -14,30 +14,25 @@
 
 #include "low_power.h"
 
-static void on_thread_state_changed(otChangedFlags flags, void *user_data)
-{
-	struct otInstance *instance = openthread_get_default_instance();
+static void on_thread_state_changed(otChangedFlags flags, void* user_data) {
+    struct otInstance* instance = openthread_get_default_instance();
 
-	if (flags & OT_CHANGED_THREAD_ROLE) {
-		if (otThreadGetDeviceRole(instance) == OT_DEVICE_ROLE_CHILD) {
-			const struct device *cons = DEVICE_DT_GET(DT_CHOSEN(zephyr_console));
+    if (flags & OT_CHANGED_THREAD_ROLE) {
+        if (otThreadGetDeviceRole(instance) == OT_DEVICE_ROLE_CHILD) {
+            const struct device* cons = DEVICE_DT_GET(DT_CHOSEN(zephyr_console));
 
-			if (!device_is_ready(cons)) {
-				return;
-			}
+            if (!device_is_ready(cons)) { return; }
 
-			pm_device_action_run(cons, PM_DEVICE_ACTION_SUSPEND);
+            pm_device_action_run(cons, PM_DEVICE_ACTION_SUSPEND);
 #if defined(CONFIG_RAM_POWER_DOWN_LIBRARY)
-			power_down_unused_ram();
+            power_down_unused_ram();
 #endif
-		}
-	}
+        }
+    }
 }
 
-static struct openthread_state_changed_callback ot_state_chaged_cb = {
-	.otCallback = on_thread_state_changed};
+static struct openthread_state_changed_callback ot_state_chaged_cb = {.otCallback = on_thread_state_changed};
 
-void low_power_enable(void)
-{
-	openthread_state_changed_callback_register(&ot_state_chaged_cb);
+void low_power_enable(void) {
+    openthread_state_changed_callback_register(&ot_state_chaged_cb);
 }
