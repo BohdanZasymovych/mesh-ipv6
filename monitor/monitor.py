@@ -89,19 +89,19 @@ def device_type(role, mode):
     and SED/SSED (the CSL schedule is not reported).
     """
     if role == "leader":
-        return "Leader", "Leader (router that manages the network)"
+        return "Leader", "Leader"
     if role == "router":
         return "Router", "Router"
     if not mode:
-        return "Child", "Child (mode unknown)"
+        return "Child", "Child, mode unknown"
     rx_on, full = "r" in mode, "d" in mode
     if full and rx_on:
-        return "REED/FED", "Full Thread device as a child: REED or FED"
+        return "REED/FED", "Router-eligible or Full End Device"
     if full:
-        return "FTD child", "Full Thread device as a child, receiver off when idle"
+        return "FTD child", "Full Thread Device child, rx off"
     if rx_on:
-        return "MED", "Minimal End Device (receiver always on)"
-    return "SED/SSED", "Sleepy End Device: SED, or SSED if it uses CSL"
+        return "MED", "Minimal End Device"
+    return "SED/SSED", "Sleepy or Synchronized Sleepy End Device"
 
 
 class Topology:

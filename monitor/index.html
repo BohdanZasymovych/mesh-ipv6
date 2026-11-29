@@ -126,8 +126,8 @@
         <i style="background:var(--lq1)"></i><span>link quality 1</span>
       </div>
       <p class="muted" style="margin:10px 0 0">
-        Mode flags: <b>R</b> receiver on when idle, <b>D</b> full Thread device, <b>N</b> full network data.
-        REED/FED and SED/SSED cannot be told apart from the reported data.<br>
+        Mode flags: <b>R</b> receiver on when idle, <b>D</b> full Thread device, <b>N</b> full network data.<br>
+        In a link tooltip, A → B is how well B hears A; RSSI is known only for the monitor's own links.<br>
         Hover a node or link for details.
       </p>
     </details>
@@ -333,39 +333,29 @@ function row(k, v, mono) {
   return d;
 }
 
-const nodeLabel = (key) => {
+const shortName = (key) => {
   const n = state.nodes.find((x) => x.key === key);
-  return n ? `${shortRloc(n.rloc16)} (${n.type_short})` : key;
+  return n ? shortRloc(n.rloc16) : key;
 };
 
-/*
- * The three Thread link mode flags, spelled out. The mode comes either from the node itself
- * (Mode TLV in its answer) or from its parent's child table; n.mode_source says which.
- */
-const MODE_FLAGS = [
-  ["r", "rx on when idle", "yes (always listening)", "no (sleeps, polls its parent)"],
-  ["d", "device type", "full Thread device (FTD)", "minimal Thread device (MTD)"],
-  ["n", "network data", "full", "stable part only"],
-];
+/* Mode flags as yes/no. The mode is normally the node's own; only the parent's copy is marked. */
+const MODE_FLAGS = [["r", "R  rx on when idle"], ["d", "D  full Thread device"], ["n", "N  full network data"]];
 
 function modeRows(n) {
   if (!n.mode) return [row("mode", "unknown")];
-  const rows = MODE_FLAGS.map(([letter, name, yes, no]) => row(`${letter.toUpperCase()}  ${name}`, n.mode.includes(letter) ? yes : no));
-  rows.push(row("mode from", n.mode_source));
+  const rows = MODE_FLAGS.map(([letter, name]) => row(name, n.mode.includes(letter) ? "yes" : "no"));
+  if (n.mode_source === "its parent's child table") rows.unshift(row("mode", "from parent"));
   return rows;
 }
 
 function nodeTip(n) {
-  const parts = [el("b", {}, `${n.type_short} ${n.rloc16 || ""}`)];
-  parts.push(row("role", n.type_long));
-  parts.push(row("ext address", n.ext || "unknown", true));
-  parts.push(el("hr"), ...modeRows(n), el("hr"));
-  parts.push(row("last answer", n.reported ? `${ago(n.seen, state.now)} ago` : "no answer to the sweep"));
-  if (!n.reported) parts.push(row("known from", "its parent's child table"));
-  if (isStale(n)) {
-    parts.push(row("missed sweeps", `${n.missed} (removed after ${state.expire})`));
-  }
-  if (n.monitor) parts.push(row("monitor board", "yes"));
+  const title = `${n.type_short} ${n.rloc16 || ""}` + (n.monitor ? "  ◎ monitor" : "");
+  const parts = [el("b", {}, title)];
+  if (n.type_long !== n.type_short) parts.push(row("role", n.type_long));
+  parts.push(row("ext", n.ext || "unknown", true));
+  parts.push(row("last answer", n.reported ? `${ago(n.seen, state.now)} ago` : "none"));
+  if (isStale(n)) parts.push(row("missed sweeps", `${n.missed} of ${state.expire}`));
+  parts.push(el("hr"), ...modeRows(n));
 
   if (n.addresses && n.addresses.length) {
     parts.push(el("hr"));
@@ -378,16 +368,11 @@ function nodeTip(n) {
     for (const l of own) {
       const other = l.a === n.key ? l.b : l.a;
       const rssi = l.rssi != null ? `, ${l.rssi} dBm` : "";
-      parts.push(row(`→ ${nodeLabel(other)}`, `LQ ${l.lq}${rssi}`));
+      parts.push(row(`↔ ${shortName(other)}`, `LQ ${l.lq}${rssi}`));
     }
   }
   return parts;
 }
-
-const shortName = (key) => {
-  const n = state.nodes.find((x) => x.key === key);
-  return n ? shortRloc(n.rloc16) : key;
-};
 
 /*
  * One direction of a link: "A → B" = how well B hears A. Each end of a router link reports it
@@ -396,24 +381,20 @@ const shortName = (key) => {
 function directionRow(d) {
   let value;
   if (d.reports.length === 0) {
-    value = "not reported";
+    value = "–";
   } else if (new Set(d.reports.map((r) => r.lq)).size === 1) {
     value = `LQ ${d.reports[0].lq}`;
   } else {
-    value = d.reports.map((r) => `LQ ${r.lq} by ${shortName(r.by)}`).join(", ");
+    value = d.reports.map((r) => `LQ ${r.lq} (${shortName(r.by)})`).join(" / ");
   }
   return row(`${shortName(d.from)} → ${shortName(d.to)}`, value);
 }
 
 function linkTip(l) {
-  const parts = [el("b", {}, `${nodeLabel(l.a)} ↔ ${nodeLabel(l.b)}`)];
-  parts.push(row("type", l.kind === "router" ? "router link" : "parent – child"));
-  parts.push(el("hr"));
-  parts.push(row("direction", "how well the receiver hears the sender"));
+  const kind = l.kind === "router" ? "router link" : "child link";
+  const parts = [el("b", {}, `${shortName(l.a)} ↔ ${shortName(l.b)}  · ${kind}`)];
   for (const d of l.directions) parts.push(directionRow(d));
-  parts.push(el("hr"));
-  parts.push(row("colour", l.lq ? `weaker direction, LQ ${l.lq}` : "no link quality reported"));
-  parts.push(row("RSSI", l.rssi != null ? `${l.rssi} dBm (measured by the monitor)` : "not measured"));
+  if (l.rssi != null) parts.push(row("RSSI", `${l.rssi} dBm`));
   return parts;
 }
 
