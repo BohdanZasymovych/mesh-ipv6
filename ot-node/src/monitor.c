@@ -32,6 +32,7 @@
 #define MON_HAVE_ROUTE    BIT(2)
 #define MON_HAVE_CHILDREN BIT(3)
 #define MON_HAVE_IP6      BIT(4)
+#define MON_HAVE_MODE     BIT(5)
 
 /* RLOC16 layout: bits 15..10 = router ID, bits 8..0 = child ID (0 for the router itself) */
 #define MON_ROUTER_ID_SHIFT 10
@@ -44,6 +45,7 @@ typedef struct {
     otNetworkDiagRoute route;
     uint8_t child_count;
     otNetworkDiagChildEntry children[MON_MAX_DIAG_CHILDREN];
+    otLinkModeConfig mode; /* the node's own link mode: r = rx on when idle, d = full device, n = full netdata */
     uint8_t ip6_count;
     otIp6Address ip6[MON_MAX_DIAG_IP6]; /* the node's unicast addresses */
 } mon_node_report;
@@ -214,6 +216,7 @@ static void send_diagnostic_sweep(otInstance* ot) {
             OT_NETWORK_DIAGNOSTIC_TLV_ROUTE,
             OT_NETWORK_DIAGNOSTIC_TLV_CHILD_TABLE,
             OT_NETWORK_DIAGNOSTIC_TLV_IP6_ADDR_LIST,
+            OT_NETWORK_DIAGNOSTIC_TLV_MODE,
     };
 
     const uint32_t seq = sweep_seq + 1;
@@ -246,6 +249,11 @@ static void log_node_report(const mon_node_report* report, uint32_t seq) {
         LOG_DBG("sweep %u: node rloc16=0x%04x ext=%s type=%s", seq, report->rloc16, ext, is_child ? "child" : "router");
     } else {
         LOG_DBG("sweep %u: node rloc16=? ext=%s", seq, ext);
+    }
+
+    if (report->have & MON_HAVE_MODE) {
+        LOG_DBG("  mode=%c%c%c", report->mode.mRxOnWhenIdle ? 'r' : '-', report->mode.mDeviceType ? 'd' : '-',
+                report->mode.mNetworkData ? 'n' : '-');
     }
 
     if (report->have & MON_HAVE_ROUTE) {
@@ -394,6 +402,12 @@ static void encode_node(struct json_writer* w, const mon_node_report* report, ui
 
     if (have_rloc16) {
         jw_append(w, ",\"rloc16\":\"0x%04x\",\"type\":\"%s\"", report->rloc16, is_child ? "child" : "router");
+    }
+
+    /* The node's own link mode, same letters as the child table: "rdn", "---", ... */
+    if (report->have & MON_HAVE_MODE) {
+        jw_append(w, ",\"mode\":\"%c%c%c\"", report->mode.mRxOnWhenIdle ? 'r' : '-',
+                  report->mode.mDeviceType ? 'd' : '-', report->mode.mNetworkData ? 'n' : '-');
     }
 
     if (report->have & MON_HAVE_ROUTE) {
@@ -597,6 +611,10 @@ static void diagnostic_cb(otError error, otMessage* msg, const otMessageInfo* in
                 memcpy(report.children, tlv.mData.mChildTable.mTable, n * sizeof(report.children[0]));
                 break;
             }
+            case OT_NETWORK_DIAGNOSTIC_TLV_MODE:
+                report.have |= MON_HAVE_MODE;
+                report.mode = tlv.mData.mMode;
+                break;
             case OT_NETWORK_DIAGNOSTIC_TLV_IP6_ADDR_LIST: {
                 report.have |= MON_HAVE_IP6;
                 const uint8_t n = MIN(tlv.mData.mIp6AddrList.mCount, MON_MAX_DIAG_IP6);

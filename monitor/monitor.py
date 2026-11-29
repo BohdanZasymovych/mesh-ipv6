@@ -80,6 +80,30 @@ def classify_ip6(addresses):
     return result, mesh_local
 
 
+def device_type(role, mode):
+    """(short, long) name of the device type, from data only.
+
+    Routers and the leader are known from the RLOC16 and the leader ID. For children the mode
+    decides: r = receiver on when idle, d = full Thread device. Some types cannot be told apart
+    from this data, so they are named together: REED/FED (router eligibility is not reported)
+    and SED/SSED (the CSL schedule is not reported).
+    """
+    if role == "leader":
+        return "Leader", "Leader (router that manages the network)"
+    if role == "router":
+        return "Router", "Router"
+    if not mode:
+        return "Child", "Child (mode unknown)"
+    rx_on, full = "r" in mode, "d" in mode
+    if full and rx_on:
+        return "REED/FED", "Full Thread device as a child: REED or FED"
+    if full:
+        return "FTD child", "Full Thread device as a child, receiver off when idle"
+    if rx_on:
+        return "MED", "Minimal End Device (receiver always on)"
+    return "SED/SSED", "Sleepy End Device: SED, or SSED if it uses CSL"
+
+
 def link_quality(lq_in, lq_out):
     """Two-way link quality: the weaker direction, or the only one known."""
     if lq_in and lq_out:
@@ -205,6 +229,8 @@ class Topology:
                     "key": key, "ext": n.get("ext"), "rloc16": n.get("rloc16"), "role": role,
                     "seen": n["seen"], "monitor": n.get("ext") == monitor_ext, "reported": True,
                     "missed": n.get("missed", 0), "addresses": addresses,
+                    # The node's own Mode TLV; for children a parent's child table may fill it in below
+                    "mode": n.get("mode"), "mode_source": "the node itself" if n.get("mode") else None,
                 }
                 if rloc is not None:
                     by_rloc[rloc] = key
@@ -228,7 +254,8 @@ class Topology:
                     addresses.append({"type": "RLOC (computed)", "addr": str(rloc_addr)})
                 nodes.setdefault(key, {
                     "key": key, "ext": None, "rloc16": f"0x{rloc:04x}", "role": role, "seen": None,
-                    "monitor": False, "reported": False, "mode": mode, "missed": 0, "addresses": addresses,
+                    "monitor": False, "reported": False, "missed": 0, "addresses": addresses,
+                    "mode": mode, "mode_source": "its parent's child table" if mode else None,
                 })
                 by_rloc[rloc] = key
                 return key
@@ -250,7 +277,9 @@ class Topology:
                 for c in n.get("children", []):
                     child_rloc = int(c["rloc16"], 16) if "rloc16" in c else (rloc | c["id"])
                     child = by_rloc.get(child_rloc) or placeholder(child_rloc, "child", c.get("mode"))
-                    nodes[child]["mode"] = c.get("mode")
+                    # Prefer what the child said about itself; otherwise use its parent's entry
+                    if not nodes[child]["mode"] and c.get("mode"):
+                        nodes[child]["mode"], nodes[child]["mode_source"] = c["mode"], "its parent's child table"
                     add_link(key, child, "child", c.get("lq", 0))
 
             # RSSI is only known for the monitor's own links (from its "self" line)
@@ -264,6 +293,10 @@ class Topology:
                     link = links.get(tuple(sorted((monitor_key, other))))
                     if link:
                         link["rssi"] = nb.get("avg_rssi")
+
+            # Name each node's device type once all modes are known
+            for v in nodes.values():
+                v["type_short"], v["type_long"] = device_type(v["role"], v.get("mode"))
 
             return {
                 "now": now,

@@ -86,6 +86,7 @@
   tbody tr.stale td { color: var(--muted); }
   .badge.stale { color: var(--muted); border-color: var(--line); }
   .mono { font-family: ui-monospace, monospace; font-size: 13px; }
+  th.flag, td.flag { text-align: center; padding-left: 2px; padding-right: 2px; width: 22px; }
   .badge { font-size: 12px; padding: 1px 7px; border-radius: 9px; border: 1px solid var(--line); white-space: nowrap; }
   .badge.leader, .badge.router { color: var(--router); border-color: var(--router); }
   .muted { color: var(--muted); }
@@ -123,12 +124,22 @@
         <i style="background:var(--lq2)"></i><span>link quality 2</span>
         <i style="background:var(--lq1)"></i><span>link quality 1</span>
       </div>
-      <p class="muted" style="margin:10px 0 0">Hover a node or link for details.</p>
+      <p class="muted" style="margin:10px 0 0">
+        Mode flags: <b>R</b> receiver on when idle, <b>D</b> full Thread device, <b>N</b> full network data.
+        REED/FED and SED/SSED cannot be told apart from the reported data.<br>
+        Hover a node or link for details.
+      </p>
     </details>
     <details open>
       <summary>Nodes <span class="count" id="nodes-count"></span></summary>
       <table>
-        <thead><tr><th>Role</th><th>RLOC16</th><th>Ext address</th><th>Seen</th></tr></thead>
+        <thead><tr>
+          <th>Role</th><th>RLOC16</th>
+          <th class="flag" title="R: receiver on when idle">R</th>
+          <th class="flag" title="D: full Thread device">D</th>
+          <th class="flag" title="N: full network data">N</th>
+          <th>Ext address</th><th>Seen</th>
+        </tr></thead>
         <tbody id="nodes"></tbody>
       </table>
     </details>
@@ -282,7 +293,7 @@ function renderGraph() {
         class: "inside", x: p.x, y: p.y + 4, "text-anchor": "middle", "font-size": 12, "font-weight": 600,
       }, shortRloc(n.rloc16)));
     } else {
-      g.append(outerLabel(p, r, shortRloc(n.rloc16)));
+      g.append(outerLabel(p, r, `${shortRloc(n.rloc16)} · ${n.type_short}`));
     }
     svg.append(g);
   }
@@ -300,13 +311,31 @@ function row(k, v, mono) {
 
 const nodeLabel = (key) => {
   const n = state.nodes.find((x) => x.key === key);
-  return n ? `${shortRloc(n.rloc16)} (${n.role})` : key;
+  return n ? `${shortRloc(n.rloc16)} (${n.type_short})` : key;
 };
 
+/*
+ * The three Thread link mode flags, spelled out. The mode comes either from the node itself
+ * (Mode TLV in its answer) or from its parent's child table; n.mode_source says which.
+ */
+const MODE_FLAGS = [
+  ["r", "rx on when idle", "yes (always listening)", "no (sleeps, polls its parent)"],
+  ["d", "device type", "full Thread device (FTD)", "minimal Thread device (MTD)"],
+  ["n", "network data", "full", "stable part only"],
+];
+
+function modeRows(n) {
+  if (!n.mode) return [row("mode", "unknown")];
+  const rows = MODE_FLAGS.map(([letter, name, yes, no]) => row(`${letter.toUpperCase()}  ${name}`, n.mode.includes(letter) ? yes : no));
+  rows.push(row("mode from", n.mode_source));
+  return rows;
+}
+
 function nodeTip(n) {
-  const parts = [el("b", {}, `${n.role[0].toUpperCase()}${n.role.slice(1)} ${n.rloc16 || ""}`)];
+  const parts = [el("b", {}, `${n.type_short} ${n.rloc16 || ""}`)];
+  parts.push(row("role", n.type_long));
   parts.push(row("ext address", n.ext || "unknown", true));
-  if (n.mode) parts.push(row("mode", n.mode, true));
+  parts.push(el("hr"), ...modeRows(n), el("hr"));
   parts.push(row("last answer", n.reported ? `${ago(n.seen, state.now)} ago` : "no answer to the sweep"));
   if (!n.reported) parts.push(row("known from", "its parent's child table"));
   if (isStale(n)) {
@@ -387,9 +416,15 @@ function renderPanel() {
       const stale = isStale(n);
       const tr = el("tr", { class: stale ? "stale" : "" });
       const role = el("td");
-      role.append(el("span", { class: `badge ${stale ? "stale" : n.role}` }, n.role + (n.monitor ? " ◎" : "")));
+      role.append(el("span", { class: `badge ${stale ? "stale" : n.role}`, title: n.type_long },
+        n.type_short + (n.monitor ? " ◎" : "")));
+      /* R, D, N like `ot child table`: 1 = set, 0 = not set, ? = mode unknown */
+      const flags = "rdn".split("").map((f) =>
+        el("td", { class: "flag mono", title: n.mode_source ? `from ${n.mode_source}` : "mode unknown" },
+          n.mode ? (n.mode.includes(f) ? "1" : "0") : "?"));
       tr.append(role,
         el("td", { class: "mono" }, n.rloc16 || "?"),
+        ...flags,
         el("td", { class: "mono" + (n.ext ? "" : " muted") }, n.ext || "unknown"),
         el("td", { class: "muted" }, ago(n.seen, state.now) + (stale ? ` · missed ${n.missed}` : "")));
       return tr;
