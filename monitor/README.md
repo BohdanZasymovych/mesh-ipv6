@@ -2,9 +2,6 @@
 
 Shows the Thread mesh as a graph in the browser. The data comes from one `ot-node` board built as the monitor: it sends one JSON line per fact on its second USB serial port (`ot-node/src/monitor.c`).
 
-```
-monitor board ──USB, port -if02──► monitor.py ──http://localhost:8000──► browser
-```
 
 ## Run
 
@@ -44,6 +41,8 @@ Open http://localhost:8000. Needs Python 3 and pyserial (`sudo apt install pytho
 - **Role and mode** for every node. Leader and Router come from the RLOC16 and the leader ID; a child's type comes from its mode flags: R (receiver on when idle), D (full Thread device), N (full network data). The mode is the node's own (Mode TLV in its answer) or, if it did not answer, its parent's child table entry; the tooltip says which. REED/FED and SED/SSED are named together, because router eligibility and CSL are not in the reported data.
 - **IPv6 addresses** in the node tooltip, from each node's IPv6 Address List: ML-EID (stable mesh address), OMR / global (from the Border Router's prefix, reachable from the laptop), RLOC, ALOC (e.g. the leader's) and link-local. For nodes that do not answer, only the RLOC is shown, computed from the mesh-local prefix.
 - **Nodes table and events:** role, RLOC16, extended address, time since the last answer; nodes appearing, leaving, changing role.
+
+![Monitor page](../assets/monitor_ui.png)
 
 ## How it works
 
