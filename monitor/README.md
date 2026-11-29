@@ -1,0 +1,51 @@
+# Topology monitor UI
+
+Shows the Thread mesh as a graph in the browser. The data comes from one `ot-node` board built as the monitor: it sends one JSON line per fact on its second USB serial port (`ot-node/src/monitor.c`).
+
+```
+monitor board ──USB, port -if02──► monitor.py ──http://localhost:8000──► browser
+```
+
+## Run
+
+Build and flash the monitor board (once):
+
+```bash
+scripts/build.sh ot-node -- -DEXTRA_CONF_FILE="extra_conf/monitor.conf;extra_conf/debug.conf" \
+                            -DEXTRA_DTC_OVERLAY_FILE=extra_conf/monitor.overlay
+scripts/flash.sh ot-node
+```
+
+Then, with the board plugged in and Thread started on it (`ot ifconfig up`, `ot thread start` in its shell):
+
+```bash
+scripts/monitor.sh                      # finds /dev/serial/by-id/*Thread_Monitor*-if02
+scripts/monitor.sh --record mesh.jsonl  # also save everything received
+scripts/monitor.sh --replay mesh.jsonl  # no board: play back a recording (--speed 5 for faster)
+```
+
+Open http://localhost:8000. Needs Python 3 and pyserial (`sudo apt install python3-serial`) for live mode.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--port PORT` | auto | serial port of the board's data interface |
+| `--record FILE` | off | append every received line to FILE |
+| `--replay FILE` | off | play back a recording instead of reading the board |
+| `--speed N` | 1 | replay speed factor |
+| `--expire N` | 3 | forget a node after N sweeps without an answer |
+| `--host`, `--http-port` | 127.0.0.1, 8000 | where the page is served |
+
+## What the page shows
+
+- **Graph:** routers (filled) on a circle, the leader darker, each router's children (white) next to it. The monitor board has a ring around it.
+- **Links:** router–router links come from each router's route table (LQ > 0 means a direct radio link). Parent–child links come from the parents' child tables. Colour = link quality, the weaker of both directions: green 3, amber 2, red 1.
+- **RSSI** (dBm) is shown only on the monitor's own links: the other routers report link quality, not signal strength.
+- **Dashed nodes** were mentioned by others but did not answer themselves, e.g. sleepy children or a router that missed the last sweep.
+- **Nodes table and events:** role, RLOC16, extended address, time since the last answer; nodes appearing, leaving, changing role.
+
+## How it works
+
+- `monitor.py` reads the port in a thread, skips lines that are not valid JSON, and reconnects when the board is unplugged.
+- Nodes are identified by their extended address: the RLOC16 changes when a child becomes a router.
+- A `hello` line (sent each time the port is opened) clears the view. A node that misses `--expire` sweeps in a row is removed.
+- The page asks `/state` once a second and redraws. `index.html` is read on every request, so edits show up after a reload.

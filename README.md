@@ -10,6 +10,7 @@ A laptop with one board acts as a Thread Border Router, connects the mesh to the
 ot-node/        firmware for mesh nodes: OpenThread CLI over USB (copy of the NCS cli sample)
 ot-rcp/         firmware for the Border Router radio (copy of the NCS coprocessor sample)
 ot-sed/         Sleepy End Device: CoAP heartbeat to a router, GPIO trigger (based on ot-node)
+monitor/        laptop UI for the topology reported by an ot-node monitor board (see monitor/README.md)
 compose.yaml    OpenThread Border Router in Docker, uses an ot-rcp board
 scripts/        build, flash, Border Router and Matter plug helpers
 docs/           border-router.md: laptop as Border Router + IKEA Matter plug
