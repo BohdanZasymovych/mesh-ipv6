@@ -23,11 +23,15 @@
 // Max child entries a Child Table TLV can carry
 #define MON_MAX_DIAG_CHILDREN (OT_NETWORK_BASE_TLV_MAX_LENGTH / sizeof(otNetworkDiagChildEntry))
 
+// Max addresses an IPv6 Address List TLV can carry
+#define MON_MAX_DIAG_IP6 (OT_NETWORK_BASE_TLV_MAX_LENGTH / sizeof(otIp6Address))
+
 /* Bits for report.have: which TLVs were present in the response */
 #define MON_HAVE_EXT_ADDR BIT(0)
 #define MON_HAVE_RLOC16   BIT(1)
 #define MON_HAVE_ROUTE    BIT(2)
 #define MON_HAVE_CHILDREN BIT(3)
+#define MON_HAVE_IP6      BIT(4)
 
 /* RLOC16 layout: bits 15..10 = router ID, bits 8..0 = child ID (0 for the router itself) */
 #define MON_ROUTER_ID_SHIFT 10
@@ -40,6 +44,8 @@ typedef struct {
     otNetworkDiagRoute route;
     uint8_t child_count;
     otNetworkDiagChildEntry children[MON_MAX_DIAG_CHILDREN];
+    uint8_t ip6_count;
+    otIp6Address ip6[MON_MAX_DIAG_IP6]; /* the node's unicast addresses */
 } mon_node_report;
 
 /*
@@ -207,6 +213,7 @@ static void send_diagnostic_sweep(otInstance* ot) {
             OT_NETWORK_DIAGNOSTIC_TLV_SHORT_ADDRESS,
             OT_NETWORK_DIAGNOSTIC_TLV_ROUTE,
             OT_NETWORK_DIAGNOSTIC_TLV_CHILD_TABLE,
+            OT_NETWORK_DIAGNOSTIC_TLV_IP6_ADDR_LIST,
     };
 
     const uint32_t seq = sweep_seq + 1;
@@ -278,6 +285,14 @@ static void log_node_report(const mon_node_report* report, uint32_t seq) {
                 LOG_DBG("  child id=%u lq=%u timeout=%us mode=%c%c%c", child->mChildId, child->mLinkQuality, timeout_s,
                         mode_r, mode_d, mode_n);
             }
+        }
+    }
+
+    if (report->have & MON_HAVE_IP6) {
+        for (uint8_t i = 0; i < report->ip6_count; ++i) {
+            char addr[OT_IP6_ADDRESS_STRING_SIZE];
+            otIp6AddressToString(&report->ip6[i], addr, sizeof(addr));
+            LOG_DBG("  ip6 %s", addr);
         }
     }
 }
@@ -415,6 +430,19 @@ static void encode_node(struct json_writer* w, const mon_node_report* report, ui
             jw_append(w, ",\"lq\":%u,\"timeout\":%u,\"mode\":\"%c%c%c\"}", child->mLinkQuality, timeout_s,
                       child->mMode.mRxOnWhenIdle ? 'r' : '-', child->mMode.mDeviceType ? 'd' : '-',
                       child->mMode.mNetworkData ? 'n' : '-');
+        }
+
+        jw_append(w, "]");
+    }
+
+    /* "ip6":["fe80::…","fdd5:…:0:ff:fe00:8c00",…]: all unicast addresses; the host tells their types apart */
+    if (report->have & MON_HAVE_IP6) {
+        jw_append(w, ",\"ip6\":[");
+
+        for (uint8_t i = 0; i < report->ip6_count; ++i) {
+            char addr[OT_IP6_ADDRESS_STRING_SIZE];
+            otIp6AddressToString(&report->ip6[i], addr, sizeof(addr));
+            jw_append(w, "%s\"%s\"", (i == 0) ? "" : ",", addr);
         }
 
         jw_append(w, "]");
@@ -567,6 +595,13 @@ static void diagnostic_cb(otError error, otMessage* msg, const otMessageInfo* in
                 const uint8_t n = MIN(tlv.mData.mChildTable.mCount, MON_MAX_DIAG_CHILDREN);
                 report.child_count = n;
                 memcpy(report.children, tlv.mData.mChildTable.mTable, n * sizeof(report.children[0]));
+                break;
+            }
+            case OT_NETWORK_DIAGNOSTIC_TLV_IP6_ADDR_LIST: {
+                report.have |= MON_HAVE_IP6;
+                const uint8_t n = MIN(tlv.mData.mIp6AddrList.mCount, MON_MAX_DIAG_IP6);
+                report.ip6_count = n;
+                memcpy(report.ip6, tlv.mData.mIp6AddrList.mList, n * sizeof(report.ip6[0]));
                 break;
             }
             default: break;
