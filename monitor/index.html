@@ -7,14 +7,16 @@
 <style>
   :root {
     --bg: #f6f7f9; --panel: #ffffff; --text: #1d2433; --muted: #6b7385; --line: #e3e6ec;
-    --router: #3d63dd; --leader: #1f3fa8; --child: #ffffff; --child-stroke: #3d63dd;
+    --t-leader: #1e3a8a; --t-router: #3b82f6; --t-reed: #0891b2; --t-ftd: #155e75;
+    --t-med: #7c3aed; --t-sed: #c026d3; --t-child: #94a3b8; --on-node: #ffffff;
     --lq3: #2f9e5b; --lq2: #d49b1c; --lq1: #d1453b; --lq0: #a3a9b6;
     --ok: #2f9e5b; --bad: #d1453b; --tip-bg: #1d2433; --tip-text: #f6f7f9; --stale: #b5bac5;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #12151c; --panel: #1a1f29; --text: #e6e9ef; --muted: #8b93a5; --line: #2b3240;
-      --router: #6d8cf0; --leader: #9db2ff; --child: #1a1f29; --child-stroke: #6d8cf0;
+      --t-leader: #c7d2fe; --t-router: #6d8cf0; --t-reed: #22d3ee; --t-ftd: #0e7490;
+      --t-med: #a78bfa; --t-sed: #e879f9; --t-child: #8b93a5; --on-node: #0d1117;
       --lq0: #5d6475; --tip-bg: #e6e9ef; --tip-text: #12151c; --stale: #4a5162;
     }
   }
@@ -42,7 +44,7 @@
     /* Outline in the background colour keeps labels readable where they cross a line */
     paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round;
   }
-  svg text.inside { stroke: none; fill: #fff; }
+  svg text.inside { stroke: none; fill: var(--on-node); }
   svg tspan.sub { fill: var(--muted); font-size: 11px; }
   svg [data-key] { cursor: default; }
   svg .hit { stroke: transparent; }
@@ -63,7 +65,7 @@
 
   /* Side panel */
   aside {
-    position: relative; width: 400px; min-width: 260px; overflow-y: auto;
+    position: relative; width: 440px; min-width: 260px; overflow-y: auto;
     padding: 14px 18px 14px 22px; font-size: 15px;
     background: var(--panel); border-left: 1px solid var(--line);
   }
@@ -87,9 +89,8 @@
   tbody tr.stale td { color: var(--muted); }
   .badge.stale { color: var(--muted); border-color: var(--line); }
   .mono { font-family: ui-monospace, monospace; font-size: 13px; }
-  th.flag, td.flag { text-align: center; padding-left: 2px; padding-right: 2px; width: 22px; }
+  th.flag, td.flag { text-align: center; padding-left: 1px; padding-right: 1px; width: 16px; }
   .badge { font-size: 12px; padding: 1px 7px; border-radius: 9px; border: 1px solid var(--line); white-space: nowrap; }
-  .badge.leader, .badge.router { color: var(--router); border-color: var(--router); }
   .muted { color: var(--muted); }
   ol { list-style: none; margin: 0; padding: 0; }
   li { padding: 5px 0; border-bottom: 1px solid var(--line); }
@@ -115,12 +116,16 @@
     <details open>
       <summary>Legend</summary>
       <div class="legend">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--leader)"/></svg><span>leader</span>
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--router)"/></svg><span>router</span>
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--child)" stroke="var(--child-stroke)" stroke-width="2"/></svg><span>child</span>
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="var(--router)"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="var(--muted)" stroke-width="1.5"/></svg><span>monitor board</span>
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--stale)"/></svg><span>stopped answering (removed after <span id="expire">3</span> missed sweeps)</span>
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="var(--child-stroke)" stroke-width="2" stroke-dasharray="4 3"/></svg><span>did not answer the sweep, only reported by others</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--t-leader)"/></svg><span>Leader</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--t-router)"/></svg><span>Router</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-reed)"/></svg><span>REED/FED</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-med)"/></svg><span>MED</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-sed)"/></svg><span>SED/SSED</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-ftd)"/></svg><span>FTD child, rx off</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-child)"/></svg><span>child, mode unknown</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="var(--t-router)"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="var(--muted)" stroke-width="1.5"/></svg><span>monitor board</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--stale)" stroke="var(--t-med)" stroke-width="2"/></svg><span>stopped answering (removed after <span id="expire">3</span> missed sweeps)</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-med)" fill-opacity="0.3" stroke="var(--t-med)" stroke-width="2" stroke-dasharray="4 3"/></svg><span>did not answer the sweep, only reported by others</span>
         <i style="background:var(--lq3)"></i><span>link quality 3</span>
         <i style="background:var(--lq2)"></i><span>link quality 2</span>
         <i style="background:var(--lq1)"></i><span>link quality 1</span>
@@ -172,6 +177,13 @@ const lqColor = (lq) => `var(--lq${[1, 2, 3].includes(lq) ? lq : 0})`;
 const ago = (t, now) => (t == null ? "–" : `${Math.max(0, Math.round(now - t))} s`);
 const isRouter = (n) => n.role === "router" || n.role === "leader";
 const isStale = (n) => n.missed > 0;   // answered before, but missed the last sweep(s)
+
+/* One colour per device type; the type itself comes from monitor.py (data only, never guessed) */
+const TYPE_COLORS = {
+  "Leader": "--t-leader", "Router": "--t-router", "REED/FED": "--t-reed", "FTD child": "--t-ftd",
+  "MED": "--t-med", "SED/SSED": "--t-sed",
+};
+const typeColor = (n) => `var(${TYPE_COLORS[n.type_short] || "--t-child"})`;
 const shortRloc = (r) => (r ? r.replace(/^0x/, "") : "?");
 const linkKey = (l) => `${l.a}|${l.b}`;
 const byRloc = (a, b) => (a.rloc16 || "").localeCompare(b.rloc16 || "");
@@ -229,7 +241,6 @@ function layout(nodes, links) {
   return pos;
 }
 
-/* Label just outside a node, in the direction it points away from its parent / the centre */
 /*
  * Label just outside a node, in the direction it points away from its parent / the centre.
  * Several lines (first normal, the rest smaller and muted), stacked so the block never covers the node.
@@ -304,17 +315,21 @@ function renderGraph() {
     if (n.monitor) {
       g.append(el("svg:circle", { cx: p.x, cy: p.y, r: r + 6, fill: "none", stroke: "var(--muted)", "stroke-width": 2 }));
     }
-    const stale = isStale(n);
-    g.append(el("svg:circle", {
-      class: "body", cx: p.x, cy: p.y, r,
-      fill: stale ? "var(--stale)" : router ? (n.role === "leader" ? "var(--leader)" : "var(--router)") : "var(--child)",
-      stroke: router || stale ? "none" : "var(--child-stroke)", "stroke-width": 2,
-      /* Dashed, but in full colour: it is present (its parent reports it), it just does not answer itself */
-      "stroke-dasharray": n.reported ? "" : "5 3",
-    }));
+    /*
+     * Fill colour = device type. Answer state on top of it, so the type stays visible:
+     * did not answer -> faint fill + dashed ring; stopped answering -> grey fill + ring in the type colour.
+     */
+    const color = typeColor(n);
+    const body = { class: "body", cx: p.x, cy: p.y, r, fill: color, stroke: "none", "stroke-width": 2 };
+    if (isStale(n)) Object.assign(body, { fill: "var(--stale)", stroke: color });
+    else if (!n.reported) Object.assign(body, { "fill-opacity": 0.3, stroke: color, "stroke-dasharray": "5 3" });
+    if (body["fill-opacity"]) g.append(el("svg:circle", { cx: p.x, cy: p.y, r, fill: "var(--bg)" }));
+    g.append(el("svg:circle", body));
     if (router) {
       g.append(el("svg:text", {
         class: "inside", x: p.x, y: p.y + 4, "text-anchor": "middle", "font-size": 12, "font-weight": 600,
+        /* On a grey or faint fill the light label would vanish: use the normal text colour there */
+        style: isStale(n) || !n.reported ? "fill: var(--text)" : "",
       }, shortRloc(n.rloc16)));
     } else {
       g.append(outerLabel(p, r, [shortRloc(n.rloc16), n.type_short]));
@@ -446,7 +461,10 @@ function renderPanel() {
       const stale = isStale(n);
       const tr = el("tr", { class: stale ? "stale" : "" });
       const role = el("td");
-      role.append(el("span", { class: `badge ${stale ? "stale" : n.role}`, title: n.type_long },
+      role.append(el("span", {
+        class: `badge${stale ? " stale" : ""}`, title: n.type_long,
+        style: stale ? "" : `color:${typeColor(n)};border-color:${typeColor(n)}`,
+      },
         n.type_short + (n.monitor ? " ◎" : "")));
       /* R, D, N like `ot child table`: 1 = set, 0 = not set, ? = mode unknown */
       const flags = "rdn".split("").map((f) =>
@@ -456,7 +474,7 @@ function renderPanel() {
         el("td", { class: "mono" }, n.rloc16 || "?"),
         ...flags,
         el("td", { class: "mono" + (n.ext ? "" : " muted") }, n.ext || "unknown"),
-        el("td", { class: "muted" }, ago(n.seen, state.now) + (stale ? ` · missed ${n.missed}` : "")));
+        el("td", { class: "muted" }, ago(n.seen, state.now)));
       return tr;
     });
   $("nodes").replaceChildren(...rows);
