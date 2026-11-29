@@ -50,7 +50,7 @@
 
   /* Tooltip */
   #tip {
-    position: fixed; pointer-events: none; z-index: 10; display: none; max-width: 320px;
+    position: fixed; pointer-events: none; z-index: 10; display: none; max-width: 480px;
     padding: 8px 10px; border-radius: 6px; background: var(--tip-bg); color: var(--tip-text);
     font-size: 13px; line-height: 1.5; box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
   }
@@ -304,6 +304,11 @@ function nodeTip(n) {
     parts.push(row("missed sweeps", `${n.missed} (removed after ${state.expire})`));
   }
   if (n.monitor) parts.push(row("monitor board", "yes"));
+
+  if (n.addresses && n.addresses.length) {
+    parts.push(el("hr"));
+    for (const a of n.addresses) parts.push(row(a.type, a.addr, true));
+  }
 
   const own = state.links.filter((l) => l.a === n.key || l.b === n.key);
   if (own.length) {

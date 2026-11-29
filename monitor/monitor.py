@@ -14,6 +14,7 @@ Then open http://localhost:8000
 
 import argparse
 import glob
+import ipaddress
 import json
 import threading
 import time
@@ -34,6 +35,49 @@ MAX_EVENTS = 50
 # Answers to a sweep arrive within milliseconds to a second. Only after this many seconds does
 # a node that did not answer count as having missed the sweep (avoids flicker right after each request).
 SWEEP_GRACE_S = 5
+
+
+# Interface identifier 0000:00ff:fe00:xxxx marks a Thread locator address (RLOC, or ALOC if xxxx >= 0xfc00)
+LOCATOR_IID_PREFIX = 0x0000_00FF_FE00
+ALOC16_FIRST = 0xFC00
+ADDRESS_ORDER = ["ML-EID", "OMR / global", "RLOC", "RLOC (computed)", "ALOC", "link-local"]
+
+
+def classify_ip6(addresses):
+    """Label a node's addresses. Returns (list of {type, addr}, mesh-local /64 prefix as int or None).
+
+    link-local      fe80::/10, only for direct neighbors
+    RLOC            mesh-local prefix + 0:ff:fe00:<RLOC16>, changes with role/parent
+    ALOC            the same form with 0xfc00..0xfcff: anycast, e.g. the leader's
+    ML-EID          other address in the mesh-local /64: the node's stable mesh address
+    OMR / global    anything else, e.g. from the Border Router's prefix: reachable from the laptop
+    """
+    parsed = []
+    for text in addresses:
+        try:
+            parsed.append(ipaddress.IPv6Address(text))
+        except ValueError:
+            continue
+
+    # The locator addresses tell which /64 is the mesh-local prefix
+    mesh_local = next((int(ip) >> 64 for ip in parsed
+                       if ((int(ip) & (2**64 - 1)) >> 16) == LOCATOR_IID_PREFIX), None)
+
+    result = []
+    for ip in parsed:
+        iid, prefix = int(ip) & (2**64 - 1), int(ip) >> 64
+        if ip.is_link_local:
+            kind = "link-local"
+        elif (iid >> 16) == LOCATOR_IID_PREFIX:
+            kind = "ALOC" if (iid & 0xFFFF) >= ALOC16_FIRST else "RLOC"
+        elif prefix == mesh_local:
+            kind = "ML-EID"
+        else:
+            kind = "OMR / global"
+        result.append({"type": kind, "addr": str(ip)})
+
+    result.sort(key=lambda a: ADDRESS_ORDER.index(a["type"]))
+    return result, mesh_local
 
 
 def link_quality(lq_in, lq_out):
@@ -148,8 +192,11 @@ class Topology:
             nodes, by_rloc = {}, {}
             leader_id = self.monitor.get("leader")
             monitor_ext = self.monitor.get("ext")
+            mesh_local = None  # learnt from any node's addresses, used for nodes that did not answer
 
             for key, n in self.nodes.items():
+                addresses, prefix = classify_ip6(n.get("ip6", []))
+                mesh_local = mesh_local or prefix
                 rloc = int(n["rloc16"], 16) if "rloc16" in n else None
                 role = n.get("type", "?")
                 if role == "router" and rloc is not None and rloc >> ROUTER_ID_SHIFT == leader_id:
@@ -157,7 +204,7 @@ class Topology:
                 nodes[key] = {
                     "key": key, "ext": n.get("ext"), "rloc16": n.get("rloc16"), "role": role,
                     "seen": n["seen"], "monitor": n.get("ext") == monitor_ext, "reported": True,
-                    "missed": n.get("missed", 0),
+                    "missed": n.get("missed", 0), "addresses": addresses,
                 }
                 if rloc is not None:
                     by_rloc[rloc] = key
@@ -173,9 +220,14 @@ class Topology:
             def placeholder(rloc, role, mode=None):
                 """A node that was mentioned by others but did not answer itself (e.g. a sleepy child)."""
                 key = f"rloc:0x{rloc:04x}"
+                # Its own address list is unknown; the RLOC can be computed from the mesh-local prefix
+                addresses = []
+                if mesh_local is not None:
+                    rloc_addr = ipaddress.IPv6Address((mesh_local << 64) | (LOCATOR_IID_PREFIX << 16) | rloc)
+                    addresses.append({"type": "RLOC (computed)", "addr": str(rloc_addr)})
                 nodes.setdefault(key, {
                     "key": key, "ext": None, "rloc16": f"0x{rloc:04x}", "role": role, "seen": None,
-                    "monitor": False, "reported": False, "mode": mode, "missed": 0,
+                    "monitor": False, "reported": False, "mode": mode, "missed": 0, "addresses": addresses,
                 })
                 by_rloc[rloc] = key
                 return key

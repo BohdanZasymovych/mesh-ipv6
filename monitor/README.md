@@ -41,6 +41,7 @@ Open http://localhost:8000. Needs Python 3 and pyserial (`sudo apt install pytho
 - **Links:** router–router links come from each router's route table (LQ > 0 means a direct radio link). Parent–child links come from the parents' child tables. Colour = link quality, the weaker of both directions: green 3, amber 2, red 1.
 - **RSSI** (dBm) is shown only on the monitor's own links: the other routers report link quality, not signal strength.
 - **Dashed nodes** were mentioned by others but did not answer themselves, e.g. sleepy children or a router that missed the last sweep.
+- **IPv6 addresses** in the node tooltip, from each node's IPv6 Address List: ML-EID (stable mesh address), OMR / global (from the Border Router's prefix, reachable from the laptop), RLOC, ALOC (e.g. the leader's) and link-local. For nodes that do not answer, only the RLOC is shown, computed from the mesh-local prefix.
 - **Nodes table and events:** role, RLOC16, extended address, time since the last answer; nodes appearing, leaving, changing role.
 
 ## How it works
