@@ -360,10 +360,35 @@ function nodeTip(n) {
   return parts;
 }
 
+const shortName = (key) => {
+  const n = state.nodes.find((x) => x.key === key);
+  return n ? shortRloc(n.rloc16) : key;
+};
+
+/*
+ * One direction of a link: "A → B" = how well B hears A. Each end of a router link reports it
+ * (A as its lq_out, B as its lq_in); if they disagree, both values are shown with who reported them.
+ */
+function directionRow(d) {
+  let value;
+  if (d.reports.length === 0) {
+    value = "not reported";
+  } else if (new Set(d.reports.map((r) => r.lq)).size === 1) {
+    value = `LQ ${d.reports[0].lq}`;
+  } else {
+    value = d.reports.map((r) => `LQ ${r.lq} by ${shortName(r.by)}`).join(", ");
+  }
+  return row(`${shortName(d.from)} → ${shortName(d.to)}`, value);
+}
+
 function linkTip(l) {
   const parts = [el("b", {}, `${nodeLabel(l.a)} ↔ ${nodeLabel(l.b)}`)];
   parts.push(row("type", l.kind === "router" ? "router link" : "parent – child"));
-  parts.push(row("link quality", `${l.lq} (weaker direction)`));
+  parts.push(el("hr"));
+  parts.push(row("direction", "how well the receiver hears the sender"));
+  for (const d of l.directions) parts.push(directionRow(d));
+  parts.push(el("hr"));
+  parts.push(row("colour", l.lq ? `weaker direction, LQ ${l.lq}` : "no link quality reported"));
   parts.push(row("RSSI", l.rssi != null ? `${l.rssi} dBm (measured by the monitor)` : "not measured"));
   return parts;
 }

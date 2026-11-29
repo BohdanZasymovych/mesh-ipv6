@@ -104,13 +104,6 @@ def device_type(role, mode):
     return "SED/SSED", "Sleepy End Device: SED, or SSED if it uses CSL"
 
 
-def link_quality(lq_in, lq_out):
-    """Two-way link quality: the weaker direction, or the only one known."""
-    if lq_in and lq_out:
-        return min(lq_in, lq_out)
-    return max(lq_in, lq_out)
-
-
 class Topology:
     """Latest state of the mesh, built from the board's lines. All access goes through the lock."""
 
@@ -237,11 +230,18 @@ class Topology:
 
             links = {}
 
-            def add_link(a, b, kind, lq):
+            def add_link(a, b, kind):
                 pair = tuple(sorted((a, b)))
-                link = links.setdefault(pair, {"a": pair[0], "b": pair[1], "kind": kind, "lq": lq, "rssi": None})
-                # Both ends report the link: keep the weaker value
-                link["lq"] = min(link["lq"], lq) if link["lq"] else lq
+                return links.setdefault(pair, {
+                    "a": pair[0], "b": pair[1], "kind": kind, "rssi": None,
+                    # Per direction (sender, receiver): how well the receiver hears the sender, {reporter: lq}
+                    "dirs": {(pair[0], pair[1]): {}, (pair[1], pair[0]): {}},
+                })
+
+            def report_lq(link, sender, receiver, reporter, lq):
+                """Record how well `receiver` hears `sender`, as reported by `reporter`. 0 means unknown: skipped."""
+                if lq:
+                    link["dirs"][(sender, receiver)][reporter] = lq
 
             def placeholder(rloc, role, mode=None):
                 """A node that was mentioned by others (a parent's child table, a router's route table)
@@ -271,7 +271,11 @@ class Topology:
                         continue
                     other_rloc = r["id"] << ROUTER_ID_SHIFT
                     other = by_rloc.get(other_rloc) or placeholder(other_rloc, "router")
-                    add_link(key, other, "router", link_quality(r["lq_in"], r["lq_out"]))
+                    link = add_link(key, other, "router")
+                    # lq_in: how well this router hears the other one; lq_out: how well the other one hears it
+                    # (the other router measures that and reports it back in its advertisements)
+                    report_lq(link, other, key, key, r["lq_in"])
+                    report_lq(link, key, other, key, r["lq_out"])
 
                 # Parent-child links
                 for c in n.get("children", []):
@@ -280,7 +284,8 @@ class Topology:
                     # Prefer what the child said about itself; otherwise use its parent's entry
                     if not nodes[child]["mode"] and c.get("mode"):
                         nodes[child]["mode"], nodes[child]["mode_source"] = c["mode"], "its parent's child table"
-                    add_link(key, child, "child", c.get("lq", 0))
+                    # The child table has a single value: how well the parent hears the child
+                    report_lq(add_link(key, child, "child"), child, key, key, c.get("lq", 0))
 
             # RSSI is only known for the monitor's own links (from its "self" line)
             monitor_key = monitor_ext if monitor_ext in nodes else None
@@ -293,6 +298,15 @@ class Topology:
                     link = links.get(tuple(sorted((monitor_key, other))))
                     if link:
                         link["rssi"] = nb.get("avg_rssi")
+
+            # Per link: both directions with every report, and one value for the colour (the weakest)
+            for link in links.values():
+                link["directions"] = [
+                    {"from": sender, "to": receiver, "reports": [{"by": k, "lq": v} for k, v in by.items()]}
+                    for (sender, receiver), by in link.pop("dirs").items()
+                ]
+                values = [r["lq"] for d in link["directions"] for r in d["reports"]]
+                link["lq"] = min(values) if values else 0
 
             # Name each node's device type once all modes are known
             for v in nodes.values():
