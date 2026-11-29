@@ -43,6 +43,7 @@
     paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round;
   }
   svg text.inside { stroke: none; fill: #fff; }
+  svg tspan.sub { fill: var(--muted); font-size: 11px; }
   svg [data-key] { cursor: default; }
   svg .hit { stroke: transparent; }
   svg g.hovered circle.body { filter: brightness(1.15); }
@@ -205,13 +206,21 @@ function layout(nodes, links) {
     else orphans.push(n);
   }
 
+  /*
+   * Children on an arc around their router, at least CHILD_GAP apart so their labels fit side by side.
+   * The arc may span at most MAX_SPREAD; with more children it moves further out instead of crowding.
+   */
+  const CHILD_GAP = 90, CHILD_DIST = 100;
+  const MAX_SPREAD = radius === 0 ? Math.PI * 0.9 : Math.PI * 0.7;   // a lone router: children below it
   for (const [parent, children] of Object.entries(byParent)) {
     const p = pos[parent];
-    const outward = radius === 0 ? Math.PI / 2 : p.angle;   // a lone router: children below it
-    const spread = Math.min(Math.PI / 2, 0.5 * (children.length - 1));
+    const outward = radius === 0 ? Math.PI / 2 : p.angle;
+    const gaps = children.length - 1;
+    const dist = Math.max(CHILD_DIST, (CHILD_GAP * gaps) / MAX_SPREAD);
+    const step = gaps ? CHILD_GAP / dist : 0;   // angle between neighbouring children
     children.sort(byRloc).forEach((c, i) => {
-      const a = outward + (children.length === 1 ? 0 : -spread / 2 + (spread * i) / (children.length - 1));
-      pos[c.key] = { x: p.x + 100 * Math.cos(a), y: p.y + 100 * Math.sin(a), angle: a };
+      const a = outward - (step * gaps) / 2 + step * i;
+      pos[c.key] = { x: p.x + dist * Math.cos(a), y: p.y + dist * Math.sin(a), angle: a };
     });
   }
 
@@ -221,14 +230,29 @@ function layout(nodes, links) {
 }
 
 /* Label just outside a node, in the direction it points away from its parent / the centre */
-function outerLabel(p, r, text) {
+/*
+ * Label just outside a node, in the direction it points away from its parent / the centre.
+ * Several lines (first normal, the rest smaller and muted), stacked so the block never covers the node.
+ */
+function outerLabel(p, r, lines) {
+  const LINE_H = 14;
   const a = p.angle ?? Math.PI / 2;
   const dx = Math.cos(a), dy = Math.sin(a);
-  const anchor = Math.abs(dx) < 0.35 ? "middle" : dx > 0 ? "start" : "end";
-  return el("svg:text", {
-    x: p.x + (r + 8) * dx, y: p.y + (r + 8) * dy + 4 + (Math.abs(dx) < 0.35 ? 6 * Math.sign(dy) : 0),
-    "text-anchor": anchor, "font-size": 12,
-  }, text);
+  const vertical = Math.abs(dx) < 0.35;
+  const anchor = vertical ? "middle" : dx > 0 ? "start" : "end";
+  const x = vertical ? p.x : p.x + (r + 8) * dx;
+  const extra = LINE_H * (lines.length - 1);
+
+  let y;   // baseline of the first line
+  if (vertical && dy > 0) y = p.y + r + 15;                     // below the node
+  else if (vertical) y = p.y - r - 8 - extra;                   // above the node
+  else y = p.y + (r + 8) * dy + 4 - extra / 2;                  // beside the node, centred
+
+  const text = el("svg:text", { x, y, "text-anchor": anchor, "font-size": 12 });
+  lines.forEach((line, i) => {
+    text.append(el("svg:tspan", { x, dy: i === 0 ? 0 : LINE_H, class: i === 0 ? "" : "sub" }, line));
+  });
+  return text;
 }
 
 function renderGraph() {
@@ -293,7 +317,7 @@ function renderGraph() {
         class: "inside", x: p.x, y: p.y + 4, "text-anchor": "middle", "font-size": 12, "font-weight": 600,
       }, shortRloc(n.rloc16)));
     } else {
-      g.append(outerLabel(p, r, `${shortRloc(n.rloc16)} · ${n.type_short}`));
+      g.append(outerLabel(p, r, [shortRloc(n.rloc16), n.type_short]));
     }
     svg.append(g);
   }
