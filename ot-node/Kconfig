@@ -17,8 +17,47 @@ module = OT_COMMAND_LINE_INTERFACE
 module-str = ot_cli
 source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
 
+module = OT_NODE_MONITOR
+module-str = monitor
+source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
+
 config CLI_SAMPLE_LOW_POWER
 	bool "Low power mode for the CLI sample"
 
 config CLI_SAMPLE_MULTIPROTOCOL
 	bool "Multiprotocol for the CLI sample"
+
+config OT_NODE_MONITOR
+	bool "Topology monitor"
+	help
+	  Collect Thread network topology and report it to the host.
+
+config OT_NODE_MONITOR_INTERVAL_SEC
+	int "Monitor poll interval in seconds"
+	default 5
+	range 1 3600
+	depends on OT_NODE_MONITOR
+
+config OT_NODE_MONITOR_SWEEP_INTERVAL_SEC
+	int "Minimum time between network diagnostic sweeps in seconds"
+	default 30
+	range 5 3600
+	depends on OT_NODE_MONITOR
+
+config OT_NODE_MONITOR_LINE_MAX
+	int "Maximum length of one monitor output line in bytes"
+	default 2048
+	range 128 8192
+	depends on OT_NODE_MONITOR
+	help
+	  Size of the buffer one JSON line is built in. Longer lines are dropped
+	  with a warning, never sent half-finished.
+
+config OT_NODE_MONITOR_TX_BUF_SIZE
+	int "Data port transmit buffer in bytes"
+	default 4096
+	range 512 32768
+	depends on OT_NODE_MONITOR
+	help
+	  Lines wait here until the USB driver takes them. A line that does not
+	  fit completely is dropped, so the host never receives half a line.

@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thread mesh monitor</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2433; --muted: #6b7385; --line: #e3e6ec;
+    --t-leader: #1e3a8a; --t-router: #3b82f6; --t-reed: #0891b2; --t-ftd: #155e75;
+    --t-med: #7c3aed; --t-sed: #c026d3; --t-child: #94a3b8; --on-node: #ffffff;
+    --lq3: #2f9e5b; --lq2: #d49b1c; --lq1: #d1453b; --lq0: #a3a9b6;
+    --ok: #2f9e5b; --bad: #d1453b; --tip-bg: #1d2433; --tip-text: #f6f7f9; --stale: #b5bac5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151c; --panel: #1a1f29; --text: #e6e9ef; --muted: #8b93a5; --line: #2b3240;
+      --t-leader: #c7d2fe; --t-router: #6d8cf0; --t-reed: #22d3ee; --t-ftd: #0e7490;
+      --t-med: #a78bfa; --t-sed: #e879f9; --t-child: #8b93a5; --on-node: #0d1117;
+      --lq0: #5d6475; --tip-bg: #e6e9ef; --tip-text: #12151c; --stale: #4a5162;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100vh; display: flex; flex-direction: column;
+    font: 14px/1.4 system-ui, sans-serif; color: var(--text); background: var(--bg);
+  }
+  header {
+    display: flex; gap: 24px; align-items: center; flex-wrap: wrap;
+    padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  .stat { color: var(--muted); }
+  .stat b { color: var(--text); font-weight: 600; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--bad); }
+  .dot.ok { background: var(--ok); }
+  main { flex: 1; display: flex; min-height: 0; }
+
+  /* Graph */
+  #graph { flex: 1; min-width: 0; position: relative; }
+  #graph svg { width: 100%; height: 100%; display: block; }
+  svg text {
+    font-family: system-ui, sans-serif; fill: var(--text);
+    /* Outline in the background colour keeps labels readable where they cross a line */
+    paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round;
+  }
+  svg text.inside { stroke: none; fill: var(--on-node); }
+  svg tspan.sub { fill: var(--muted); font-size: 11px; }
+  svg [data-key] { cursor: default; }
+  svg .hit { stroke: transparent; }
+  svg g.hovered circle.body { filter: brightness(1.15); }
+  svg g.hovered line.visible { stroke-width: 7; }
+
+  /* Tooltip */
+  #tip {
+    position: fixed; pointer-events: none; z-index: 10; display: none; max-width: 480px;
+    padding: 8px 10px; border-radius: 6px; background: var(--tip-bg); color: var(--tip-text);
+    font-size: 13px; line-height: 1.5; box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+  }
+  #tip b { font-size: 14px; }
+  #tip .row { display: flex; justify-content: space-between; gap: 16px; }
+  #tip .k { opacity: .7; }
+  #tip .mono { font-family: ui-monospace, monospace; font-size: 12px; }
+  #tip hr { border: 0; border-top: 1px solid currentColor; opacity: .25; margin: 6px 0; }
+
+  /* Side panel */
+  aside {
+    position: relative; width: 440px; min-width: 260px; overflow-y: auto;
+    padding: 14px 18px 14px 22px; font-size: 15px;
+    background: var(--panel); border-left: 1px solid var(--line);
+  }
+  #resizer {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 7px; cursor: col-resize;
+  }
+  #resizer:hover, #resizer.dragging { background: var(--line); }
+  details { margin-bottom: 16px; }
+  summary {
+    cursor: pointer; user-select: none; list-style: none; padding: 4px 0 8px;
+    font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸"; display: inline-block; width: 16px; transition: transform .15s; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  summary .count { font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 4px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td, th { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; }
+  tbody tr:hover { background: var(--bg); }
+  tbody tr.stale td { color: var(--muted); }
+  .badge.stale { color: var(--muted); border-color: var(--line); }
+  .mono { font-family: ui-monospace, monospace; font-size: 13px; }
+  th.flag, td.flag { text-align: center; padding-left: 1px; padding-right: 1px; width: 16px; }
+  .badge { font-size: 12px; padding: 1px 7px; border-radius: 9px; border: 1px solid var(--line); white-space: nowrap; }
+  .muted { color: var(--muted); }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { padding: 5px 0; border-bottom: 1px solid var(--line); }
+  li time { color: var(--muted); margin-right: 8px; font-variant-numeric: tabular-nums; }
+  .legend { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; color: var(--muted); }
+  .legend i { display: inline-block; width: 24px; height: 4px; border-radius: 2px; }
+  .legend svg { width: 24px; height: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Thread mesh</h1>
+  <span class="stat"><span id="dot" class="dot"></span><b id="source">starting…</b></span>
+  <span class="stat">monitor <b id="mon">–</b></span>
+  <span class="stat">sweep <b id="seq">–</b></span>
+  <span class="stat"><b id="counts">–</b></span>
+  <span class="stat">last data <b id="age">–</b></span>
+</header>
+<main>
+  <div id="graph"></div>
+  <aside id="panel">
+    <div id="resizer" title="Drag to resize"></div>
+    <details open>
+      <summary>Legend</summary>
+      <div class="legend">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--t-leader)"/></svg><span>Leader</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--t-router)"/></svg><span>Router</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-reed)"/></svg><span>REED/FED</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-med)"/></svg><span>MED</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-sed)"/></svg><span>SED/SSED</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-ftd)"/></svg><span>FTD child, rx off</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-child)"/></svg><span>child, mode unknown</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="var(--t-router)"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="var(--muted)" stroke-width="1.5"/></svg><span>monitor board</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--stale)" stroke="var(--t-med)" stroke-width="2"/></svg><span>stopped answering (removed after <span id="expire">3</span> missed sweeps)</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-med)" fill-opacity="0.3" stroke="var(--t-med)" stroke-width="2" stroke-dasharray="4 3"/></svg><span>did not answer the sweep, only reported by others</span>
+        <i style="background:var(--lq3)"></i><span>link quality 3</span>
+        <i style="background:var(--lq2)"></i><span>link quality 2</span>
+        <i style="background:var(--lq1)"></i><span>link quality 1</span>
+      </div>
+      <p class="muted" style="margin:10px 0 0">
+        Mode flags: <b>R</b> receiver on when idle, <b>D</b> full Thread device, <b>N</b> full network data.<br>
+        In a link tooltip, A → B is how well B hears A; RSSI is known only for the monitor's own links.<br>
+        Hover a node or link for details.
+      </p>
+    </details>
+    <details open>
+      <summary>Nodes <span class="count" id="nodes-count"></span></summary>
+      <table>
+        <thead><tr>
+          <th>Role</th><th>RLOC16</th>
+          <th class="flag" title="R: receiver on when idle">R</th>
+          <th class="flag" title="D: full Thread device">D</th>
+          <th class="flag" title="N: full network data">N</th>
+          <th>Ext address</th><th>Seen</th>
+        </tr></thead>
+        <tbody id="nodes"></tbody>
+      </table>
+    </details>
+    <details open>
+      <summary>Events <span class="count" id="events-count"></span></summary>
+      <ol id="events"></ol>
+    </details>
+  </aside>
+</main>
+<div id="tip"></div>
+<script>
+const W = 800, H = 600, CX = W / 2, CY = H / 2;
+const SVG_NS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+
+let state = null;          // latest /state
+let hovered = null;        // {type: "node"|"link", key} under the mouse, kept across redraws
+let mouse = { x: 0, y: 0 };
+
+/* Create an element with attributes; text via textContent, never innerHTML */
+function el(tag, attrs = {}, text) {
+  const node = tag.startsWith("svg:") ? document.createElementNS(SVG_NS, tag.slice(4)) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+const lqColor = (lq) => `var(--lq${[1, 2, 3].includes(lq) ? lq : 0})`;
+const ago = (t, now) => (t == null ? "–" : `${Math.max(0, Math.round(now - t))} s`);
+const isRouter = (n) => n.role === "router" || n.role === "leader";
+const isStale = (n) => n.missed > 0;   // answered before, but missed the last sweep(s)
+
+/* One colour per device type; the type itself comes from monitor.py (data only, never guessed) */
+const TYPE_COLORS = {
+  "Leader": "--t-leader", "Router": "--t-router", "REED/FED": "--t-reed", "FTD child": "--t-ftd",
+  "MED": "--t-med", "SED/SSED": "--t-sed",
+};
+const typeColor = (n) => `var(${TYPE_COLORS[n.type_short] || "--t-child"})`;
+const shortRloc = (r) => (r ? r.replace(/^0x/, "") : "?");
+const linkKey = (l) => `${l.a}|${l.b}`;
+const byRloc = (a, b) => (a.rloc16 || "").localeCompare(b.rloc16 || "");
+
+/*
+ * Fixed layout (no physics, so nodes do not jump): routers on a circle in RLOC16 order,
+ * each router's children on a small arc just outside it. Children remember their direction
+ * so their label can be placed outward, away from the links.
+ */
+function layout(nodes, links) {
+  const pos = {};
+  const routers = nodes.filter(isRouter).sort(byRloc);
+  const radius = routers.length <= 1 ? 0 : Math.min(W, H) * 0.3;
+
+  routers.forEach((r, i) => {
+    const angle = -Math.PI / 2 + (2 * Math.PI * i) / Math.max(1, routers.length);
+    pos[r.key] = { x: CX + radius * Math.cos(angle), y: CY + radius * Math.sin(angle), angle };
+  });
+
+  const parentOf = {};
+  for (const l of links) {
+    if (l.kind !== "child") continue;
+    const [p, c] = pos[l.a] ? [l.a, l.b] : [l.b, l.a];
+    parentOf[c] = p;
+  }
+
+  const byParent = {};
+  const orphans = [];
+  for (const n of nodes) {
+    if (isRouter(n)) continue;
+    if (parentOf[n.key] && pos[parentOf[n.key]]) (byParent[parentOf[n.key]] ||= []).push(n);
+    else orphans.push(n);
+  }
+
+  /*
+   * Children on an arc around their router, at least CHILD_GAP apart so their labels fit side by side.
+   * The arc may span at most MAX_SPREAD; with more children it moves further out instead of crowding.
+   */
+  const CHILD_GAP = 90, CHILD_DIST = 100;
+  const MAX_SPREAD = radius === 0 ? Math.PI * 0.9 : Math.PI * 0.7;   // a lone router: children below it
+  for (const [parent, children] of Object.entries(byParent)) {
+    const p = pos[parent];
+    const outward = radius === 0 ? Math.PI / 2 : p.angle;
+    const gaps = children.length - 1;
+    const dist = Math.max(CHILD_DIST, (CHILD_GAP * gaps) / MAX_SPREAD);
+    const step = gaps ? CHILD_GAP / dist : 0;   // angle between neighbouring children
+    children.sort(byRloc).forEach((c, i) => {
+      const a = outward - (step * gaps) / 2 + step * i;
+      pos[c.key] = { x: p.x + dist * Math.cos(a), y: p.y + dist * Math.sin(a), angle: a };
+    });
+  }
+
+  /* Nodes whose parent is unknown (e.g. it did not answer yet): a row at the bottom */
+  orphans.forEach((n, i) => { pos[n.key] = { x: 60 + i * 80, y: H - 50, angle: Math.PI / 2 }; });
+  return pos;
+}
+
+/*
+ * Label just outside a node, in the direction it points away from its parent / the centre.
+ * Several lines (first normal, the rest smaller and muted), stacked so the block never covers the node.
+ */
+function outerLabel(p, r, lines) {
+  const LINE_H = 14;
+  const a = p.angle ?? Math.PI / 2;
+  const dx = Math.cos(a), dy = Math.sin(a);
+  const vertical = Math.abs(dx) < 0.35;
+  const anchor = vertical ? "middle" : dx > 0 ? "start" : "end";
+  const x = vertical ? p.x : p.x + (r + 8) * dx;
+  const extra = LINE_H * (lines.length - 1);
+
+  let y;   // baseline of the first line
+  if (vertical && dy > 0) y = p.y + r + 15;                     // below the node
+  else if (vertical) y = p.y - r - 8 - extra;                   // above the node
+  else y = p.y + (r + 8) * dy + 4 - extra / 2;                  // beside the node, centred
+
+  const text = el("svg:text", { x, y, "text-anchor": anchor, "font-size": 12 });
+  lines.forEach((line, i) => {
+    text.append(el("svg:tspan", { x, dy: i === 0 ? 0 : LINE_H, class: i === 0 ? "" : "sub" }, line));
+  });
+  return text;
+}
+
+function renderGraph() {
+  const svg = el("svg:svg", { viewBox: `0 0 ${W} ${H}` });
+  const { nodes, links } = state;
+
+  if (nodes.length === 0) {
+    const msg = state.status.connected
+      ? (state.seq ? "No answers in the last sweep" : "Waiting for the first sweep…")
+      : "Not connected to the monitor board";
+    svg.append(el("svg:text", { x: CX, y: CY, "text-anchor": "middle", fill: "var(--muted)" }, msg));
+    $("graph").replaceChildren(svg);
+    return;
+  }
+
+  const pos = layout(nodes, links);
+  const isHovered = (type, key) => hovered && hovered.type === type && hovered.key === key;
+
+  /* Grow the drawing area so children and their labels outside the circle are never cut off */
+  const margin = 70;   // node radius + label
+  const xs = Object.values(pos).map((p) => p.x), ys = Object.values(pos).map((p) => p.y);
+  const minX = Math.min(0, ...xs.map((x) => x - margin)), maxX = Math.max(W, ...xs.map((x) => x + margin));
+  const minY = Math.min(0, ...ys.map((y) => y - margin)), maxY = Math.max(H, ...ys.map((y) => y + margin));
+  svg.setAttribute("viewBox", `${minX} ${minY} ${maxX - minX} ${maxY - minY}`);
+  const staleKeys = new Set(nodes.filter(isStale).map((n) => n.key));
+
+  for (const l of links) {
+    const a = pos[l.a], b = pos[l.b];
+    if (!a || !b) continue;
+    const key = linkKey(l);
+    const g = el("svg:g", { "data-type": "link", "data-key": key, class: isHovered("link", key) ? "hovered" : "" });
+    /* A link to a node that stopped answering is probably gone too: fade it */
+    if (staleKeys.has(l.a) || staleKeys.has(l.b)) g.setAttribute("opacity", 0.3);
+    const coords = { x1: a.x, y1: a.y, x2: b.x, y2: b.y, "stroke-linecap": "round" };
+    g.append(el("svg:line", {
+      ...coords, class: "visible", stroke: lqColor(l.lq), "stroke-width": l.kind === "router" ? 4 : 2,
+    }));
+    /* Wide invisible line on top: an easy target for the mouse */
+    g.append(el("svg:line", { ...coords, class: "hit", "stroke-width": 16 }));
+    svg.append(g);
+  }
+
+  for (const n of nodes) {
+    const p = pos[n.key];
+    if (!p) continue;
+    const router = isRouter(n);
+    const r = router ? 26 : 15;
+    const g = el("svg:g", { "data-type": "node", "data-key": n.key, class: isHovered("node", n.key) ? "hovered" : "" });
+    if (n.monitor) {
+      g.append(el("svg:circle", { cx: p.x, cy: p.y, r: r + 6, fill: "none", stroke: "var(--muted)", "stroke-width": 2 }));
+    }
+    /*
+     * Fill colour = device type. Answer state on top of it, so the type stays visible:
+     * did not answer -> faint fill + dashed ring; stopped answering -> grey fill + ring in the type colour.
+     */
+    const color = typeColor(n);
+    const body = { class: "body", cx: p.x, cy: p.y, r, fill: color, stroke: "none", "stroke-width": 2 };
+    if (isStale(n)) Object.assign(body, { fill: "var(--stale)", stroke: color });
+    else if (!n.reported) Object.assign(body, { "fill-opacity": 0.3, stroke: color, "stroke-dasharray": "5 3" });
+    if (body["fill-opacity"]) g.append(el("svg:circle", { cx: p.x, cy: p.y, r, fill: "var(--bg)" }));
+    g.append(el("svg:circle", body));
+    if (router) {
+      g.append(el("svg:text", {
+        class: "inside", x: p.x, y: p.y + 4, "text-anchor": "middle", "font-size": 12, "font-weight": 600,
+        /* On a grey or faint fill the light label would vanish: use the normal text colour there */
+        style: isStale(n) || !n.reported ? "fill: var(--text)" : "",
+      }, shortRloc(n.rloc16)));
+    } else {
+      g.append(outerLabel(p, r, [shortRloc(n.rloc16), n.type_short]));
+    }
+    svg.append(g);
+  }
+
+  $("graph").replaceChildren(svg);
+}
+
+/* ---------- Tooltip ---------- */
+
+function row(k, v, mono) {
+  const d = el("div", { class: "row" });
+  d.append(el("span", { class: "k" }, k), el("span", { class: mono ? "mono" : "" }, v));
+  return d;
+}
+
+const shortName = (key) => {
+  const n = state.nodes.find((x) => x.key === key);
+  return n ? shortRloc(n.rloc16) : key;
+};
+
+/* Mode flags as yes/no. The mode is normally the node's own; only the parent's copy is marked. */
+const MODE_FLAGS = [["r", "R  rx on when idle"], ["d", "D  full Thread device"], ["n", "N  full network data"]];
+
+function modeRows(n) {
+  if (!n.mode) return [row("mode", "unknown")];
+  const rows = MODE_FLAGS.map(([letter, name]) => row(name, n.mode.includes(letter) ? "yes" : "no"));
+  if (n.mode_source === "its parent's child table") rows.unshift(row("mode", "from parent"));
+  return rows;
+}
+
+function nodeTip(n) {
+  const title = `${n.type_short} ${n.rloc16 || ""}` + (n.monitor ? "  ◎ monitor" : "");
+  const parts = [el("b", {}, title)];
+  if (n.type_long !== n.type_short) parts.push(row("role", n.type_long));
+  parts.push(row("ext", n.ext || "unknown", true));
+  parts.push(row("last answer", n.reported ? `${ago(n.seen, state.now)} ago` : "none"));
+  if (isStale(n)) parts.push(row("missed sweeps", `${n.missed} of ${state.expire}`));
+  parts.push(el("hr"), ...modeRows(n));
+
+  if (n.addresses && n.addresses.length) {
+    parts.push(el("hr"));
+    for (const a of n.addresses) parts.push(row(a.type, a.addr, true));
+  }
+
+  const own = state.links.filter((l) => l.a === n.key || l.b === n.key);
+  if (own.length) {
+    parts.push(el("hr"));
+    for (const l of own) {
+      const other = l.a === n.key ? l.b : l.a;
+      const rssi = l.rssi != null ? `, ${l.rssi} dBm` : "";
+      parts.push(row(`↔ ${shortName(other)}`, `LQ ${l.lq}${rssi}`));
+    }
+  }
+  return parts;
+}
+
+/*
+ * One direction of a link: "A → B" = how well B hears A. Each end of a router link reports it
+ * (A as its lq_out, B as its lq_in); if they disagree, both values are shown with who reported them.
+ */
+function directionRow(d) {
+  let value;
+  if (d.reports.length === 0) {
+    value = "–";
+  } else if (new Set(d.reports.map((r) => r.lq)).size === 1) {
+    value = `LQ ${d.reports[0].lq}`;
+  } else {
+    value = d.reports.map((r) => `LQ ${r.lq} (${shortName(r.by)})`).join(" / ");
+  }
+  return row(`${shortName(d.from)} → ${shortName(d.to)}`, value);
+}
+
+function linkTip(l) {
+  const kind = l.kind === "router" ? "router link" : "child link";
+  const parts = [el("b", {}, `${shortName(l.a)} ↔ ${shortName(l.b)}  · ${kind}`)];
+  for (const d of l.directions) parts.push(directionRow(d));
+  if (l.rssi != null) parts.push(row("RSSI", `${l.rssi} dBm`));
+  return parts;
+}
+
+function renderTip() {
+  const tip = $("tip");
+  let content = null;
+  if (hovered && state) {
+    if (hovered.type === "node") {
+      const n = state.nodes.find((x) => x.key === hovered.key);
+      if (n) content = nodeTip(n);
+    } else {
+      const l = state.links.find((x) => linkKey(x) === hovered.key);
+      if (l) content = linkTip(l);
+    }
+  }
+  if (!content) { tip.style.display = "none"; return; }
+  tip.replaceChildren(...content);
+  tip.style.display = "block";
+  /* Keep the tooltip inside the window */
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = `${Math.min(mouse.x + pad, window.innerWidth - w - 8)}px`;
+  tip.style.top = `${Math.min(mouse.y + pad, window.innerHeight - h - 8)}px`;
+}
+
+/* One handler for the whole graph: elements are replaced every second, so find the target each time */
+$("graph").addEventListener("mousemove", (e) => {
+  mouse = { x: e.clientX, y: e.clientY };
+  const target = e.target.closest("[data-key]");
+  const next = target ? { type: target.dataset.type, key: target.dataset.key } : null;
+  if (JSON.stringify(next) !== JSON.stringify(hovered)) {
+    hovered = next;
+    if (state) renderGraph();
+  }
+  renderTip();
+});
+$("graph").addEventListener("mouseleave", () => {
+  hovered = null;
+  if (state) renderGraph();
+  renderTip();
+});
+
+/* ---------- Side panel ---------- */
+
+function renderPanel() {
+  const order = { leader: 0, router: 1, child: 2 };
+  const rows = [...state.nodes]
+    .sort((a, b) => (order[a.role] ?? 3) - (order[b.role] ?? 3) || byRloc(a, b))
+    .map((n) => {
+      const stale = isStale(n);
+      const tr = el("tr", { class: stale ? "stale" : "" });
+      const role = el("td");
+      role.append(el("span", {
+        class: `badge${stale ? " stale" : ""}`, title: n.type_long,
+        style: stale ? "" : `color:${typeColor(n)};border-color:${typeColor(n)}`,
+      },
+        n.type_short + (n.monitor ? " ◎" : "")));
+      /* R, D, N like `ot child table`: 1 = set, 0 = not set, ? = mode unknown */
+      const flags = "rdn".split("").map((f) =>
+        el("td", { class: "flag mono", title: n.mode_source ? `from ${n.mode_source}` : "mode unknown" },
+          n.mode ? (n.mode.includes(f) ? "1" : "0") : "?"));
+      tr.append(role,
+        el("td", { class: "mono" }, n.rloc16 || "?"),
+        ...flags,
+        el("td", { class: "mono" + (n.ext ? "" : " muted") }, n.ext || "unknown"),
+        el("td", { class: "muted" }, ago(n.seen, state.now)));
+      return tr;
+    });
+  $("nodes").replaceChildren(...rows);
+  $("nodes-count").textContent = `(${state.nodes.length})`;
+
+  $("events").replaceChildren(...state.events.map((e) => {
+    const li = el("li");
+    li.append(el("time", {}, new Date(e.time * 1000).toLocaleTimeString()), e.text);
+    return li;
+  }));
+  $("events-count").textContent = `(${state.events.length})`;
+}
+
+/* Drag the panel's left edge to resize it; the width is remembered */
+(function setupResizer() {
+  const panel = $("panel"), handle = $("resizer");
+  const clamp = (w) => Math.max(260, Math.min(w, window.innerWidth * 0.75));
+  const saved = Number(localStorage.getItem("panelWidth"));
+  if (saved) panel.style.width = `${clamp(saved)}px`;
+
+  handle.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    handle.classList.add("dragging");
+    const startX = e.clientX, startW = panel.offsetWidth;
+    const move = (ev) => { panel.style.width = `${clamp(startW + (startX - ev.clientX))}px`; };
+    const up = () => {
+      handle.classList.remove("dragging");
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", up);
+      localStorage.setItem("panelWidth", panel.offsetWidth);
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+  });
+})();
+
+/* ---------- Header and update loop ---------- */
+
+function renderHeader() {
+  const s = state.status;
+  $("dot").className = "dot" + (s.connected ? " ok" : "");
+  $("source").textContent = s.connected ? s.source : (s.error || s.source || "not connected");
+  const m = state.monitor;
+  $("mon").textContent = m.role ? `${m.role}${m.rloc16 ? " " + m.rloc16 : ""}` : "–";
+  $("seq").textContent = state.seq || "–";
+  $("expire").textContent = state.expire;
+  const routers = state.nodes.filter(isRouter).length;
+  $("counts").textContent = `${routers} router${routers === 1 ? "" : "s"}, ${state.nodes.length - routers} children`;
+  $("age").textContent = s.last_line ? `${ago(s.last_line, state.now)} ago` : "–";
+}
+
+async function tick() {
+  try {
+    const res = await fetch("/state", { cache: "no-store" });
+    state = await res.json();
+    renderHeader();
+    renderGraph();
+    renderPanel();
+    renderTip();
+  } catch {
+    $("dot").className = "dot";
+    $("source").textContent = "monitor.py is not running";
+  }
+}
+
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>

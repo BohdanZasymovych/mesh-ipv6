@@ -15,6 +15,10 @@
 #include "low_power.h"
 #endif
 
+#if defined(CONFIG_OT_NODE_MONITOR)
+#include "monitor.h"
+#endif
+
 #include <zephyr/drivers/uart.h>
 
 LOG_MODULE_REGISTER(cli_sample, CONFIG_OT_COMMAND_LINE_INTERFACE_LOG_LEVEL);
@@ -69,6 +73,10 @@ int main(void)
 
 #if defined(CONFIG_CLI_SAMPLE_LOW_POWER)
 	low_power_enable();
+#endif
+
+#if defined(CONFIG_OT_NODE_MONITOR)
+	monitor_init();
 #endif
 
 	return 0;

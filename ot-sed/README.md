@@ -24,7 +24,8 @@ scripts/flash.sh ot-sed
 For real low-power runs (the USB console is suspended once attached, so the shell stops working):
 
 ```bash
-scripts/build.sh ot-sed -- -DEXTRA_CONF_FILE=extra_conf/low_power.conf
+scripts/build.sh ot-sed low_power
+scripts/flash.sh ot-sed low_power
 ```
 
 ## Trigger pin

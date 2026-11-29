@@ -1,22 +1,21 @@
 # IPv6 Mesh
 
-A computer networks course project that builds an IPv6 mesh network (OpenThread over IEEE 802.15.4) on nRF52840 boards (nice!nano / `promicro_nrf52840`).
+A computer networks course project that builds an IPv6 mesh network (OpenThread over IEEE 802.15.4) on nRF52840 boards.
 
 A laptop with one board acts as a Thread Border Router, connects the mesh to the normal network and switches an IKEA GRILLPLATS Matter plug on and off over IPv6: **[docs/border-router.md](docs/border-router.md)**.
 
 ## Repository layout
 
 ```
-ot-node/        firmware for mesh nodes: OpenThread CLI over USB (copy of the NCS cli sample)
+ot-node/        firmware for mesh nodes: OpenThread CLI over USB, optional topology monitor (see ot-node/README.md)
 ot-rcp/         firmware for the Border Router radio (copy of the NCS coprocessor sample)
 ot-sed/         Sleepy End Device: CoAP heartbeat to a router, GPIO trigger (based on ot-node)
+monitor/        laptop UI for the topology reported by an ot-node monitor board (see monitor/README.md)
 compose.yaml    OpenThread Border Router in Docker, uses an ot-rcp board
 scripts/        build, flash, Border Router and Matter plug helpers
 docs/           border-router.md: laptop as Border Router + IKEA Matter plug
 .env.example    per-machine settings, copy to .env
 ```
-
-Each firmware folder is a copy of the Nordic sample plus our files in `boards/promicro_nrf52840_nrf52840_uf2.*`.
 
 ## Requirements
 
@@ -36,9 +35,11 @@ scripts/build.sh ot-node      # or ot-rcp, ot-sed
 scripts/flash.sh ot-node      # then double-tap RST to GND when asked
 ```
 
-`flash.sh` waits for the `NICENANO` USB drive, copies `zephyr.uf2` to it and the board reboots into the new firmware. It finds the drive wherever the distro mounts it (`/media/$USER` on Ubuntu, `/run/media/$USER` on Fedora and Arch), and mounts it itself if the desktop does not (e.g. COSMIC on Pop!_OS). Keep only one board in bootloader mode at a time.
+Variant names after the app add files from its `extra_conf/` folder, e.g. `scripts/build.sh ot-node monitor`; flash with the same words (`scripts/flash.sh ot-node monitor`). Each combination is built in its own folder, so variants do not overwrite each other. `scripts/build.sh --help` lists the variants of every app.
 
-Flash `ot-node` to every mesh board. Flash `ot-rcp` to one board only, the Border Router radio. `ot-sed` is a sleepy end device, see [ot-sed/README.md](ot-sed/README.md).
+`flash.sh` waits for the `NICENANO` USB drive, copies `zephyr.uf2` to it and the board reboots into the new firmware. It finds the drive wherever the distro mounts it (`/media/$USER` on Ubuntu, `/run/media/$USER` on Fedora and Arch), and mounts it itself if the desktop does not. Keep only one board in bootloader mode at a time.
+
+Flash `ot-node` to every mesh board. Flash `ot-rcp` to one board only, the Border Router radio. `ot-sed` is a sleepy end device, see [ot-sed/README.md](ot-sed/README.md). Build variants of `ot-node` (topology monitor, debug logs): [ot-node/README.md](ot-node/README.md).
 
 <details>
 <summary>Without the scripts</summary>
@@ -118,6 +119,27 @@ All OpenThread commands start with `ot`. Press Tab to complete commands.
 | `fdxx:…:0:ff:fe00:XXXX` | RLOC | Routing address (`XXXX` = `ot rloc16`). Changes when the mesh layout changes |
 | `fdxx:…:<random>` | ML-EID | Stable address of the node. **Use this one for pings and apps** |
 | `fe80::…` | Link-local | Reaches neighbors one radio hop away only |
+
+## Topology monitor
+
+One `ot-node` board built as the monitor asks all routers for their tables and sends the topology to the laptop, which shows it as a live graph in the browser: roles, links with their quality, children and IPv6 addresses.
+
+![Monitor page](assets/monitor_ui.png)
+
+Flash the monitor board once (the other boards stay plain `ot-node`):
+
+```bash
+scripts/build.sh ot-node monitor
+scripts/flash.sh ot-node monitor
+```
+
+Start Thread on it as on any node, then launch the UI and open http://localhost:8000:
+
+```bash
+scripts/monitor.sh
+```
+
+Firmware details: [ot-node/README.md](ot-node/README.md#topology-monitor). UI, recording and replay: [monitor/README.md](monitor/README.md).
 
 ## Border Router and Matter plug
 

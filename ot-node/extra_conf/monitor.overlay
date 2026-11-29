@@ -1,0 +1,27 @@
+/*
+ * Second USB serial port (CDC ACM) for the monitor's JSON lines.
+ * The shell stays on the board's first port; this one carries data only.
+ * Build with: -DEXTRA_DTC_OVERLAY_FILE=extra_conf/monitor.overlay
+ */
+
+/ {
+	chosen {
+		/*
+		 * The board's automatic USB setup (CDC_ACM_SERIAL_INITIALIZE_AT_BOOT with
+		 * CDC_ACM_SERIAL_MULTIPLE_INSTANCES) only registers ports referenced by
+		 * zephyr,console, zephyr,shell-uart and zephyr,uart-mcumgr. MCUmgr is not used
+		 * in this app, so its entry is borrowed to get this port registered.
+		 */
+		zephyr,uart-mcumgr = &monitor_cdc_acm_uart;
+		/* What monitor.c uses to find the port */
+		ot,monitor-uart = &monitor_cdc_acm_uart;
+	};
+};
+
+&zephyr_udc0 {
+	monitor_cdc_acm_uart: monitor_cdc_acm_uart {
+		compatible = "zephyr,cdc-acm-uart";
+		/* USB interface name, visible in lsusb -v */
+		label = "Thread Monitor";
+	};
+};
