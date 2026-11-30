@@ -27,7 +27,7 @@ die() {
 	exit 1
 }
 
-FIRMWARE_APPS="ot-node ot-rcp ot-sed"
+FIRMWARE_APPS="ot-node ot-rcp ot-sed ot-ssed"
 
 # list_variants APP: build variants of APP, one per line. A variant is a name with
 # APP/extra_conf/<name>.conf and/or APP/extra_conf/<name>.overlay.
