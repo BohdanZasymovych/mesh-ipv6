@@ -10,6 +10,7 @@ A laptop with one board acts as a Thread Border Router, connects the mesh to the
 ot-node/        firmware for mesh nodes: OpenThread CLI over USB, optional topology monitor (see ot-node/README.md)
 ot-rcp/         firmware for the Border Router radio (copy of the NCS coprocessor sample)
 ot-sed/         Sleepy End Device: CoAP heartbeat to a router, GPIO trigger (based on ot-node)
+ot-ssed/        Synchronized Sleepy End Device (CSL): display node, receives values pushed by the router
 monitor/        laptop UI for the topology reported by an ot-node monitor board (see monitor/README.md)
 compose.yaml    OpenThread Border Router in Docker, uses an ot-rcp board
 scripts/        build, flash, Border Router and Matter plug helpers
@@ -31,7 +32,7 @@ Check a laptop with `scripts/doctor.sh`. It lists what is missing and how to fix
 Open a terminal in the NCS v3.4.2 toolchain environment, so that `west` works (in VS Code: Ctrl+Shift+P → **nRF Connect: Create Shell Terminal**), then from the repo root:
 
 ```bash
-scripts/build.sh ot-node      # or ot-rcp, ot-sed
+scripts/build.sh ot-node      # or ot-rcp, ot-sed, ot-ssed
 scripts/flash.sh ot-node      # then double-tap RST to GND when asked
 ```
 

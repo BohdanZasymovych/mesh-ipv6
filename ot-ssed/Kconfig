@@ -1,0 +1,63 @@
+#
+# Copyright (c) 2020 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+config CDC_ACM_SERIAL_PRODUCT_STRING
+	default "Thread SSED"
+	depends on USB_DEVICE_STACK_NEXT
+
+menu "Zephyr Kernel"
+source "Kconfig.zephyr"
+endmenu
+
+module = OT_SSED
+module-str = ot_ssed
+source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
+
+config SSED_LOW_POWER
+	bool "Suspend the console and unused RAM once attached"
+
+menu "SSED display node"
+
+config SSED_CSL_PERIOD_MS
+	int "CSL period (ms)"
+	default 500
+	range 10 10000
+	help
+	  How often the radio wakes up briefly to listen for frames from the parent. Rounded down to a
+	  multiple of 160 us. Overridden at runtime by "ssed csl <ms>", which is saved in flash.
+
+config SSED_POLL_PERIOD_MS
+	int "Data poll period (ms)"
+	default 30000
+	help
+	  Keep-alive polls to the parent. With CSL active, OpenThread polls at least once per CSL timeout.
+
+config SSED_TARGET
+	string "Default router address for subscriptions (ML-EID)"
+	default ""
+	help
+	  Overridden at runtime by "ssed target <ipv6>", which is saved in flash.
+
+config SSED_SUB_PERIOD_SEC
+	int "Re-subscribe period (s)"
+	default 300
+	range 10 86400
+
+config SSED_STALE_SEC
+	int "Show the value as stale after this many seconds without updates"
+	default 60
+	range 1 86400
+
+config SSED_MAX_SENDERS
+	int "Number of senders tracked"
+	default 8
+	range 1 64
+
+config SSED_LED
+	bool "Blink LED0: once = update received, three times = subscription failed"
+	default y
+
+endmenu
