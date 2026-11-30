@@ -53,7 +53,8 @@ scripts/flash.sh ot-ssed
 For real low-power runs (the USB console is suspended once attached, so the shell stops working):
 
 ```bash
-scripts/build.sh ot-ssed -- -DEXTRA_CONF_FILE=extra_conf/low_power.conf
+scripts/build.sh ot-ssed low_power
+scripts/flash.sh ot-ssed low_power
 ```
 
 ## Configuration
