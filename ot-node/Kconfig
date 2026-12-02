@@ -21,12 +21,6 @@ module = OT_NODE_MONITOR
 module-str = monitor
 source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
 
-config CLI_SAMPLE_LOW_POWER
-	bool "Low power mode for the CLI sample"
-
-config CLI_SAMPLE_MULTIPROTOCOL
-	bool "Multiprotocol for the CLI sample"
-
 config OT_NODE_MONITOR
 	bool "Topology monitor"
 	help

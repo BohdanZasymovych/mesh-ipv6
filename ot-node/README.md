@@ -1,6 +1,6 @@
 # ot-node: Thread mesh node
 
-Firmware for the mesh boards: the OpenThread CLI in the Zephyr shell over USB, a copy of Nordic's CLI sample (`README.rst` is Nordic's original documentation). Shell usage and network setup: [main README](../README.md#opening-the-board-shell).
+Firmware for the mesh boards: the OpenThread CLI in the Zephyr shell over USB, based on Nordic's CLI sample. Shell usage and network setup: [main README](../README.md#opening-the-board-shell).
 
 Thread does not start by itself (`CONFIG_OPENTHREAD_MANUAL_START`): after every boot or flash, run `ot ifconfig up` and `ot thread start`. The network settings stay in flash.
 
@@ -19,8 +19,6 @@ A variant is a file name in `extra_conf/`: the `.conf` and, if present, the `.ov
 |---|---|
 | `monitor` | topology monitor (below) |
 | `debug` | Zephyr logging on the shell port |
-| `l2_logging` | verbose 802.15.4 / IPv6 packet logs |
-| `low_power`, `multiprotocol`, `tcat`, `tcp` | Nordic sample options, unused here |
 
 ## Topology monitor
 
