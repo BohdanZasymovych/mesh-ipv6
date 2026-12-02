@@ -2,7 +2,7 @@
 
 Firmware for the mesh boards: the OpenThread CLI in the Zephyr shell over USB, based on Nordic's CLI sample. Shell usage and network setup: [main README](../README.md#opening-the-board-shell).
 
-Thread does not start by itself (`CONFIG_OPENTHREAD_MANUAL_START`): after every boot or flash, run `ot ifconfig up` and `ot thread start`. The network settings stay in flash.
+On boot the board starts Thread by itself if a network (active dataset) is stored in flash, also when no program has the serial port open. A new or factory-reset board stays idle until it gets one: see [Setting up the network](../README.md#setting-up-the-network).
 
 ## Build variants
 

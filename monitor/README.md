@@ -12,7 +12,7 @@ scripts/build.sh ot-node monitor
 scripts/flash.sh ot-node monitor
 ```
 
-Then, with the board plugged in and Thread started on it (`ot ifconfig up`, `ot thread start` in its shell):
+Then, with the board plugged in and joined to the network (the first time: `ot dataset set active <hex>`, `ot ifconfig up`, `ot thread start` in its shell; after a reboot it rejoins by itself):
 
 ```bash
 scripts/monitor.sh                      # finds /dev/serial/by-id/*Thread_Monitor*-if02

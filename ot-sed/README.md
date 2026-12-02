@@ -91,4 +91,4 @@ Check:
 - Router, every 10 s: `coap request from <SED address> POST with payload: 7b2269...` (the JSON as hex bytes). The shell prompt `uart:~$` may appear in the middle of the hex: drop it and decode with `echo <hex> | xxd -r -p`
 - SED log: `Heartbeat N: response 2.04` (2.04 Changed, the CLI's reply). With `sed type non` the router gets the request but sends no `coap response`
 - Connect P0.17 to GND: the SED logs `Trigger: sending a heartbeat now` and the router gets one extra request (one per press, holding does not repeat)
-- Power off the router: the SED logs `no response (ResponseTimeout)`, then `Thread role: detached` and the heartbeat stops. Power it on again and run `ot ifconfig up`, `ot thread start`, `ot coap start`, `ot coap resource hb` on it (`ot-node` does not start by itself): the SED reattaches and the heartbeat restarts
+- Power off the router: the SED logs `no response (ResponseTimeout)`, then `Thread role: detached` and the heartbeat stops. Power it on again and run `ot coap start`, `ot coap resource hb` on it (`ot-node` rejoins the network by itself, but the CoAP resource is not saved): the SED reattaches and the heartbeat restarts

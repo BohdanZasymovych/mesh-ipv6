@@ -17,6 +17,8 @@ module = OT_COMMAND_LINE_INTERFACE
 module-str = ot_cli
 source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
 
+rsource "../common/Kconfig"
+
 module = OT_NODE_MONITOR
 module-str = monitor
 source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
