@@ -18,7 +18,7 @@
 #include "sed_shell.h"
 #include "trigger.h"
 
-#if defined(CONFIG_SED_LOW_POWER)
+#if defined(CONFIG_MESH_LOW_POWER)
 #include "low_power.h"
 #endif
 
@@ -94,7 +94,7 @@ int main(void) {
 
     openthread_state_changed_callback_register(&state_cb);
 
-#if defined(CONFIG_SED_LOW_POWER)
+#if defined(CONFIG_MESH_LOW_POWER)
     low_power_enable();
 #endif
 

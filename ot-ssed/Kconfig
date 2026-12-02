@@ -16,8 +16,7 @@ module = OT_SSED
 module-str = ot_ssed
 source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
 
-config SSED_LOW_POWER
-	bool "Suspend the console and unused RAM once attached"
+rsource "../common/Kconfig"
 
 menu "SSED display node"
 
@@ -50,14 +49,5 @@ config SSED_STALE_SEC
 	int "Show the value as stale after this many seconds without updates"
 	default 60
 	range 1 86400
-
-config SSED_MAX_SENDERS
-	int "Number of senders tracked"
-	default 8
-	range 1 64
-
-config SSED_LED
-	bool "Blink LED0: once = update received, three times = subscription failed"
-	default y
 
 endmenu

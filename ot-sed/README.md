@@ -42,7 +42,7 @@ Kconfig (set in `prj.conf` or with `-- -DCONFIG_...=` on `scripts/build.sh`):
 | `CONFIG_SED_HEARTBEAT_PERIOD_SEC` | 10 | Heartbeat period, s |
 | `CONFIG_SED_HEARTBEAT_TARGET` | `""` | Default target (router ML-EID) |
 | `CONFIG_SED_HEARTBEAT_CON` | y | CON heartbeats (n = NON) |
-| `CONFIG_SED_LED` | y | Blink LED0 on heartbeats |
+| `CONFIG_MESH_LED` | y | Blink LED0 on heartbeats ([common/](../common/README.md)) |
 | `CONFIG_SED_TRIGGER_DEBOUNCE_MS` | 50 | Trigger debounce, ms |
 
 Shell commands:

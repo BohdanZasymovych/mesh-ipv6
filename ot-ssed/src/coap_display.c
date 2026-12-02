@@ -338,7 +338,7 @@ void coap_display_get_status(struct coap_display_status* status) {
     status->received = tracker.received;
     status->missed = tracker.missed;
     status->senders = 0;
-    for (size_t i = 0; i < CONFIG_SSED_MAX_SENDERS; i++) status->senders += tracker.senders[i].used;
+    for (size_t i = 0; i < CONFIG_MESH_UPDATE_MAX_SENDERS; i++) status->senders += tracker.senders[i].used;
     status->has_last = has_latest;
     status->last = latest;
     k_mutex_unlock(&track_lock);

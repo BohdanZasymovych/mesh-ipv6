@@ -9,13 +9,11 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 
 project(ot_ssed)
 
+include(${CMAKE_CURRENT_SOURCE_DIR}/../common/common.cmake)
+
 target_sources(app PRIVATE
   src/main.c
   src/coap_display.c
-  src/update.c
   src/display_log.c
-  src/led.c
   src/ssed_shell.c
 )
-
-target_sources_ifdef(CONFIG_SSED_LOW_POWER app PRIVATE src/low_power.c)

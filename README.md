@@ -11,6 +11,7 @@ ot-node/        firmware for mesh nodes: OpenThread CLI over USB, optional topol
 ot-rcp/         firmware for the Border Router radio (copy of the NCS coprocessor sample)
 ot-sed/         Sleepy End Device: CoAP heartbeat to a router, GPIO trigger (based on ot-node)
 ot-ssed/        Synchronized Sleepy End Device (CSL): display node, receives values pushed by the router
+common/         code shared by the firmware apps: LED, low power, heartbeat parser (see common/README.md)
 monitor/        laptop UI for the topology reported by an ot-node monitor board (see monitor/README.md)
 compose.yaml    OpenThread Border Router in Docker, uses an ot-rcp board
 scripts/        build, flash, Border Router and Matter plug helpers
