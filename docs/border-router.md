@@ -9,7 +9,7 @@ Laptop (Linux)                                   Thread mesh (802.15.4)
   (Docker)                                        └── nRF52840 CLI nodes (ot-node)
 ```
 
-- **RCP board** (`ot-rcp/`) is only a radio. The whole Thread stack runs in `otbr-agent` on the laptop.
+- **RCP board** ([ot-rcp](../ot-rcp/README.md)) is only a radio. The whole Thread stack runs in `otbr-agent` on the laptop.
 - **wpan0** is a virtual network interface created by `otbr-agent`. Packets sent to it go over USB to the RCP and out over the radio.
 - **chip-tool** is the Matter controller. It sends encrypted Matter commands to the plug's IPv6 address (UDP port 5540).
 
@@ -41,14 +41,7 @@ sudo systemctl disable --now ModemManager           # it grabs /dev/ttyACM* port
 
 ### 2. Build and flash the RCP firmware
 
-See [Building and flashing](../README.md#building-and-flashing) in the README:
-
-```bash
-scripts/build.sh ot-rcp
-scripts/flash.sh ot-rcp
-```
-
-The board then shows up as `usb-Zephyr_Project_Thread_Co-Processor_<serial>-if00` in `/dev/serial/by-id/`.
+[Build and flash](../README.md#building-and-flashing) `ot-rcp`. The name the board then gets in `/dev/serial/by-id/` is given in [ot-rcp](../ot-rcp/README.md#behaviour).
 
 ### 3. Configure
 
@@ -70,17 +63,7 @@ scripts/status.sh            # check: state leader, wpan0 has fd... addresses
 
 ## Add ot-node boards to the network
 
-`thread-form.sh` saves the network settings to `thread.dataset`. Give them to every `ot-node` board in its shell:
-
-```bash
-cat thread.dataset           # on the laptop
-```
-
-```
-ot dataset set active <hex>
-ot ifconfig up
-ot thread start
-```
+`thread-form.sh` saves the network settings to `thread.dataset`. [Add each `ot-node` board](../README.md#add-a-node) with the hex from `cat thread.dataset`.
 
 The boards then appear in `scripts/status.sh` (router or child table) and can ping the laptop's `wpan0` addresses.
 

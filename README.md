@@ -2,7 +2,7 @@
 
 A computer networks course project that builds an IPv6 mesh network (OpenThread over IEEE 802.15.4) on nRF52840 boards.
 
-A laptop with one board acts as a Thread Border Router, connects the mesh to the normal network and switches an IKEA GRILLPLATS Matter plug on and off over IPv6: **[docs/border-router.md](docs/border-router.md)**.
+The project includes firmware for mesh nodes and for sleepy devices that send heartbeats or receive values over CoAP, a live topology monitor in the browser, and a laptop-based Thread Border Router that connects the mesh to the normal network and controls an IKEA GRILLPLATS Matter plug.
 
 ## Repository layout
 
@@ -15,7 +15,7 @@ common/         code shared by the firmware apps: Thread autostart, LED, low pow
 monitor/        laptop UI for the topology reported by an ot-node monitor board (see monitor/README.md)
 compose.yaml    OpenThread Border Router in Docker, uses an ot-rcp board
 scripts/        build, flash, Border Router and Matter plug helpers
-docs/           border-router.md: laptop as Border Router + IKEA Matter plug
+docs/           border-router.md (laptop as Border Router + IKEA Matter plug), protocol.md (CoAP messages), testing.md
 .env.example    per-machine settings, copy to .env
 ```
 
@@ -41,7 +41,14 @@ Variant names after the app add files from its `extra_conf/` folder, e.g. `scrip
 
 `flash.sh` waits for the `NICENANO` USB drive, copies `zephyr.uf2` to it and the board reboots into the new firmware. It finds the drive wherever the distro mounts it (`/media/$USER` on Ubuntu, `/run/media/$USER` on Fedora and Arch), and mounts it itself if the desktop does not. Keep only one board in bootloader mode at a time.
 
-Flash `ot-node` to every mesh board. Flash `ot-rcp` to one board only, the Border Router radio. `ot-sed` is a sleepy end device, see [ot-sed/README.md](ot-sed/README.md); `ot-ssed` is the CSL display node, see [ot-ssed/README.md](ot-ssed/README.md). Build variants of `ot-node` (topology monitor, debug logs): [ot-node/README.md](ot-node/README.md).
+| App | Flash it to | Details |
+|---|---|---|
+| `ot-node` | every mesh board | [ot-node](ot-node/README.md): variants for the topology monitor and debug logs |
+| `ot-rcp` | one board, the Border Router radio | [ot-rcp](ot-rcp/README.md) |
+| `ot-sed` | a sleepy sensor node | [ot-sed](ot-sed/README.md) |
+| `ot-ssed` | the CSL display node | [ot-ssed](ot-ssed/README.md) |
+
+The messages between the nodes: [docs/protocol.md](docs/protocol.md). Testing the sleepy devices: [docs/testing.md](docs/testing.md).
 
 <details>
 <summary>Without the scripts</summary>
@@ -65,7 +72,7 @@ picocom /dev/ttyACM0            # or the /dev/serial/by-id/... path
 
 *Use Ctrl-A, Ctrl-X to quit. Messages printed before you open the port are lost.*
 
-The `ot-rcp` board has no shell. Do not open it with picocom while the Border Router is running.
+The [`ot-rcp`](ot-rcp/README.md) board has no shell.
 
 ## Setting up the network
 
@@ -128,20 +135,7 @@ One `ot-node` board built as the monitor asks all routers for their tables and s
 
 ![Monitor page](assets/monitor_ui.png)
 
-Flash the monitor board once (the other boards stay plain `ot-node`):
-
-```bash
-scripts/build.sh ot-node monitor
-scripts/flash.sh ot-node monitor
-```
-
-Start Thread on it as on any node, then launch the UI and open http://localhost:8000:
-
-```bash
-scripts/monitor.sh
-```
-
-Firmware details: [ot-node/README.md](ot-node/README.md#topology-monitor). UI, recording and replay: [monitor/README.md](monitor/README.md).
+Setup and UI: [monitor](monitor/README.md). Firmware: [ot-node](ot-node/README.md#topology-monitor).
 
 ## Border Router and Matter plug
 
