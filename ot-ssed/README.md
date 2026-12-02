@@ -68,8 +68,8 @@ Kconfig (set in `prj.conf` or with `-- -DCONFIG_...=` on `scripts/build.sh`):
 | `CONFIG_SSED_TARGET` | `""` | Default router address (ML-EID) |
 | `CONFIG_SSED_SUB_PERIOD_SEC` | 300 | Re-subscribe period, s |
 | `CONFIG_SSED_STALE_SEC` | 60 | Show "stale" after this long without updates, s |
-| `CONFIG_SSED_MAX_SENDERS` | 8 | Senders tracked (the oldest is forgotten) |
-| `CONFIG_SSED_LED` | y | Blink LED0 |
+| `CONFIG_MESH_UPDATE_MAX_SENDERS` | 8 | Senders tracked, the oldest is forgotten ([common/](../common/README.md)) |
+| `CONFIG_MESH_LED` | y | Blink LED0 ([common/](../common/README.md)) |
 
 Shell commands:
 

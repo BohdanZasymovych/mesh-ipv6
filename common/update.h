@@ -35,7 +35,7 @@ struct sender {
 };
 
 struct tracker {
-    struct sender senders[CONFIG_SSED_MAX_SENDERS];
+    struct sender senders[CONFIG_MESH_UPDATE_MAX_SENDERS];
     uint32_t received;
     uint32_t missed;
 };

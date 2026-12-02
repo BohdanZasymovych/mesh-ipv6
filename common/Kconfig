@@ -1,0 +1,27 @@
+# Code shared by the firmware apps. An app adds it with:
+#   Kconfig:        rsource "../common/Kconfig"
+#   CMakeLists.txt: include(${CMAKE_CURRENT_SOURCE_DIR}/../common/common.cmake)
+
+module = MESH_COMMON
+module-str = mesh_common
+source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
+
+menu "Shared mesh code"
+
+config MESH_LED
+	bool "Blink LED0 (led_blink); each app documents its patterns"
+	default y
+
+config MESH_LOW_POWER
+	bool "Suspend the console and unused RAM once attached as a child"
+
+config MESH_UPDATE
+	bool "Heartbeat update parser and per-sender tracker"
+
+config MESH_UPDATE_MAX_SENDERS
+	int "Number of senders tracked"
+	default 8
+	range 1 64
+	depends on MESH_UPDATE
+
+endmenu

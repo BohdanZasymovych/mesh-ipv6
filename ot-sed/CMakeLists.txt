@@ -9,12 +9,11 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 
 project(ot_sed)
 
+include(${CMAKE_CURRENT_SOURCE_DIR}/../common/common.cmake)
+
 target_sources(app PRIVATE
   src/main.c
   src/heartbeat.c
-  src/led.c
   src/trigger.c
   src/sed_shell.c
 )
-
-target_sources_ifdef(CONFIG_SED_LOW_POWER app PRIVATE src/low_power.c)

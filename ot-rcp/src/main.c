@@ -6,10 +6,6 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-#if defined(CONFIG_RCP_SAMPLE_HCI)
-#include "rcp_hci.h"
-#endif
-
 LOG_MODULE_REGISTER(coprocessor_sample, CONFIG_OT_COPROCESSOR_LOG_LEVEL);
 
 #define WELCOME_TEXT                                                \
@@ -21,10 +17,6 @@ LOG_MODULE_REGISTER(coprocessor_sample, CONFIG_OT_COPROCESSOR_LOG_LEVEL);
 
 int main(void) {
     LOG_INF(WELCOME_TEXT);
-
-#if defined(CONFIG_RCP_SAMPLE_HCI)
-    run_hci();
-#endif
 
     return 0;
 }

@@ -7,13 +7,13 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/atomic.h>
 
-LOG_MODULE_REGISTER(led, CONFIG_OT_SSED_LOG_LEVEL);
+LOG_MODULE_REGISTER(led, CONFIG_MESH_COMMON_LOG_LEVEL);
 
 #define LED_NODE   DT_ALIAS(led0)
 #define LED_ON_MS  60
 #define LED_OFF_MS 140
 
-#if defined(CONFIG_SSED_LED) && DT_NODE_HAS_STATUS_OKAY(LED_NODE)
+#if defined(CONFIG_MESH_LED) && DT_NODE_HAS_STATUS_OKAY(LED_NODE)
 
 static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(LED_NODE, gpios);
 static atomic_t steps_left;

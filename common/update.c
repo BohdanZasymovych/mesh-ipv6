@@ -139,14 +139,14 @@ static struct sender* find_or_add(struct tracker* t, const char* id, bool* added
     struct sender* oldest = &t->senders[0];
 
     *added = false;
-    for (size_t i = 0; i < CONFIG_SSED_MAX_SENDERS; i++) {
+    for (size_t i = 0; i < CONFIG_MESH_UPDATE_MAX_SENDERS; i++) {
         struct sender* s = &t->senders[i];
 
         if (s->used && strcmp(s->last.id, id) == 0) return s;
     }
 
     // Take a free slot, or forget the sender heard from longest ago
-    for (size_t i = 0; i < CONFIG_SSED_MAX_SENDERS; i++) {
+    for (size_t i = 0; i < CONFIG_MESH_UPDATE_MAX_SENDERS; i++) {
         struct sender* s = &t->senders[i];
 
         if (!s->used) {
