@@ -18,6 +18,11 @@ If:
 CompileFlags:
   CompilationDatabase: build/ot-sed/ot-sed
 ---
+If:
+  PathMatch: ot-ssed/.*
+CompileFlags:
+  CompilationDatabase: build/ot-ssed/ot-ssed
+---
 # GCC-only flags from the Zephyr toolchain that clang does not understand
 CompileFlags:
   Remove:

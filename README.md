@@ -40,7 +40,7 @@ Variant names after the app add files from its `extra_conf/` folder, e.g. `scrip
 
 `flash.sh` waits for the `NICENANO` USB drive, copies `zephyr.uf2` to it and the board reboots into the new firmware. It finds the drive wherever the distro mounts it (`/media/$USER` on Ubuntu, `/run/media/$USER` on Fedora and Arch), and mounts it itself if the desktop does not. Keep only one board in bootloader mode at a time.
 
-Flash `ot-node` to every mesh board. Flash `ot-rcp` to one board only, the Border Router radio. `ot-sed` is a sleepy end device, see [ot-sed/README.md](ot-sed/README.md). Build variants of `ot-node` (topology monitor, debug logs): [ot-node/README.md](ot-node/README.md).
+Flash `ot-node` to every mesh board. Flash `ot-rcp` to one board only, the Border Router radio. `ot-sed` is a sleepy end device, see [ot-sed/README.md](ot-sed/README.md); `ot-ssed` is the CSL display node, see [ot-ssed/README.md](ot-ssed/README.md). Build variants of `ot-node` (topology monitor, debug logs): [ot-node/README.md](ot-node/README.md).
 
 <details>
 <summary>Without the scripts</summary>
