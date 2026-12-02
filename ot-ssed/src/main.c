@@ -5,14 +5,13 @@
  */
 
 #include <openthread.h>
-#include <openthread/dataset.h>
 #include <openthread/error.h>
-#include <openthread/ip6.h>
 #include <openthread/link.h>
 #include <openthread/thread.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
+#include "autostart.h"
 #include "coap_display.h"
 #include "display.h"
 #include "led.h"
@@ -55,38 +54,6 @@ static otError set_ssed_mode(otInstance* instance) {
     return err;
 }
 
-static void thread_autostart(void) {
-    otInstance* instance = openthread_get_default_instance();
-    otError err;
-
-    openthread_mutex_lock();
-
-    err = set_ssed_mode(instance);
-    if (err != OT_ERROR_NONE) {
-        openthread_mutex_unlock();
-        LOG_ERR("Setting SSED mode failed: %s", otThreadErrorToString(err));
-        return;
-    }
-
-    if (!otDatasetIsCommissioned(instance)) {
-        openthread_mutex_unlock();
-        LOG_WRN("No Thread network stored. Run once: ot dataset set active <hex>, then reboot "
-                "(or: ot ifconfig up, ot thread start)");
-        return;
-    }
-
-    err = otIp6SetEnabled(instance, true);
-    if (err == OT_ERROR_NONE) err = otThreadSetEnabled(instance, true);
-
-    openthread_mutex_unlock();
-
-    if (err != OT_ERROR_NONE) {
-        LOG_ERR("Starting Thread failed: %s", otThreadErrorToString(err));
-    } else {
-        LOG_INF("Thread started from the stored dataset");
-    }
-}
-
 int main(void) {
     led_init();
     display_init();
@@ -99,6 +66,6 @@ int main(void) {
     low_power_enable();
 #endif
 
-    thread_autostart();
+    thread_autostart(set_ssed_mode);
     return 0;
 }

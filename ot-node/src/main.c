@@ -13,6 +13,8 @@
 
 #include <zephyr/drivers/uart.h>
 
+#include "autostart.h"
+
 LOG_MODULE_REGISTER(cli_sample, CONFIG_OT_COMMAND_LINE_INTERFACE_LOG_LEVEL);
 
 #define WELLCOME_TEXT                                          \
@@ -26,6 +28,9 @@ LOG_MODULE_REGISTER(cli_sample, CONFIG_OT_COMMAND_LINE_INTERFACE_LOG_LEVEL);
     "https://github.com/openthread/openthread/blob/master/src/cli/README.md\n\r"
 
 int main(void) {
+    // Before waiting for the host: a node on a charger or battery never gets one
+    thread_autostart(NULL);
+
 #if DT_NODE_HAS_COMPAT(DT_CHOSEN(zephyr_shell_uart), zephyr_cdc_acm_uart)
     int ret;
     const struct device* dev;
