@@ -1,0 +1,50 @@
+#
+# Copyright (c) 2020 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+config CDC_ACM_SERIAL_PRODUCT_STRING
+	default "Thread Router"
+	depends on USB_DEVICE_STACK_NEXT
+
+menu "Zephyr Kernel"
+source "Kconfig.zephyr"
+endmenu
+
+module = OT_ROUTER
+module-str = ot_router
+source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
+
+rsource "../common/Kconfig"
+
+menu "Storage router"
+
+config ROUTER_STAY_ROUTER
+	bool "Be router eligible and request the router role right after attaching as a child"
+	default y
+	help
+	  Without it OpenThread waits up to 120 s (router selection jitter) before upgrading.
+	  Uses otThreadBecomeRouter(), which OpenThread marks as a testing/demo API.
+
+config ROUTER_HISTORY_LEN
+	int "Updates stored per sender"
+	default 16
+	range 1 64
+
+config ROUTER_MAX_SUBS
+	int "Subscribers"
+	default 4
+	range 1 16
+
+config ROUTER_SUB_TTL_SEC
+	int "Forget a subscriber after this many seconds without a renewal"
+	default 900
+	range 10 86400
+
+config ROUTER_PUSH_CON
+	bool "Push updates as confirmable (CON) messages; n = NON"
+	help
+	  Changed at runtime with "router push con|non".
+
+endmenu
