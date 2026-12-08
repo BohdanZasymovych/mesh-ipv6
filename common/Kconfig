@@ -8,6 +8,14 @@ source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
 
 menu "Shared mesh code"
 
+config MESH_DATASET_HEX
+	string "Thread active dataset (hex TLVs) built into the firmware"
+	default ""
+	help
+	  Set by scripts/build.sh from thread.dataset. If non-empty, thread_autostart() stores it
+	  as the active dataset when the board has no network yet or is on a different one.
+	  Empty: the board keeps whatever network is stored in flash.
+
 config MESH_LED
 	bool "Blink LED0 (led_blink); each app documents its patterns"
 	default y

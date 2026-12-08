@@ -38,7 +38,7 @@ zephyr/
 *.der
 *.p12
 chip_*.ini
-*.dataset
+# *.dataset   # not ignored for simplicity, uncomment in case dataset need to be kept private
 otbr-data/
 
 # Packet captures (remove if you want to commit them)

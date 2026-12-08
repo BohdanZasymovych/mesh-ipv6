@@ -14,7 +14,7 @@ ot-ssed/        Synchronized Sleepy End Device (CSL): display node, receives val
 common/         code shared by the firmware apps: Thread autostart, LED, low power, heartbeat parser (see common/README.md)
 monitor/        laptop UI for the topology reported by an ot-node monitor board (see monitor/README.md)
 compose.yaml    OpenThread Border Router in Docker, uses an ot-rcp board
-scripts/        build, flash, Border Router and Matter plug helpers
+scripts/        build, flash, dataset, Border Router and Matter plug helpers
 docs/           border-router.md (laptop as Border Router + IKEA Matter plug), protocol.md (CoAP messages), testing.md
 .env.example    per-machine settings, copy to .env
 ```
@@ -76,34 +76,28 @@ The [`ot-rcp`](ot-rcp/README.md) board has no shell.
 
 ## Setting up the network
 
-### Create a new network (first node)
+The whole team uses **one network**, described by `thread.dataset` in the repo root (not gitignored for simplicity). `scripts/build.sh` builds it into every `ot-node`, `ot-sed` and `ot-ssed` image. On first boot a board stores it and starts Thread by itself, so there is nothing to type, and any board can be flashed in any order: the first one to boot becomes the leader and the others attach to it.
+
+**One person** creates the file and sends it to the others over a private channel (it is the network key):
+
+```bash
+scripts/dataset.sh new          # random network on THREAD_CHANNEL, no hardware needed
+```
+
+**Everyone else** puts the received file in the repo root, or runs `scripts/dataset.sh import <hex>`. Check with `scripts/dataset.sh show` that the network names match. Then build and flash as usual.
+
+If the Border Router created the network first, `scripts/thread-form.sh` already saved it to `thread.dataset`, so use that file ([docs/border-router.md](docs/border-router.md)).
+
+A board already on the same network keeps its stored copy. A board on a different one (older firmware, other team member's network) switches to the built-in network on the next boot, after a reflash. Boards built without `thread.dataset` print a warning and wait for a manual setup:
 
 ```
-ot dataset init new
-ot dataset commit active
+ot dataset set active <hex from thread.dataset>
 ot ifconfig up
 ot thread start
 ot state
-ot dataset active -x
 ```
 
-*After a few seconds `ot state` shows `leader`. `ot dataset active -x` prints the network settings (the active dataset) as a hex string. Copy it to add other nodes to the network*
-
-If the Border Router is running, skip this: its network already exists, and its dataset is in `thread.dataset` (see [docs/border-router.md](docs/border-router.md#add-ot-node-boards-to-the-network)).
-
-### Add a node
-
-```
-ot dataset set active <hex from the first node or thread.dataset>
-ot ifconfig up
-ot thread start
-ot state
-ot ping <ML-EID of another node>
-```
-
-*`ot state` shows `child` first and `router` later. Get the ML-EID of a node with `ot ipaddr` (see [Reading `ot ipaddr`](#reading-ot-ipaddr))*
-
-The network settings are saved in flash. After a reboot or reflash the node starts Thread and rejoins by itself.
+*`ot state` shows `child` first and `router` later. Get the ML-EID of a node with `ot ipaddr` (see [Reading `ot ipaddr`](#reading-ot-ipaddr)) and test with `ot ping <ML-EID>`. The settings are saved in flash, so after a reboot the node rejoins by itself.*
 
 ## Main commands
 

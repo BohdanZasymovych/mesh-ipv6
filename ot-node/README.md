@@ -4,7 +4,7 @@ Firmware for the mesh boards: the OpenThread CLI in the Zephyr shell over USB, b
 
 ## Behaviour
 
-- On boot the board starts Thread by itself if a network (active dataset) is stored in flash, also when no program has the serial port open.
+- On boot the board stores the network built in from `thread.dataset` (see [README](../README.md#setting-up-the-network)) and starts Thread by itself, also when no program has the serial port open.
 - A new or factory-reset board stays idle until it gets one: see [Setting up the network](../README.md#setting-up-the-network).
 
 ### Topology monitor

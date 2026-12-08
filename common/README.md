@@ -2,7 +2,7 @@
 
 | File | Description | Kconfig |
 |---|---|---|
-| `autostart.c/.h` | `thread_autostart(setup)`: run the app's setup (may be `NULL`), then start Thread if a network is stored in flash. Needs `CONFIG_OPENTHREAD_MANUAL_START` | always built |
+| `autostart.c/.h` | `thread_autostart(setup)`: run the app's setup (may be `NULL`), store the dataset built into the image (if it differs from the stored one), then start Thread if a network is stored. Needs `CONFIG_OPENTHREAD_MANUAL_START` | always built; `CONFIG_MESH_DATASET_HEX` (set by `scripts/build.sh` from `thread.dataset`) |
 | `led.c/.h` | `led_blink(n)`: blink LED0 n times (P0.15) without blocking | `CONFIG_MESH_LED` (default y) |
 | `low_power.c/.h` | suspend the console and unused RAM once attached as a child (from the Nordic CLI sample) | `CONFIG_MESH_LOW_POWER` |
 | `update.c/.h` | parse the [heartbeat JSON](../docs/protocol.md#fields) and [track every sender](../docs/protocol.md#tracking-senders) | `CONFIG_MESH_UPDATE`, `CONFIG_MESH_UPDATE_MAX_SENDERS` (default 8) |

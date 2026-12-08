@@ -5,7 +5,7 @@ A Thread Sleepy End Device that sends a heartbeat to a router over CoAP. A trigg
 ## Behaviour
 
 - Minimal Thread Device with the radio off when idle; it polls its parent every 3 s.
-- On boot it starts Thread by itself if a network (active dataset) is stored in flash.
+- On boot it stores the network built in from `thread.dataset` (see [README](../README.md#setting-up-the-network)) and starts Thread by itself.
 - While the role is `child`, it sends a heartbeat every 10 s, and right away when the trigger pin is pulled to GND. It stops when it detaches.
 - Message format, CON and NON: [protocol.md](../docs/protocol.md#heartbeat-ot-sed--router).
 
