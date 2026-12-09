@@ -40,6 +40,11 @@ int main(void) {
     // Before waiting for the host: a node on a charger or battery never gets one
     thread_autostart(set_full_device_mode);
 
+#if defined(CONFIG_OT_NODE_MONITOR)
+    // Also before waiting: the monitor writes to its own data port, not the shell port
+    monitor_init();
+#endif
+
 #if DT_NODE_HAS_COMPAT(DT_CHOSEN(zephyr_shell_uart), zephyr_cdc_acm_uart)
     int ret;
     const struct device* dev;
@@ -70,10 +75,6 @@ int main(void) {
 #endif
 
     LOG_INF(WELLCOME_TEXT);
-
-#if defined(CONFIG_OT_NODE_MONITOR)
-    monitor_init();
-#endif
 
     return 0;
 }
