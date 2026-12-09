@@ -107,6 +107,12 @@
   .legend svg { width: 24px; height: 24px; }
   .legend h3 { grid-column: 1 / -1; margin: 6px 0 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
   .legend h3:first-child { margin-top: 0; }
+  /* Links and mode flags side by side when the panel is wide enough, otherwise the flags wrap below */
+  .legend-row { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: 8px; }
+  .legend-row h3 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .legend-row .legend h3 { margin: 0; }
+  ul.flags { margin: 6px 0 0; padding-left: 18px; list-style: disc; color: var(--muted); }
+  ul.flags li { padding: 2px 0; border: 0; }
 </style>
 </head>
 <body>
@@ -138,13 +144,24 @@
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-router)"/></svg><span>answering</span>
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-router)" opacity="0.4"/></svg><span>stopped answering, faded (removed after <span id="expire">3</span> missed sweeps)</span>
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-router)" fill-opacity="0.3" stroke="var(--t-router)" stroke-width="2" stroke-dasharray="4 3"/></svg><span>did not answer the sweep, only reported by others</span>
-        <h3>Links</h3>
-        <i style="background:var(--lq3)"></i><span>link quality 3</span>
-        <i style="background:var(--lq2)"></i><span>link quality 2</span>
-        <i style="background:var(--lq1)"></i><span>link quality 1</span>
+      </div>
+      <div class="legend-row">
+        <div class="legend">
+          <h3>Links</h3>
+          <i style="background:var(--lq3)"></i><span>link quality 3</span>
+          <i style="background:var(--lq2)"></i><span>link quality 2</span>
+          <i style="background:var(--lq1)"></i><span>link quality 1</span>
+        </div>
+        <div>
+          <h3>Mode flags</h3>
+          <ul class="flags">
+            <li><b>R</b> receiver on when idle</li>
+            <li><b>D</b> full Thread device</li>
+            <li><b>N</b> full network data</li>
+          </ul>
+        </div>
       </div>
       <p class="muted" style="margin:10px 0 0">
-        Mode flags: <b>R</b> receiver on when idle, <b>D</b> full Thread device, <b>N</b> full network data.<br>
         In a link tooltip, A → B is how well B hears A; RSSI is known only for the monitor's own links.<br>
         Hover a node or link for details.
       </p>
