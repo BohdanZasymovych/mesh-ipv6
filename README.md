@@ -35,9 +35,10 @@ Open a terminal in the NCS v3.4.2 toolchain environment, so that `west` works (i
 ```bash
 scripts/build.sh ot-node      # or ot-rcp, ot-sed, ot-ssed
 scripts/flash.sh ot-node      # then double-tap RST to GND when asked
+scripts/build.sh --flash ot-node   # both steps in one command
 ```
 
-Variant names after the app add files from its `extra_conf/` folder, e.g. `scripts/build.sh ot-node monitor`; flash with the same words (`scripts/flash.sh ot-node monitor`). Each combination is built in its own folder, so variants do not overwrite each other. `scripts/build.sh --help` lists the variants of every app.
+Variant names after the app add files from its `extra_conf/` folder, e.g. `scripts/build.sh ot-node monitor`; flash with the same words (`scripts/flash.sh ot-node monitor`), or add `--flash` to build and flash in one go (`scripts/build.sh --flash ot-node monitor`). Each combination is built in its own folder, so variants do not overwrite each other. `scripts/build.sh --help` lists the variants of every app.
 
 `flash.sh` waits for the `NICENANO` USB drive, copies `zephyr.uf2` to it and the board reboots into the new firmware. It finds the drive wherever the distro mounts it (`/media/$USER` on Ubuntu, `/run/media/$USER` on Fedora and Arch), and mounts it itself if the desktop does not. Keep only one board in bootloader mode at a time.
 
