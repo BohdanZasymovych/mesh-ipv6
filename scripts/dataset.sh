@@ -8,6 +8,7 @@
 #        scripts/dataset.sh show         # print the file and its network name
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
+print_help_if_asked "$@"
 
 rand_hex() { openssl rand -hex "$1"; }
 
