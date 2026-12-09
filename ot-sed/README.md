@@ -37,6 +37,7 @@ Kconfig options, set in `prj.conf` or with `-- -DCONFIG_...=` on `scripts/build.
 | `CONFIG_SED_HEARTBEAT_TARGET` | `""` | Default target (router ML-EID) |
 | `CONFIG_SED_HEARTBEAT_CON` | y | CON heartbeats (n = NON) |
 | `CONFIG_SED_TRIGGER_DEBOUNCE_MS` | 50 | Trigger debounce, ms |
+| `CONFIG_MESH_CHILD_TIMEOUT_SEC` | 60 | Child timeout, s: how long the parent waits before it drops this node ([common](../common/README.md)) |
 | `CONFIG_MESH_LED` | y | Blink the LED ([common](../common/README.md)) |
 
 ## Shell commands

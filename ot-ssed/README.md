@@ -45,6 +45,7 @@ Kconfig options, set in `prj.conf` or with `-- -DCONFIG_...=` on `scripts/build.
 | `CONFIG_SSED_SUB_PERIOD_SEC` | 300 | Re-subscribe period, s |
 | `CONFIG_SSED_STALE_SEC` | 60 | Show "stale" after this long without updates, s |
 | `CONFIG_MESH_UPDATE_MAX_SENDERS` | 8 | Senders tracked, the oldest is forgotten ([common](../common/README.md)) |
+| `CONFIG_MESH_CHILD_TIMEOUT_SEC` | 60 | Child timeout, s: how long the parent waits before it drops this node ([common](../common/README.md)) |
 | `CONFIG_MESH_LED` | y | Blink the LED ([common](../common/README.md)) |
 
 ## Shell commands
