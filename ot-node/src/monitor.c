@@ -112,6 +112,7 @@ static struct openthread_state_changed_callback state_changed_cb = {
 
 static uint32_t sweep_seq;    /* number of the last sweep sent, 0 = none yet */
 static int64_t last_sweep_ms; /* uptime in ms when it was sent */
+static bool sweep_now;        /* a host just connected: send the next sweep without waiting for the interval */
 
 /*
  * One shared line buffer. Every encoder runs with the OpenThread lock held: poll_handler takes it,
@@ -202,7 +203,9 @@ static void log_neighbor_table(otInstance* ot) {
 static void send_diagnostic_sweep(otInstance* ot) {
     const int64_t now = k_uptime_get();
 
-    if (sweep_seq != 0 && now - last_sweep_ms < CONFIG_OT_NODE_MONITOR_SWEEP_INTERVAL_SEC * MSEC_PER_SEC) { return; }
+    if (!sweep_now && sweep_seq != 0 && now - last_sweep_ms < CONFIG_OT_NODE_MONITOR_SWEEP_INTERVAL_SEC * MSEC_PER_SEC) {
+        return;
+    }
 
     otIp6Address dst;
 
@@ -224,6 +227,7 @@ static void send_diagnostic_sweep(otInstance* ot) {
     if (err == OT_ERROR_NONE) {
         last_sweep_ms = now;
         sweep_seq = seq;
+        sweep_now = false;
         LOG_DBG("sweep %u sent", sweep_seq);
 
         struct json_writer w;
@@ -552,6 +556,8 @@ static void emit_line(const struct json_writer* w) {
     /* A program just opened the port: start its stream with a hello */
     if (!host_connected) {
         host_connected = true;
+        /* Sweeps sent before this were dropped: the host needs a fresh one, not one up to a full interval later */
+        sweep_now = true;
 
         char hello_buf[96];
         struct json_writer hello;
