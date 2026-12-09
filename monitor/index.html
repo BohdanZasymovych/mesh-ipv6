@@ -10,14 +10,14 @@
     --t-leader: #1e3a8a; --t-router: #3b82f6; --t-reed: #0891b2; --t-ftd: #155e75;
     --t-med: #7c3aed; --t-sed: #c026d3; --t-child: #94a3b8; --on-node: #ffffff;
     --lq3: #2f9e5b; --lq2: #d49b1c; --lq1: #d1453b; --lq0: #a3a9b6;
-    --ok: #2f9e5b; --bad: #d1453b; --tip-bg: #1d2433; --tip-text: #f6f7f9; --stale: #b5bac5;
+    --ok: #2f9e5b; --bad: #d1453b; --tip-bg: #1d2433; --tip-text: #f6f7f9;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #12151c; --panel: #1a1f29; --text: #e6e9ef; --muted: #8b93a5; --line: #2b3240;
       --t-leader: #c7d2fe; --t-router: #6d8cf0; --t-reed: #22d3ee; --t-ftd: #0e7490;
       --t-med: #a78bfa; --t-sed: #e879f9; --t-child: #8b93a5; --on-node: #0d1117;
-      --lq0: #5d6475; --tip-bg: #e6e9ef; --tip-text: #12151c; --stale: #4a5162;
+      --lq0: #5d6475; --tip-bg: #e6e9ef; --tip-text: #12151c;
     }
   }
   * { box-sizing: border-box; }
@@ -98,6 +98,8 @@
   .legend { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; color: var(--muted); }
   .legend i { display: inline-block; width: 24px; height: 4px; border-radius: 2px; }
   .legend svg { width: 24px; height: 24px; }
+  .legend h3 { grid-column: 1 / -1; margin: 6px 0 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .legend h3:first-child { margin-top: 0; }
 </style>
 </head>
 <body>
@@ -116,6 +118,7 @@
     <details open>
       <summary>Legend</summary>
       <div class="legend">
+        <h3>Role (colour)</h3>
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--t-leader)"/></svg><span>Leader</span>
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--t-router)"/></svg><span>Router</span>
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-reed)"/></svg><span>REED/FED</span>
@@ -124,8 +127,11 @@
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-ftd)"/></svg><span>FTD child, rx off</span>
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-child)"/></svg><span>child, mode unknown</span>
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="var(--t-router)"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="var(--muted)" stroke-width="1.5"/></svg><span>monitor board</span>
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--stale)" stroke="var(--t-med)" stroke-width="2"/></svg><span>stopped answering (removed after <span id="expire">3</span> missed sweeps)</span>
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-med)" fill-opacity="0.3" stroke="var(--t-med)" stroke-width="2" stroke-dasharray="4 3"/></svg><span>did not answer the sweep, only reported by others</span>
+        <h3>Status (fade / outline)</h3>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-router)"/></svg><span>answering</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-router)" opacity="0.4"/></svg><span>stopped answering, faded (removed after <span id="expire">3</span> missed sweeps)</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--t-router)" fill-opacity="0.3" stroke="var(--t-router)" stroke-width="2" stroke-dasharray="4 3"/></svg><span>did not answer the sweep, only reported by others</span>
+        <h3>Links</h3>
         <i style="background:var(--lq3)"></i><span>link quality 3</span>
         <i style="background:var(--lq2)"></i><span>link quality 2</span>
         <i style="background:var(--lq1)"></i><span>link quality 1</span>
@@ -317,19 +323,19 @@ function renderGraph() {
     }
     /*
      * Fill colour = device type. Answer state on top of it, so the type stays visible:
-     * did not answer -> faint fill + dashed ring; stopped answering -> grey fill + ring in the type colour.
+     * did not answer -> faint fill + dashed ring; stopped answering -> the whole node faded.
      */
     const color = typeColor(n);
     const body = { class: "body", cx: p.x, cy: p.y, r, fill: color, stroke: "none", "stroke-width": 2 };
-    if (isStale(n)) Object.assign(body, { fill: "var(--stale)", stroke: color });
+    if (isStale(n)) g.setAttribute("opacity", 0.4);
     else if (!n.reported) Object.assign(body, { "fill-opacity": 0.3, stroke: color, "stroke-dasharray": "5 3" });
     if (body["fill-opacity"]) g.append(el("svg:circle", { cx: p.x, cy: p.y, r, fill: "var(--bg)" }));
     g.append(el("svg:circle", body));
     if (router) {
       g.append(el("svg:text", {
         class: "inside", x: p.x, y: p.y + 4, "text-anchor": "middle", "font-size": 12, "font-weight": 600,
-        /* On a grey or faint fill the light label would vanish: use the normal text colour there */
-        style: isStale(n) || !n.reported ? "fill: var(--text)" : "",
+        /* On a faint fill the light label would vanish: use the normal text colour there */
+        style: !n.reported ? "fill: var(--text)" : "",
       }, shortRloc(n.rloc16)));
     } else {
       g.append(outerLabel(p, r, [shortRloc(n.rloc16), n.type_short]));
