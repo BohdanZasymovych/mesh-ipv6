@@ -36,6 +36,10 @@ MAX_EVENTS = 50
 # a node that did not answer count as having missed the sweep (avoids flicker right after each request).
 SWEEP_GRACE_S = 5
 
+# The sweep is one unacknowledged multicast, so a single lost packet looks like a missed answer.
+# A node counts as not answering only after this many completed sweeps in a row without an answer.
+STALE_AFTER_SWEEPS = 2
+
 
 # Interface identifier 0000:00ff:fe00:xxxx marks a Thread locator address (RLOC, or ALOC if xxxx >= 0xfc00)
 LOCATOR_IID_PREFIX = 0x0000_00FF_FE00
@@ -193,10 +197,12 @@ class Topology:
         return self.seq
 
     def _update_stale(self, now):
-        """Mark nodes that missed the last completed sweep; they stay (greyed) until --expire removes them."""
+        """Mark nodes that missed STALE_AFTER_SWEEPS completed sweeps in a row; they stay (greyed) until --expire removes them."""
         completed = self._completed_seq(now)
         for n in self.nodes.values():
             missed = max(0, completed - n["seq"])
+            if missed < STALE_AFTER_SWEEPS:
+                missed = 0  # probably one lost multicast: wait for the next sweep
             if missed and not n.get("stale"):
                 self._event(f"{n.get('rloc16', '?')} stopped answering")
             n["missed"], n["stale"] = missed, missed > 0
