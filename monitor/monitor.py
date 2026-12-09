@@ -124,6 +124,9 @@ class Topology:
         self.hello = None
         self.seq = 0
         self.sweep_time = None  # when the current sweep was sent
+        # RLOC16s of nodes that answered before and then expired. Others' tables keep listing them for a while
+        # (OpenThread forgets a dead router after about a minute); they are not drawn again until they answer.
+        self.gone = set()
 
     def _event(self, text):
         self.events.append({"time": time.time(), "text": text})
@@ -174,6 +177,8 @@ class Topology:
         for key, node in list(self.nodes.items()):
             if self.seq - node["seq"] > self.expire_sweeps:
                 del self.nodes[key]
+                if node.get("rloc16"):
+                    self.gone.add(node["rloc16"])
                 self._event(f"{node.get('rloc16', key)} left (no answer for {self.expire_sweeps} sweeps)")
 
     def _on_node(self, msg):
@@ -188,6 +193,7 @@ class Topology:
         elif old.get("stale"):
             self._event(f"{rloc16} answers again")
 
+        self.gone.discard(rloc16)
         self.nodes[key] = {**msg, "seen": time.time()}
 
     def _completed_seq(self, now):
@@ -253,6 +259,8 @@ class Topology:
                 """A node that was mentioned by others (a parent's child table, a router's route table)
                 but did not answer the sweep itself. Nothing is assumed about why."""
                 key = f"rloc:0x{rloc:04x}"
+                if f"0x{rloc:04x}" in self.gone:
+                    return None
                 # Its own address list is unknown; the RLOC can be computed from the mesh-local prefix
                 addresses = []
                 if mesh_local is not None:
@@ -277,6 +285,8 @@ class Topology:
                         continue
                     other_rloc = r["id"] << ROUTER_ID_SHIFT
                     other = by_rloc.get(other_rloc) or placeholder(other_rloc, "router")
+                    if other is None:
+                        continue
                     link = add_link(key, other, "router")
                     # lq_in: how well this router hears the other one; lq_out: how well the other one hears it
                     # (the other router measures that and reports it back in its advertisements)
@@ -287,6 +297,8 @@ class Topology:
                 for c in n.get("children", []):
                     child_rloc = int(c["rloc16"], 16) if "rloc16" in c else (rloc | c["id"])
                     child = by_rloc.get(child_rloc) or placeholder(child_rloc, "child", c.get("mode"))
+                    if child is None:
+                        continue
                     # Prefer what the child said about itself; otherwise use its parent's entry
                     if not nodes[child]["mode"] and c.get("mode"):
                         nodes[child]["mode"], nodes[child]["mode_source"] = c["mode"], "its parent's child table"
