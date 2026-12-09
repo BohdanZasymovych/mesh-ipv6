@@ -10,6 +10,7 @@
 #        scripts/thread-form.sh --new    # throw away the old network, create a new one
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
+print_help_if_asked "$@"
 require_otbr
 
 current_dataset() { otctl dataset active -x 2>/dev/null | grep -E '^[0-9a-fA-F]+$' || true; }

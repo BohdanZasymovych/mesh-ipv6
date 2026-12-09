@@ -7,6 +7,7 @@
 #   endpoint  default 1 (check with: chip-tool descriptor read parts-list <node> 0)
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
+print_help_if_asked "$@"
 
 cmd="${1:-}"
 node="${2:-1}"

@@ -8,7 +8,7 @@ source "$(dirname "$0")/lib.sh"
 
 usage() {
 	cat <<EOF
-Usage: scripts/build.sh APP [VARIANT...] [-- CMAKE_ARGS...]
+Usage: scripts/build.sh [--flash] APP [VARIANT...] [-- CMAKE_ARGS...]
 
 Build APP ($FIRMWARE_APPS) for the nice!nano board.
 
@@ -16,6 +16,7 @@ Build APP ($FIRMWARE_APPS) for the nice!nano board.
                Each combination is built in its own folder (build/APP-VARIANT...),
                so building a variant does not overwrite the plain build.
   CMAKE_ARGS   passed to CMake after the variants, e.g. -DCONFIG_...=value
+  --flash      flash the board right after a successful build (scripts/flash.sh)
   -h, --help   show this help
 
 Examples:
@@ -23,6 +24,7 @@ Examples:
   scripts/build.sh ot-node monitor           topology monitor board
   scripts/build.sh ot-node monitor debug     monitor with Zephyr logs in the shell
   scripts/build.sh ot-sed low_power
+  scripts/build.sh --flash ot-sed low_power  build, then flash a board in UF2 mode
   scripts/build.sh ot-node monitor -- -DCONFIG_OT_NODE_MONITOR_SWEEP_INTERVAL_SEC=20
 
 Then flash with the same words: scripts/flash.sh APP [VARIANT...]
@@ -38,12 +40,14 @@ EOF
 app=""
 variants=()
 cmake_args=()
+flash=0
 while (($#)); do
 	case "$1" in
 	-h | --help)
 		usage
 		exit 0
 		;;
+	--flash) flash=1 ;;
 	--)
 		shift
 		cmake_args=("$@")
@@ -94,4 +98,7 @@ info "Building $app${variants[*]:+ with ${variants[*]}} into ${out#"$REPO_ROOT"/
 # The user's CMake arguments come last, so they override the variants.
 cd "$NCS_DIR"
 west build -p always -b "$BOARD" -d "$out" "$REPO_ROOT/$app" -- "${variant_args[@]}" "${cmake_args[@]}"
+if ((flash)); then
+	exec "$REPO_ROOT/scripts/flash.sh" "$app" "${variants[@]}"
+fi
 info "Built. Flash with: scripts/flash.sh $app${variants[*]:+ ${variants[*]}}"

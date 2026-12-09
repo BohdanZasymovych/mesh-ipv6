@@ -5,6 +5,7 @@
 # Usage: scripts/doctor.sh
 set -uo pipefail # no -e: keep going after a failed check
 source "$(dirname "$0")/lib.sh"
+print_help_if_asked "$@"
 
 fails=0
 section() { printf '\n\033[1m%s\033[0m\n' "$*"; }
