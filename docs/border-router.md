@@ -63,7 +63,7 @@ scripts/status.sh            # check: state leader, wpan0 has fd... addresses
 
 ## Add ot-node boards to the network
 
-`thread-form.sh` saves the network settings to `thread.dataset`. [Add each `ot-node` board](../README.md#add-a-node) with the hex from `cat thread.dataset`.
+`thread-form.sh` saves the network settings to `thread.dataset`, the same file that `scripts/build.sh` builds into the boards ([Setting up the network](../README.md#setting-up-the-network)). Rebuild and reflash the boards after it appears or changes, and they join without typing anything.
 
 The boards then appear in `scripts/status.sh` (router or child table) and can ping the laptop's `wpan0` addresses.
 

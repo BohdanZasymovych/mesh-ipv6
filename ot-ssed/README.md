@@ -5,7 +5,7 @@ A Thread Synchronized Sleepy End Device (SSED) that shows the values a router pu
 ## Behaviour
 
 - Minimal Thread Device with the radio off when idle, using CSL (Coordinated Sampled Listening) to receive data from its parent with low latency.
-- On boot it starts Thread by itself if a network (active dataset) is stored in flash.
+- On boot it stores the network built in from `thread.dataset` (see [README](../README.md#setting-up-the-network)) and starts Thread by itself.
 - While the role is `child`, it runs a CoAP server and keeps a subscription at the router: [protocol.md](../docs/protocol.md#subscription-ot-ssed--router).
 - It tracks every sender and counts missed updates: [protocol.md](../docs/protocol.md#tracking-senders).
 - For now the value is shown in the log (`DISPLAY ...` lines); a real display only has to implement `src/display.h`.

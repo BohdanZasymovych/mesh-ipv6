@@ -74,6 +74,16 @@ variant_args=()
 ((${#conf_files[@]})) && variant_args+=("-DEXTRA_CONF_FILE=$(IFS=';' && echo "${conf_files[*]}")")
 ((${#overlay_files[@]})) && variant_args+=("-DEXTRA_DTC_OVERLAY_FILE=$(IFS=';' && echo "${overlay_files[*]}")")
 
+# Every board is built with the team's network (thread.dataset), so it joins on first boot.
+# The border router radio (ot-rcp) has no Thread stack of its own.
+if [[ "$app" != ot-rcp ]]; then
+	if [[ -s "$DATASET_FILE" ]]; then
+		variant_args+=("-DCONFIG_MESH_DATASET_HEX=\"$(tr -d '[:space:]' <"$DATASET_FILE")\"")
+	else
+		warn "No ${DATASET_FILE#"$REPO_ROOT"/}: the board will not join a network by itself. Create or import one with scripts/dataset.sh"
+	fi
+fi
+
 command -v west >/dev/null || die "west not found. Open the NCS v3.4.2 toolchain environment first (see README)"
 [[ -d "$NCS_DIR" ]] || die "NCS not found at $NCS_DIR. Set NCS_DIR in .env"
 
