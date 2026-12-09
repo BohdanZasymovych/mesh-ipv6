@@ -38,7 +38,14 @@
 
   /* Graph */
   #graph { flex: 1; min-width: 0; position: relative; }
-  #graph svg { width: 100%; height: 100%; display: block; }
+  #graph svg { width: 100%; height: 100%; display: block; transition: opacity .3s; }
+  /* No live data: keep the last known topology visible, but clearly old */
+  #graph.offline svg { opacity: 0.45; }
+  #graph.offline::after {
+    content: "Not connected: showing the last known topology";
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    padding: 4px 12px; border-radius: 12px; background: var(--tip-bg); color: var(--tip-text); font-size: 13px;
+  }
   svg text {
     font-family: system-ui, sans-serif; fill: var(--text);
     /* Outline in the background colour keeps labels readable where they cross a line */
@@ -275,6 +282,7 @@ function outerLabel(p, r, lines) {
 function renderGraph() {
   const svg = el("svg:svg", { viewBox: `0 0 ${W} ${H}` });
   const { nodes, links } = state;
+  $("graph").classList.toggle("offline", !state.status.connected && nodes.length > 0);
 
   if (nodes.length === 0) {
     const msg = state.status.connected
@@ -544,6 +552,7 @@ async function tick() {
   } catch {
     $("dot").className = "dot";
     $("source").textContent = "monitor.py is not running";
+    $("graph").classList.toggle("offline", $("graph").hasChildNodes());
   }
 }
 
