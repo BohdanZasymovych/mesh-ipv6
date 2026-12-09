@@ -53,4 +53,8 @@ Topology monitor options (defaults in `Kconfig`, `monitor.conf` overrides the in
 
 ## Shell commands
 
-The standard OpenThread CLI: see [Main commands](../README.md#main-commands).
+The standard OpenThread CLI: see [Main commands](../README.md#main-commands). In addition:
+
+| Command | Description |
+|---|---|
+| `fwinfo` | Firmware type (`node`, or `node, monitor` with the monitor variant), git version, build time, board, Zephyr/OpenThread versions, flash used ([common](../common/README.md)) |

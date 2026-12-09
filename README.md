@@ -108,6 +108,7 @@ All OpenThread commands start with `ot`. Press Tab to complete commands.
 | `ot state` | Role of this node: `disabled`, `detached`, `child`, `router` or `leader` |
 | `ot ipaddr` | IPv6 addresses of this node |
 | `ot ping <addr>` | Ping another node |
+| `fwinfo` | Which firmware the board runs (`node`, `sed`, `ssed`, ...), its git version, build time and flash use |
 | `ot dataset active -x` | Print the network settings as hex (for joining) |
 | `ot neighbor table` | Nodes within one radio hop |
 | `ot router table` | Routers in the mesh |

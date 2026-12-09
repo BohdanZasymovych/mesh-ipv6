@@ -48,6 +48,7 @@ Kconfig options, set in `prj.conf` or with `-- -DCONFIG_...=` on `scripts/build.
 | `sed period <seconds>` | Heartbeat period until reboot |
 | `sed type [con\|non]` | Show or set CON/NON, saved in flash |
 | `sed send` | Send one heartbeat now |
+| `fwinfo` | Firmware type, git version, build time, board, Zephyr/OpenThread versions, flash used ([common](../common/README.md)) |
 | `sed status` | Role, parent RLOC16, poll period, target, type, boot, seq, last result |
 
 ## Test

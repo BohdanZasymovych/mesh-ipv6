@@ -56,6 +56,7 @@ Kconfig options, set in `prj.conf` or with `-- -DCONFIG_...=` on `scripts/build.
 | `ssed sub` | Subscribe now |
 | `ssed csl <ms>` | Set the CSL period, saved in flash |
 | `ssed csl` | Show the CSL period |
+| `fwinfo` | Firmware type, git version, build time, board, Zephyr/OpenThread versions, flash used ([common](../common/README.md)) |
 | `ssed status` | Role, parent RLOC16, CSL period and state, poll period, target, subscription, updates received and missed, last update and its age |
 
 ## Test

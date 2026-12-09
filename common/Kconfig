@@ -8,6 +8,11 @@ source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
 
 menu "Shared mesh code"
 
+config MESH_FW_TYPE
+	string "Firmware type reported by the 'fwinfo' shell command"
+	help
+	  Set by each app in its prj.conf, e.g. "sed".
+
 config MESH_DATASET_HEX
 	string "Thread active dataset (hex TLVs) built into the firmware"
 	default ""
