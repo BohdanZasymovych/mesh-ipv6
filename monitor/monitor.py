@@ -36,6 +36,10 @@ MAX_EVENTS = 50
 # a node that did not answer count as having missed the sweep (avoids flicker right after each request).
 SWEEP_GRACE_S = 5
 
+# The sweep is one unacknowledged multicast, so a single lost packet looks like a missed answer.
+# A node counts as not answering only after this many completed sweeps in a row without an answer.
+STALE_AFTER_SWEEPS = 2
+
 
 # Interface identifier 0000:00ff:fe00:xxxx marks a Thread locator address (RLOC, or ALOC if xxxx >= 0xfc00)
 LOCATOR_IID_PREFIX = 0x0000_00FF_FE00
@@ -120,6 +124,9 @@ class Topology:
         self.hello = None
         self.seq = 0
         self.sweep_time = None  # when the current sweep was sent
+        # RLOC16s of nodes that answered before and then expired. Others' tables keep listing them for a while
+        # (OpenThread forgets a dead router after about a minute); they are not drawn again until they answer.
+        self.gone = set()
 
     def _event(self, text):
         self.events.append({"time": time.time(), "text": text})
@@ -170,6 +177,8 @@ class Topology:
         for key, node in list(self.nodes.items()):
             if self.seq - node["seq"] > self.expire_sweeps:
                 del self.nodes[key]
+                if node.get("rloc16"):
+                    self.gone.add(node["rloc16"])
                 self._event(f"{node.get('rloc16', key)} left (no answer for {self.expire_sweeps} sweeps)")
 
     def _on_node(self, msg):
@@ -184,6 +193,7 @@ class Topology:
         elif old.get("stale"):
             self._event(f"{rloc16} answers again")
 
+        self.gone.discard(rloc16)
         self.nodes[key] = {**msg, "seen": time.time()}
 
     def _completed_seq(self, now):
@@ -193,10 +203,12 @@ class Topology:
         return self.seq
 
     def _update_stale(self, now):
-        """Mark nodes that missed the last completed sweep; they stay (greyed) until --expire removes them."""
+        """Mark nodes that missed STALE_AFTER_SWEEPS completed sweeps in a row; they stay (greyed) until --expire removes them."""
         completed = self._completed_seq(now)
         for n in self.nodes.values():
             missed = max(0, completed - n["seq"])
+            if missed < STALE_AFTER_SWEEPS:
+                missed = 0  # probably one lost multicast: wait for the next sweep
             if missed and not n.get("stale"):
                 self._event(f"{n.get('rloc16', '?')} stopped answering")
             n["missed"], n["stale"] = missed, missed > 0
@@ -247,6 +259,8 @@ class Topology:
                 """A node that was mentioned by others (a parent's child table, a router's route table)
                 but did not answer the sweep itself. Nothing is assumed about why."""
                 key = f"rloc:0x{rloc:04x}"
+                if f"0x{rloc:04x}" in self.gone:
+                    return None
                 # Its own address list is unknown; the RLOC can be computed from the mesh-local prefix
                 addresses = []
                 if mesh_local is not None:
@@ -271,6 +285,8 @@ class Topology:
                         continue
                     other_rloc = r["id"] << ROUTER_ID_SHIFT
                     other = by_rloc.get(other_rloc) or placeholder(other_rloc, "router")
+                    if other is None:
+                        continue
                     link = add_link(key, other, "router")
                     # lq_in: how well this router hears the other one; lq_out: how well the other one hears it
                     # (the other router measures that and reports it back in its advertisements)
@@ -281,6 +297,8 @@ class Topology:
                 for c in n.get("children", []):
                     child_rloc = int(c["rloc16"], 16) if "rloc16" in c else (rloc | c["id"])
                     child = by_rloc.get(child_rloc) or placeholder(child_rloc, "child", c.get("mode"))
+                    if child is None:
+                        continue
                     # Prefer what the child said about itself; otherwise use its parent's entry
                     if not nodes[child]["mode"] and c.get("mode"):
                         nodes[child]["mode"], nodes[child]["mode_source"] = c["mode"], "its parent's child table"

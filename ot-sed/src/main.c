@@ -50,6 +50,7 @@ static otError set_sed_mode(otInstance* instance) {
     mode.mRxOnWhenIdle = false;
     err = otThreadSetLinkMode(instance, mode);
     if (err == OT_ERROR_NONE) err = otLinkSetPollPeriod(instance, CONFIG_OPENTHREAD_POLL_PERIOD);
+    otThreadSetChildTimeout(instance, CONFIG_MESH_CHILD_TIMEOUT_SEC);
     return err;
 }
 

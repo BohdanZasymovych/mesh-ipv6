@@ -21,6 +21,14 @@ config MESH_DATASET_HEX
 	  as the active dataset when the board has no network yet or is on a different one.
 	  Empty: the board keeps whatever network is stored in flash.
 
+config MESH_CHILD_TIMEOUT_SEC
+	int "Child timeout of the sleepy nodes (s)"
+	default 60
+	range 10 3600
+	help
+	  How long the parent waits for a sleepy child before it drops the child. The monitor learns of a
+	  powered-off sleepy node only then (OpenThread default: 240 s). Must stay well above the poll period.
+
 config MESH_LED
 	bool "Blink LED0 (led_blink); each app documents its patterns"
 	default y

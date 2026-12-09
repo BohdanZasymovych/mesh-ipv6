@@ -51,6 +51,7 @@ static otError set_ssed_mode(otInstance* instance) {
     err = otThreadSetLinkMode(instance, mode);
     if (err == OT_ERROR_NONE) err = otLinkSetPollPeriod(instance, CONFIG_SSED_POLL_PERIOD_MS);
     if (err == OT_ERROR_NONE) err = otLinkSetCslPeriod(instance, ssed_csl_period_us());
+    otThreadSetChildTimeout(instance, CONFIG_MESH_CHILD_TIMEOUT_SEC);
     return err;
 }
 
