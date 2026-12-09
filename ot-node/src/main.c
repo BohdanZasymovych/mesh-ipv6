@@ -13,6 +13,8 @@
 
 #include <zephyr/drivers/uart.h>
 
+#include <openthread/thread.h>
+
 #include "autostart.h"
 
 LOG_MODULE_REGISTER(cli_sample, CONFIG_OT_COMMAND_LINE_INTERFACE_LOG_LEVEL);
@@ -27,9 +29,16 @@ LOG_MODULE_REGISTER(cli_sample, CONFIG_OT_COMMAND_LINE_INTERFACE_LOG_LEVEL);
     "documentation at:\n\r"                                    \
     "https://github.com/openthread/openthread/blob/master/src/cli/README.md\n\r"
 
+// Flash keeps the link mode of whatever firmware the board ran before (e.g. the sleepy "-" of ot-sed), and
+// a flashed .uf2 does not erase it. A full device must always start as rdn, or it cannot become a router.
+static otError set_full_device_mode(otInstance* instance) {
+    otLinkModeConfig mode = {.mRxOnWhenIdle = true, .mDeviceType = true, .mNetworkData = true};
+    return otThreadSetLinkMode(instance, mode);
+}
+
 int main(void) {
     // Before waiting for the host: a node on a charger or battery never gets one
-    thread_autostart(NULL);
+    thread_autostart(set_full_device_mode);
 
 #if DT_NODE_HAS_COMPAT(DT_CHOSEN(zephyr_shell_uart), zephyr_cdc_acm_uart)
     int ret;
