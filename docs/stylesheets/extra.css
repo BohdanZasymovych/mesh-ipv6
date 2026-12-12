@@ -108,3 +108,47 @@
 .md-footer__direction {
   opacity: 0.6;
 }
+
+/* Use the width: wider grid, and no empty column for pages without a table of contents */
+.md-grid {
+  max-width: 76rem;
+}
+
+.md-sidebar--secondary:not(:has(.md-nav__item)) {
+  display: none;
+}
+
+/* Compact footer */
+.md-footer-meta {
+  display: none;
+}
+
+.md-footer__link {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.md-footer__title {
+  font-size: 0.8rem;
+}
+
+.md-footer__inner {
+  padding: 0;
+}
+
+.md-footer__link {
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+}
+
+.md-footer__title {
+  font-size: 0.75rem;
+}
+
+.md-footer__direction {
+  font-size: 0.6rem;
+}
+
+.md-content__inner {
+  margin-bottom: 1rem;
+}
