@@ -152,3 +152,18 @@
 .md-content__inner {
   margin-bottom: 1rem;
 }
+
+/* Foldable navigation (button added by sidebar-toggle.js) */
+.nav-toggle {
+  display: none;
+}
+
+@media screen and (min-width: 76.25em) {
+  .nav-toggle {
+    display: inline-block;
+  }
+
+  .nav-hidden .md-sidebar--primary {
+    display: none;
+  }
+}
