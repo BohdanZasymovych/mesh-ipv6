@@ -21,7 +21,7 @@ Theory first, then the practical guides for this repository.
 
 Short background on how Thread and IPv6 work. Read in this order:
 
-1. [802.15.4 and 6LoWPAN](theory/01-802154-6lowpan.md): the radio and how IPv6 fits on it
+1. [Radio (802.15.4) and 6LoWPAN](theory/01-radio-802154-6lowpan.md): the radio and how IPv6 fits on it
 2. [IPv6 addressing](theory/02-ipv6-addressing.md): link-local, mesh-local, RLOC, multicast
 3. [Roles](theory/03-roles.md): Leader, Router, REED, end devices
 4. [MLE, partitions and routing](theory/04-mle-and-routing.md): how links and routes are built

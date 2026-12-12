@@ -1,4 +1,4 @@
-# 802.15.4 and 6LoWPAN
+# Radio (802.15.4) and 6LoWPAN
 
 TODO. Should contain:
 

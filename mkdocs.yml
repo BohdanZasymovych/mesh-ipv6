@@ -35,7 +35,7 @@ theme:
 nav:
   - Home: README.md
   - Theory:
-      - theory/01-802154-6lowpan.md
+      - theory/01-radio-802154-6lowpan.md
       - theory/02-ipv6-addressing.md
       - theory/03-roles.md
       - theory/04-mle-and-routing.md
