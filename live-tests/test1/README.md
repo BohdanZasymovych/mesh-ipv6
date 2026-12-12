@@ -23,10 +23,10 @@ Not for the report: it tells how to place the boards in the other tests. It give
 
 ## Script
 
-`measure.sh LABEL [COUNT]` runs one point from the laptop: resets the MAC counters, pings X `COUNT` times (default 100, every 0.2 s), then prints `ot counters mac`, `ot neighbor table` and `ot router table`. Everything is shown and appended to `raw.log` under the label. Close `picocom` on the Y shell port first.
+`measure.sh TARGET LABEL [COUNT]` runs one point from the laptop. `TARGET` is the ML-EID of X (`ot ipaddr mleid` on X), always given explicitly: other people's boards may be nearby. The script sends a few warm-up pings, resets the MAC counters, pings X `COUNT` times (default 100, every 0.2 s), then reads `ot counters mac`, `ot eidcache`, `ot neighbor table` and `ot router table`. It prints a summary (target, its RLOC16 and Extended MAC, loss, MAC retries, RSSI) and appends everything to `raw.log`. Check that the Extended MAC matches `ot extaddr` on X. Close `picocom` on the Y shell port first.
 
 ```bash
-live-tests/test1/measure.sh "12 steps"
+live-tests/test1/measure.sh fd6d:1436:1a71:e26f:f144:4839:6eec:d1de "12 steps"
 ```
 
 ## Results
