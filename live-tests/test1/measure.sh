@@ -14,7 +14,9 @@ usage() {
 	echo "Run one test 1 point on board Y: a few warm-up pings, counters reset, ping X COUNT times,"
 	echo "then counters, EID cache, neighbor and router tables."
 	echo "Output is appended to the log; a summary (target address, RLOC16, ext MAC, loss, RSSI) is printed."
+	echo "The main numbers are also added as one row to a CSV table."
 	echo "Env: PORT (default: the Thread_Monitor shell port), LOG (default: raw.log here)."
+	echo "     CSV (default: results.csv here)."
 	echo "Close picocom on that port first."
 }
 
@@ -39,6 +41,7 @@ count="${3:-100}"
 interval=0.2
 port="${PORT:-$(ls /dev/serial/by-id/*Thread_Monitor*-if00 2>/dev/null | head -1)}"
 log="${LOG:-$(dirname "$0")/raw.log}"
+csv="${CSV:-$(dirname "$0")/results.csv}"
 
 [[ -e "$port" ]] || {
 	echo "error: shell port of board Y not found; set PORT" >&2
@@ -94,6 +97,12 @@ summarize() {
 tail -n0 -f "$out" | grep --line-buffered -ao 'icmp_seq=[0-9]* hlim=[0-9]* time=[0-9]*ms' |
 	sed -u 's/^/  reply  /' &
 
+# Conditions of the run: role and TX power of Y
+send "ot state"
+sleep 0.5
+send "ot txpower"
+sleep 0.5
+
 # Warm-up: the first packets to an ML-EID wait for address resolution; keep them out of the counted ping
 echo "warm-up: 5 pings"
 send "ot ping $target 16 5 0.5"
@@ -129,3 +138,25 @@ summary="$(summarize)"
 echo "--- summary"
 echo "$summary"
 echo "(full output appended to $log)"
+
+# One CSV row per point. The last match is taken: the warm-up ping prints a summary line too.
+field() {
+	clean_output | sed -nE "s/$1/\1/p" | tail -1
+}
+
+state="$(field '^(disabled|detached|child|router|leader) *$')"
+txpower="$(field '^(-?[0-9]+) dBm *$')"
+sent="$(field '^ *([0-9]+) packets transmitted.*')"
+received="$(field '.*transmitted, ([0-9]+) packets received.*')"
+loss="$(field '.*Packet loss = ([0-9.]+)%.*')"
+rtt_avg="$(field '.*min\/avg\/max = [0-9.]+\/([0-9.]+)\/.*')"
+[[ "${received:-0}" != 0 ]] || rtt_avg="" # no replies: the only RTT in the output is the warm-up's
+tx_total="$(field '^ *TxTotal: ([0-9]+).*')"
+tx_retry="$(field '^ *TxRetry: ([0-9]+).*')"
+ext="$(sed -nE 's/^ext MAC: ([0-9a-f]{16}) .*/\1/p' <<<"$summary")"
+rssi="$(sed -nE 's/^RSSI: +(-?[0-9]+) dBm.*/\1/p' <<<"$summary")"
+
+[[ -s "$csv" ]] ||
+	echo "time,label,y_state,txpower_dbm,sent,received,loss_pct,rtt_avg_ms,avg_rssi_dbm,tx_total,tx_retry,x_ext_mac" >"$csv"
+echo "$(date '+%F %T'),\"${label//\"/\"\"}\",$state,$txpower,$sent,$received,$loss,$rtt_avg,$rssi,$tx_total,$tx_retry,$ext" >>"$csv"
+echo "TX power: ${txpower:-?} dBm, Y is ${state:-?} (row added to $csv)"
