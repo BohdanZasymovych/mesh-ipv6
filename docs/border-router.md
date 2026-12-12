@@ -9,7 +9,7 @@ Laptop (Linux)                                   Thread mesh (802.15.4)
   (Docker)                                        └── nRF52840 CLI nodes (ot-node)
 ```
 
-- **RCP board** ([ot-rcp](../ot-rcp/README.md)) is only a radio. The whole Thread stack runs in `otbr-agent` on the laptop.
+- **RCP board** ([ot-rcp](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/ot-rcp/README.md)) is only a radio. The whole Thread stack runs in `otbr-agent` on the laptop.
 - **wpan0** is a virtual network interface created by `otbr-agent`. Packets sent to it go over USB to the RCP and out over the radio.
 - **chip-tool** is the Matter controller. It sends encrypted Matter commands to the plug's IPv6 address (UDP port 5540).
 
@@ -41,7 +41,7 @@ sudo systemctl disable --now ModemManager           # it grabs /dev/ttyACM* port
 
 ### 2. Build and flash the RCP firmware
 
-[Build and flash](../README.md#building-and-flashing) `ot-rcp`. The name the board then gets in `/dev/serial/by-id/` is given in [ot-rcp](../ot-rcp/README.md#behaviour).
+[Build and flash](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/README.md#building-and-flashing) `ot-rcp`. The name the board then gets in `/dev/serial/by-id/` is given in [ot-rcp](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/ot-rcp/README.md#behaviour).
 
 ### 3. Configure
 
@@ -63,7 +63,7 @@ scripts/status.sh            # check: state leader, wpan0 has fd... addresses
 
 ## Add ot-node boards to the network
 
-`thread-form.sh` saves the network settings to `thread.dataset`, the same file that `scripts/build.sh` builds into the boards ([Setting up the network](../README.md#setting-up-the-network)). Rebuild and reflash the boards after it appears or changes, and they join without typing anything.
+`thread-form.sh` saves the network settings to `thread.dataset`, the same file that `scripts/build.sh` builds into the boards ([Setting up the network](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/README.md#setting-up-the-network)). Rebuild and reflash the boards after it appears or changes, and they join without typing anything.
 
 The boards then appear in `scripts/status.sh` (router or child table) and can ping the laptop's `wpan0` addresses.
 

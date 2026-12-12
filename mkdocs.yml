@@ -1,0 +1,44 @@
+site_name: IPv6 Mesh (Thread)
+site_description: Theory and guides for the IPv6 mesh course project built with Thread on nRF52840 boards
+repo_url: https://github.com/BohdanZasymovych/mesh-ipv6
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+
+nav:
+  - Home: README.md
+  - Theory:
+      - theory/01-802154-6lowpan.md
+      - theory/02-ipv6-addressing.md
+      - theory/03-roles.md
+      - theory/04-mle-and-routing.md
+      - theory/05-sleepy-devices.md
+      - theory/06-network-setup.md
+      - theory/07-application-layer.md
+  - Guides:
+      - border-router.md
+      - protocol.md
+      - testing.md
+  - Glossary: glossary.md
+
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js

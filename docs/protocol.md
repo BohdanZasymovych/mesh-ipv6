@@ -55,7 +55,7 @@ Unknown fields are ignored; nested objects and arrays are not supported.
 
 ## Tracking senders
 
-The receiver ([common/update.c](../common/update.c)) tracks every `id`:
+The receiver ([common/update.c](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/common/update.c)) tracks every `id`:
 
 - `seq` jumps by more than 1 within the same `boot`: the skipped updates are counted as missed
 - new `boot`: tracking for that sender is reset

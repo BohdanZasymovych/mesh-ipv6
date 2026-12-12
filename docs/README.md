@@ -36,5 +36,5 @@ Unknown term? See the [glossary](glossary.md).
 - [Border Router and IKEA plug](border-router.md)
 - [Application protocol (CoAP messages)](protocol.md)
 - [Testing the sleepy devices](testing.md)
-- [Topology monitor firmware](../ot-node/README.md) and [monitor UI](../monitor/README.md)
-- Build, flash and network setup: [main README](../README.md)
+- [Topology monitor firmware](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/ot-node/README.md) and [monitor UI](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/monitor/README.md)
+- Build, flash and network setup: [main README](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/README.md)

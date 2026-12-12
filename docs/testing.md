@@ -6,7 +6,7 @@ Tests `ot-sed` and `ot-ssed` with an `ot-node` board acting as the router. Messa
 
 On the **router** board (`ot-node` firmware):
 
-1. [Create a network](../README.md#create-a-new-network-first-node), or [join an existing one](../README.md#add-a-node).
+1. [Create a network](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/README.md#create-a-new-network-first-node), or [join an existing one](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/README.md#add-a-node).
 2. Wait until `ot state` shows `leader` or `router`, then:
 
 ```
@@ -19,7 +19,7 @@ ot coap start
 
 ## Device setup
 
-On the device under test, once: [join the network](../README.md#add-a-node) with the hex from the router, then set the router address with the command of the test below. Both are saved in flash, so on the next boot the device attaches and works by itself.
+On the device under test, once: [join the network](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/README.md#add-a-node) with the hex from the router, then set the router address with the command of the test below. Both are saved in flash, so on the next boot the device attaches and works by itself.
 
 ## ot-sed
 
