@@ -21,7 +21,17 @@ Not for the report: it tells how to place the boards in the other tests. It give
 3. Walk slowly along the route where the boards will stand. Every few metres and after each wall, stop for 15–20 s and check the replies and `ot neighbor table` (Avg RSSI).
 4. Note the last point without loss (d_ok, with its RSSI) and the point where the replies stop (d_max). Walk back and check that d_ok is loss-free again.
 
+## Script
+
+`measure.sh LABEL [COUNT]` runs one point from the laptop: resets the MAC counters, pings X `COUNT` times (default 100, every 0.2 s), then prints `ot counters mac`, `ot neighbor table` and `ot router table`. Everything is shown and appended to `raw.log` under the label. Close `picocom` on the Y shell port first.
+
+```bash
+live-tests/test1/measure.sh "12 steps"
+```
+
 ## Results
+
+Every measured point with its raw output: [measurements.md](measurements.md). The summary below comes from it.
 
 X position:
 
