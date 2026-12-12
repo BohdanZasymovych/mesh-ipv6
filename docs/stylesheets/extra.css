@@ -83,10 +83,11 @@
   font-weight: 600;
 }
 
-/* The sidebar title has its own background: make it transparent */
+/* The sidebar title is sticky: give it the page colour so scrolled items do not show through */
 .md-nav__title,
-.md-nav--primary > .md-nav__title {
-  background: transparent;
+.md-nav--primary > .md-nav__title,
+.md-nav--secondary > .md-nav__title {
+  background: var(--page-bg);
   box-shadow: none;
 }
 
@@ -153,17 +154,73 @@
   margin-bottom: 1rem;
 }
 
-/* Foldable navigation (button added by sidebar-toggle.js) */
-.nav-toggle {
+/* Foldable sidebars (buttons added by fold-sidebars.js) */
+.fold-btn,
+.fold-tab {
   display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  color: var(--md-default-fg-color--light);
+  background: transparent;
+}
+
+.fold-btn svg,
+.fold-tab svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: currentcolor;
+}
+
+.fold-btn:hover,
+.fold-tab:hover {
+  color: var(--md-accent-fg-color);
 }
 
 @media screen and (min-width: 76.25em) {
-  .nav-toggle {
-    display: inline-block;
+  .fold-btn {
+    display: flex;
+    position: absolute;
+    top: 0.2rem;
+    right: 0.4rem;
+    z-index: 5;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 4px;
   }
 
-  .nav-hidden .md-sidebar--primary {
+  .nav-hidden .md-sidebar--primary,
+  .toc-hidden .md-sidebar--secondary {
     display: none;
+  }
+
+  /* Tabs at the screen edge, shown only while their sidebar is hidden */
+  .fold-tab {
+    position: fixed;
+    top: 5.5rem;
+    z-index: 4;
+    width: 1.5rem;
+    height: 2.6rem;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+  }
+
+  .fold-tab--left {
+    left: 0;
+    border-left: 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .fold-tab--right {
+    right: 0;
+    border-right: 0;
+    border-radius: 6px 0 0 6px;
+  }
+
+  .nav-hidden .fold-tab--nav,
+  .toc-hidden.has-toc .fold-tab--toc {
+    display: flex;
   }
 }
