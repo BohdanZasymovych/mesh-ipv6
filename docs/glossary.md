@@ -17,3 +17,12 @@ Short definitions. Each term links to the file that explains it.
 | **PSKc** | Key derived from a passphrase that authenticates a Commissioner: [06](theory/06-network-setup.md) |
 | **MeshCoP** | Mesh Commissioning Protocol: secure joining of a new device over the Thread radio: [06](theory/06-network-setup.md) |
 | **PSKd** | Per-device joining passphrase used by a Joiner in MeshCoP: [06](theory/06-network-setup.md) |
+| **Border Router** | Connects a Thread network to Wi-Fi/Ethernet: prefix, forwarding, NAT64, SRP server, Border Agent: [07](theory/07-application-layer.md) |
+| **OMR prefix** | Off-Mesh Routable prefix published by a Border Router, reachable from outside Thread: [07](theory/07-application-layer.md) |
+| **NAT64** | Translation between IPv6 and IPv4, done by the Border Router: [07](theory/07-application-layer.md) |
+| **RCP** | Radio Co-Processor: the chip is only the radio, the Thread stack runs on a host: [07](theory/07-application-layer.md) |
+| **SRP** | Service Registration Protocol: a device registers its DNS-SD records on a server: [07](theory/07-application-layer.md) |
+| **DNS-SD** | DNS Service Discovery: DNS records (PTR, SRV, TXT, AAAA) that describe a service: [07](theory/07-application-layer.md) |
+| **Matter** | Common application-layer standard for smart home devices, over IPv6: [07](theory/07-application-layer.md) |
+| **Fabric** | A Matter family of devices with one owner and one root certificate: [07](theory/07-application-layer.md) |
+| **CASE** | Matter session set up with operational certificates; end-to-end encryption: [07](theory/07-application-layer.md) |
