@@ -11,7 +11,7 @@ On boot the board starts Thread by itself if a network (active dataset) is store
 - **Polling** (what `ot-sed` does): the child wakes up every poll period and asks its parent for queued data. Data for the child waits at the parent until the next poll, so the delay is up to one poll period.
 - **CSL**: the child wakes up for a few milliseconds every CSL period (500 ms) to listen, and the parent knows when. The parent sends the frame exactly in that window, so data arrives within one CSL period without the child asking.
 
-The SSED still polls (every 30 s) as a keep-alive. While CSL is active, OpenThread also polls at least once per CSL timeout (20 s in NCS) to keep the parent synchronized, so the effective poll period is a bit under 20 s (`ssed status` shows the configured 30 s).
+The SSED still polls (every 30 s) as a keep-alive. While CSL is active, OpenThread also polls at least once per CSL timeout (20 s in NCS) to keep the parent synchronized, so the effective poll period is a bit under 20 s (`ssed status` shows it: 19000 ms).
 
 CSL needs a parent that is a CSL transmitter: a Thread 1.2+ FTD. Our `ot-node` (Nordic FTD library, Thread 1.4) already is one.
 
