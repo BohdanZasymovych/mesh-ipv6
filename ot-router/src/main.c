@@ -5,14 +5,13 @@
  */
 
 #include <openthread.h>
-#include <openthread/dataset.h>
 #include <openthread/error.h>
-#include <openthread/ip6.h>
 #include <openthread/thread.h>
 #include <openthread/thread_ftd.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
+#include "autostart.h"
 #include "led.h"
 #include "storage_coap.h"
 
@@ -53,38 +52,20 @@ static void on_state_changed(otChangedFlags flags, void* user_data) {
 
 static struct openthread_state_changed_callback state_cb = {.otCallback = on_state_changed};
 
-static void thread_autostart(void) {
-    otInstance* instance = openthread_get_default_instance();
-    otError err;
+// Flash keeps the link mode of the firmware the board ran before (e.g. the sleepy one of ot-sed), and a flashed
+// .uf2 does not erase it: a router must always start as a full device with the receiver on (rdn)
+static otError set_router_mode(otInstance* instance) {
+    otLinkModeConfig mode = {.mRxOnWhenIdle = true, .mDeviceType = true, .mNetworkData = true};
+    otError err = otThreadSetLinkMode(instance, mode);
 
-    openthread_mutex_lock();
-
-    if (IS_ENABLED(CONFIG_ROUTER_STAY_ROUTER)) otThreadSetRouterEligible(instance, true);
-
-    if (!otDatasetIsCommissioned(instance)) {
-        openthread_mutex_unlock();
-        LOG_WRN("No Thread network stored. Create one: ot dataset init new, ot dataset commit active, "
-                "ot ifconfig up, ot thread start. Or join one: ot dataset set active <hex>, ot ifconfig up, "
-                "ot thread start");
-        return;
-    }
-
-    err = otIp6SetEnabled(instance, true);
-    if (err == OT_ERROR_NONE) err = otThreadSetEnabled(instance, true);
-
-    openthread_mutex_unlock();
-
-    if (err != OT_ERROR_NONE) {
-        LOG_ERR("Starting Thread failed: %s", otThreadErrorToString(err));
-    } else {
-        LOG_INF("Thread started from the stored dataset");
-    }
+    if (err == OT_ERROR_NONE && IS_ENABLED(CONFIG_ROUTER_STAY_ROUTER)) err = otThreadSetRouterEligible(instance, true);
+    return err;
 }
 
 int main(void) {
     led_init();
     openthread_state_changed_callback_register(&state_cb);
     storage_coap_start();
-    thread_autostart();
+    thread_autostart(set_router_mode);
     return 0;
 }
