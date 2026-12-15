@@ -41,6 +41,8 @@ A variant is a file name in `extra_conf/`: the `.conf` and, if present, the `.ov
 
 ## Configuration
 
+Radio TX power: `CONFIG_OPENTHREAD_DEFAULT_TX_POWER` in `prj.conf` (−20 dBm), applied on every boot. `ot txpower` changes it only until the next reboot.
+
 Topology monitor options (defaults in `Kconfig`, `monitor.conf` overrides the intervals). Extra CMake arguments go after `--`, e.g. `scripts/build.sh ot-node monitor -- -DCONFIG_OT_NODE_MONITOR_SWEEP_INTERVAL_SEC=20`.
 
 | Option | Default | `monitor.conf` | Description |
