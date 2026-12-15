@@ -124,6 +124,32 @@ If routers lose connectivity to the Leader (for example a router in the middle o
 
 Now two independent partitions exist with the same Network Key and PAN ID.
 
+### Losing the Leader
+
+There is no ping to the Leader and no vote. Each router only watches whether it still has a **route to the Leader**:
+
+1. The Leader's direct neighbours stop hearing its Advertisements. After the neighbour timeout (on the order of $100$ s) they mark the link dead, and the cost to the Leader becomes $\infty$.
+2. Farther routers never heard the Leader directly; they learn the infinite cost from their neighbours' Advertisements (distance-vector).
+3. Each router keeps a **leader age**: the time since it last got confirmation that the Leader is reachable. With no route, it is no longer reset, and once
+
+    $$
+    \text{leader age} \ge \text{NETWORK\_ID\_TIMEOUT} = 120\ \text{s}
+    $$
+
+    the router considers the Leader lost and follows the split procedure above: try to reattach, and if nobody reaches the Leader, become Leader itself.
+
+Routers time out at different moments (each last heard the Leader at a different time, plus random jitter), so usually the first new Leader's Advertisements arrive before the others give up, and they attach to it. If two routers do become Leaders, the resulting partitions merge as described below.
+
+The new Leader rebuilds state: rejoining routers ask for their previous Router ID and get it if free, so RLOC16s mostly stay the same; servers (Border Router, our Thread service) see the new Leader and register their Network Data again.
+
+So a new Leader appears only minutes after the old one disappears:
+
+$$
+t \approx t_{\text{neighbour timeout}} + 120\ \text{s} + t_{\text{attach}}
+$$
+
+The exact values depend on the OpenThread version and are worth measuring ([testing](../testing.md)). End devices (our SED and SSED) do not watch the Leader, only their parent, so losing the Leader does not affect them while their parent is alive.
+
 ### Merge
 
 When connectivity returns, a router hears an Advertisement with a **different Partition ID**. The partitions are compared in order:
