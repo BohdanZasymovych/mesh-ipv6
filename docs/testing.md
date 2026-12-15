@@ -1,6 +1,6 @@
-# Testing the sleepy devices
+# Testing the application nodes
 
-Tests `ot-sed` and `ot-ssed` with an `ot-node` board acting as the router. Message formats: [protocol.md](protocol.md).
+Tests `ot-sed` and `ot-ssed` with an `ot-node` board acting as the router, then `ot-router` and the full chain. Message formats: [protocol.md](protocol.md).
 
 ## Router setup
 
@@ -59,3 +59,46 @@ Check:
   SSED log: `New sender a1b2`, `DISPLAY a1b2: v=- seq=1 boot=1`, then `missed 1 update(s)` and `DISPLAY a1b2: v=22 seq=3 boot=1`. The LED blinks once per update. `ssed status`: `2 received, 1 missed`. The router prints `coap response from ...` for the CON update only
 - Send nothing for 60 s: SSED log `DISPLAY stale: ...`
 - Latency: from the router, `ot ping <SSED ML-EID>` answers within about one CSL period (≤ 0.5 s); `ot ping <SED ML-EID>` to an `ot-sed` board only after its next poll (up to 3 s)
+
+## ot-router
+
+Flash `ot-router` to one board and a plain `ot-node` to another one as a fake client. Built with the same `thread.dataset`, both join the network by themselves. On the router, `router status` shows the role (`leader` or `router`) and the `ml-eid` to copy.
+
+On the **fake client** (`ot-node`). Wrap JSON in single quotes, otherwise the shell removes the double quotes:
+
+```
+ot coap start
+ot coap resource display
+ot coap post <router ML-EID> sub con '{"uri":"display"}'
+ot coap post <router ML-EID> hb con '{"id":"a1b2","boot":1,"seq":1,"up":10}'
+ot coap post <router ML-EID> hb non-con '{"id":"a1b2","boot":1,"seq":3,"up":30}'
+ot coap get <router ML-EID> hb
+ot coap get <router ML-EID> hb?id=a1b2
+```
+
+Check:
+
+- The client gets `coap response ... 2.01` for the subscription and `2.04` for the CON heartbeat
+- The client prints two `coap request from <router> PUT with payload: 7b22...` (the pushed updates)
+- Router log: `HB ... ev=first`, `HB ... seq=3 missed=1 ev=gap` and two `PUSH ... result=sent`. `router data`: `received=2 missed=1`
+- `ot coap get` prints the JSON as hex bytes: decode with `echo <hex> | xxd -r -p`
+
+## Full chain
+
+`ot-router`, `ot-sed` and `ot-ssed`, all built with the same `thread.dataset`, so they join the network by themselves. Once, with the router's ML-EID from `router status`:
+
+```
+sed target <router ML-EID>       # on ot-sed
+ssed target <router ML-EID>      # on ot-ssed
+```
+
+The targets are saved in flash. A board that was on another network keeps its old target: set it again.
+
+Check:
+
+- Router log: `SUB add` from the SSED, then one `HB` and one `PUSH` per SED heartbeat; `router status`: `children: 2`, `subscribers: 1`
+- SSED log: a `DISPLAY` line for every heartbeat; `ssed status`: `csl: ... enabled, parent supports CSL`, `0 missed`
+- Connect P0.17 of the SED to GND: an extra `HB` on the router and an extra `DISPLAY` on the SSED within a second
+- Unplug and plug in any board: it rejoins by itself; the SSED subscribes again (`SUB refresh`). The router keeps its data in RAM only, so after its restart `router data` starts empty
+
+From the laptop through the Border Router: `coap-client -m get coap://[<router OMR address>]/hb` (the router's address with the Border Router's prefix, `ot ipaddr` on the router).

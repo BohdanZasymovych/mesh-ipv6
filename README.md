@@ -59,7 +59,7 @@ Variant names after the app add files from its `extra_conf/` folder, e.g. `scrip
 | `ot-ssed` | the CSL display node | [ot-ssed](ot-ssed/README.md) |
 | `ot-router` | the storage router (one board) | [ot-router](ot-router/README.md): `debug` variant |
 
-The messages between the nodes: [docs/protocol.md](docs/protocol.md). Testing the sleepy devices: [docs/testing.md](docs/testing.md).
+The messages between the nodes: [docs/protocol.md](docs/protocol.md). Testing the application nodes and the full chain: [docs/testing.md](docs/testing.md).
 
 <details>
 <summary>Without the scripts</summary>
