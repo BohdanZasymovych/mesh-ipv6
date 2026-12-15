@@ -24,7 +24,7 @@ common/         code shared by the firmware apps: Thread autostart, LED, low pow
 monitor/        laptop UI for the topology reported by an ot-node monitor board (see monitor/README.md)
 compose.yaml    OpenThread Border Router in Docker, uses an ot-rcp board
 scripts/        build, flash, dataset, Border Router and Matter plug helpers
-docs/           border-router.md (laptop as Border Router + IKEA Matter plug), protocol.md (CoAP messages), testing.md
+docs/           border-router.md (laptop as Border Router + IKEA Matter plug), protocol.md (CoAP messages), testing.md, experiments.md (results)
 .env.example    per-machine settings, copy to .env
 ```
 
@@ -59,7 +59,7 @@ Variant names after the app add files from its `extra_conf/` folder, e.g. `scrip
 | `ot-ssed` | the CSL display node | [ot-ssed](ot-ssed/README.md) |
 | `ot-router` | the storage router (one board) | [ot-router](ot-router/README.md): `debug` variant |
 
-The messages between the nodes: [docs/protocol.md](docs/protocol.md). Testing the application nodes and the full chain: [docs/testing.md](docs/testing.md).
+The messages between the nodes: [docs/protocol.md](docs/protocol.md). Testing the application nodes and the full chain: [docs/testing.md](docs/testing.md). Measurements and conclusions: [docs/experiments.md](docs/experiments.md).
 
 <details>
 <summary>Without the scripts</summary>

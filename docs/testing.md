@@ -1,6 +1,6 @@
 # Testing the application nodes
 
-Tests `ot-sed` and `ot-ssed` with an `ot-node` board acting as the router, then `ot-router` and the full chain. Message formats: [protocol.md](protocol.md).
+Tests `ot-sed` and `ot-ssed` with an `ot-node` board acting as the router, then `ot-router` and the full chain. Results of these tests: [experiments.md](experiments.md). Message formats: [protocol.md](protocol.md).
 
 ## Router setup
 
