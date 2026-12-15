@@ -5,5 +5,6 @@ Results and scripts of the tests from [docs/mesh-tests.pdf](../docs/mesh-tests.p
 | Folder | Test |
 |---|---|
 | [test1/](test1/) | Distance calibration: how far apart to place the routers |
+| [test2/](test2/) | Relay failure in the diamond: convergence time |
 
 Each test folder holds its `README.md` (what to do, results), its scripts and its raw logs.
