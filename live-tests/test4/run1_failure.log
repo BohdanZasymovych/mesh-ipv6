@@ -1,0 +1,464 @@
+
+[1;32muart:~$ [mot ping fd6d:1436:1a71:e26f:f144:4839:6eec:d1de 16 5 1
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1066 hlim=64 time=31ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1067 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1068 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1069 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1070 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J5 packets transmitted, 5 packets received.[1;32muart:~$ [m[8D[J Packet loss = 0.0%.[1;32muart:und-trip min/avg/max = 11/16.0/31 ms.[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[JDone[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [mot router table
+| ID | RLOC16 | Next Hop | Path Cost | LQ In | LQ Out | Age | Extended MAC     | Link |
++----+--------+----------+-----------+---------------+-----+------------------+------+
+|  1 | 0x0400 |       3 |         0 |     0 |      0 |   0 | 1ee6d96e08380b91 |    0 |
+| 15 | 0x3c00 |       63 |         0 |     2 |      1 |   0 | 662451991ef099e |    1 |
+| 37 | 0x9400 |       15 |         2 |     1 |      0 |  18 | 1a532640e240156e |    1 |
+| 39 | 0x9c00 |       15   2 |     0 |      0 |  69 | 0000000000000000 |    0 |
+
+Done
+[1;32muart:~$ [mot leaderdata
+Partition ID: 1181367583
+Weighting: 64
+Data Version: 180
+Stable Data Version: 213
+Leader Router ID: 37
+Done
+32muart:~$ [mot ping async fd6d:1436:1a71:e26f:f144:4839:6eec:d1de 16 400 1
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1071 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1072 hlim=64 time=48ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1073 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1074 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1075 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1076 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1077 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1078 hlim=64 time=60ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1079 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1080 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1081 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1082 hlim=64 time=19ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1083 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1084 hlim=64 time=19ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1085 hlim=64 time=12ms[1;32muart:~$ [m[[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1086 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1087 hlim=64 time=13ms[1;32muar
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1088 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1089 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1090 hlim=64 time=34ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1091 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [mot leaderdata
+Partition ID: 1181367583
+Weightg: 64
+Version: 180
+Stable Data Version: 213
+Leader Router ID: 37
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1092 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1093 hlim=64 time=16ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ seq=1094 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1095 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes fro8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1097 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1098 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1099 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1100 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1101 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1102 hlim=64 time=26ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1103 hlim=64 time=18ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D1:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1104 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1105 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: im=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1107 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1108 hlim=64 time=18ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1109 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1110 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1112 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1113 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1114 hlim=64 time=20ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1115 hlim=64 time=17ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [mot leaderdata
+Partition ID: 1181367583
+Weighting: 64
+Data Version: 180
+Stable Data Version: 213
+Leader Router ID: 37
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1116 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1117 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1118 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[Jot leaderdata
+Partition ID: 1181367583
+Weighting: 64
+Data Version: 180
+Stable Data Version: 213
+Leader Router ID: 37
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1119 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1120 hlim=64 time=18ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1121 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1122 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[Jot leaderdata
+Partition ID: 1181367583
+Weighting: 64
+Data Version: 180
+Stable Data Version: 213
+Leader Router ID: 37
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1123 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1124 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1125 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1126 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1127 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1128 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[Jot leaderdata[21D[J24 bytes from [1;32muart:~$ [mot leaderdata[21D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [mot leaderdata[21D[J: icmp_seq=1129 hlim=64 time=13ms[1;32muart:~$ [mot leaderdata[21D[J
+[1;32muart:~$ [mot leaderdata
+Partition ID: 81367583
+Weighting: 64
+Data Version: 180
+Stable Data Version: 213
+Leader Router ID: 37
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1130 hlim=64 time=1$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1131 hlim=64 time=11ms[1;32muart:~$ 32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1132 hlim=64 time=27ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_ time=17ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1134 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1135 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1136 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1137 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1138 hlim=64 time=29ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m1;32muart:~$ [m[8D[J: icmp_seq=1139 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [mom [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1140 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1141 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1142 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1143 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1144 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1145 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1146 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1147 hlim=64 time=13ms[1;32muJ
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: ic=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1149 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1150 hlim=64 tirt:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1151 hlim=64 time=68ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1153 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1154 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1155 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[[8D[J: icmp_seq=1156 hlim=64 time=20ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1157 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1158 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1193 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1194 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1195 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1196 hlim=64 time=16ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1197 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1198 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1199 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1200 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1201 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1202 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1203 hlim=64 time=16ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1204 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1205 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1206 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1207 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1208 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1209 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1210 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1211 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1212 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[1213 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1215 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1216 hlim=64 time=18ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1217 hlim=64 time=19ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1218 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1219 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1220 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [mot leaderdata[21D[J24 bytes from [1;32muart:~$ [mot leaderdata[21D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [mot leaderdataq=1221 hlim=64 time=22ms[1;32muart:~$ [mot leaderdata[21D[J
+[1;32muart:~$ [mot leaderdata
+Partition ID: 1181367583
+Weighting: 64
+Data Version: 180
+Stable Data Version: 213
+Leader Router ID: 37
+Done
+[1;32muart:~$ [mot leaerdata
+Partition ID: 1181367583
+Weighting: 64
+Dsion: 180
+Stable Data Version: 213
+Leader Router ID: 37
+Done
+[1;32muart:~$ [mot leaderdata
+Partition ID: 1181367583
+Weighting: 64
+Data Version: 180
+Stable Data Version: 213
+Leader Router ID: 37
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1224 hlim=64 time=28ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1225 hlim=64 time=16ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1226 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;3D[J: icmp_seq=1227 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1228 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1229 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1230 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1231 hlim=64 time=16ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [mrom [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1232 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1233 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[Jot leaderdata
+Partition ID: 1999182632
+Weighting: 64
+Data Version: 82
+Stable Data Version: 79
+Leader Router ID: 15
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1234 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1235 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1236 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1237 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1238 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1239 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1240 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1241 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1242 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1243 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8Dart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1245 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1246 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1247 hlim=62muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1248 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1250 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1251 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1252 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1253 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1254 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1255 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1256 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: ic=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1258 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1260 hlim=64 time=18ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1261 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1262 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1263 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1264 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1265 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1266 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1267 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1268 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1269 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1270 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1271 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1272 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1273 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1274 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1275 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1277 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1278 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1279 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1280 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~mp_seq=1281 hlim=64 time=11ms[1;32muart:~$ [m[Jot leaderdata
+Partition ID: 1999182632
+Weighting: 64
+Data Version: 82
+Stable Data Version: 79
+Leader Router ID: 15
+Done
+[1;32muart:~$ [m[8D[J24 bytes fro [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1282 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[Jot leaderdata
+Partition ID: 1999182632
+Weighting: 64
+Data Version: 82
+Stable Data Version: 79
+Leader Router ID: 15
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1283 hlim=64 time=10ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1284 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1285 hlim=64 time=10ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1286 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1287 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1288 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [mJ24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1289 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1290 hlim=64 time=10ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1291 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1292 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1293 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1294 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1295 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1296 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1297 hlim=64 time=10ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1298 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1299 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1300 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1301 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1302 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1303 hlim=64 time=10ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1304 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1305 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1306 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1307 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1308 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1309 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1310 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1311 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1312 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1313 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4832muart:~$ [m[8D[J: icmp_seq=1314 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1315 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1316 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1317 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1318 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4;32muart:~$ [m[8D[J: icmp_seq=1319 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1320 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [[J: icmp_seq=1321 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1323 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1324 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1325 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1326 hlim=64 time=14 [m[8D[J
+[1;32muart:~$ [m[Jot leaderdata
+Partition ID: 1999182632
+Weighting: 64
+ta Version: 82
+Stable Data Version: 79
+Leader Router ID: 15
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1327 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[Jot leaderdata
+Partition ID: 1999182632
+Weighting: 64
+Data Version: 82
+Stable Data Version: 79
+Leader Router ID: 15
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1328 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1329 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1330 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1331 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1332 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1333 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1334 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1335 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1336 hlim=64 time=18ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1337 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1338 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1339 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1340 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1341 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1342 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1343 hlim=64 time=18ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1344 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1345 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1346 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[Jot leaderdata
+Partition ID: 1999182632
+Weighting: 64
+Data Version: 82
+Stable Data Version: 79
+Leader Router 
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1347 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1348 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1349 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1350 hlim=64 time=17ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1351 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1352 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1353 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1354 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1355 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1356 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1357 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1358 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1359 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1360 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1361 hlim=64 time=12ms[1;32mua[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1362 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1363 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1364 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1365 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1367 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1368 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1369 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1370 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1371 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1372 hlim=64 time=13ms[1;32muart:~$ [m[8D[J [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1373 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1374 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1375 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1376 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1377 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1378 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1379 hlim=64 uart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1380 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp4 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1382 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1383 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1384 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1[8D[J: icmp_seq=1385 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1386 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1387 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1388 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[Jot leaderdata
+Partition ID: 1999182632eighting: 64
+Data Version: 82
+Stable Data Version: 79
+Leader Router ID: 15
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1389 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1390 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [mip [11D[J24 bytes from [1;32muart:~$ [mip [11D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [mip [11D[J: icmp_seq=1391 hlim=64 time=1$ [mip [11D[J
+[1;32muart:~$ [mip [11D[J24 bytes from [1;32muart:~$ [mip [11D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [mip [11D[J: icmp_seq=1392 hlim=64 time=12ms[1;32muart:~$ [mip [11D[J
+[mip [1D[J[1D[J[1D[J[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1393 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1394 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1395 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1396 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1397 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muJfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1398 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1399 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1400 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1401 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1402 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1403 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1404 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1405 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1406 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1[8D[J: icmp_seq=1407 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1408 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1409 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1410 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D1 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1412 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1413 hlim=64 time=14ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1414 hlim=64 time=15ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1415 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1416 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1417 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1418 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1419 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1420 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1421 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1422 hlim=64 time=12ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1423 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [mot router table
+| ID | RLOC16 | Next Hop | Path Cost | LQ In | LQ Out | Age | Extended MAC     | Link |
++----+-------+----------+-----------+-------+--------+-----+------------------+------+
+|  1 | 0x0400 |       63 |         0 |     0 |      0 |   0 | 1ee6d96e08380b91 |    0 |
+| 15 | 0x3c00 |       63 |         0 |     1 |      1 |  12 | 6624519981ef099e |    1 |
+| 39 | 0x9c00 |       15 |         2 |     0 |      0 | 136 | 0000000000000000 |    0 |
+
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1424 hlim=64 time=13ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[Jot router table[15D[Jot leaderdata
+Partition ID: 1999182632
+Weighting: 64
+Data Version: 82
+Stable Data Version: 79
+Leader Router ID: 15
+Done
+[1;32muart:~$ [m[Jot leaderda[21D[J24 bytes from ;32muart:~$ [mot leaderdata[21D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [mot leaderdata[21D[J: icmp_seq=1425 hlim=64 time=13ms[1;32muart:~$ [mot leaderdata[21D[J
+[1;32muart:~$ [mot leaderdata[13D[Jot router table
+| ID | RLOC16 | Next Hop | Path Cost | LQ In | LQ Out | Age | Extended MAC     | Link |
++----+--------+----------+----------+-------+--------+-----+----------------+------+
+|  1 | 0x040 |       63 |         0 |     0 |      0 |   0 | 1ee6d96e08380b91 |    0 |
+| 15 | 0x3c00 |       |         0 |     1 |      1 |   1 | 6624519981ef099e |    1 |
+| 39 | 0x9c00 |       15 |         2 |     0 |      0 | 138 | 0000000000000000 |    0 |
+
+Done
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1426 hlim=64 time=10ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1427 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m[8D[J24 bytes from [1;32muart:~$ [m[8D[Jfd6d:1436:1a71:e26f:f144:4839:6eec:d1de[1;32muart:~$ [m[8D[J: icmp_seq=1428 hlim=64 time=11ms[1;32muart:~$ [m[8D[J
+[1;32muart:~$ [m
