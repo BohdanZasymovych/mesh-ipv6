@@ -4,6 +4,7 @@
 # Usage: scripts/status.sh
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
+print_help_if_asked "$@"
 require_otbr
 
 section() { printf '\n\033[1m%s\033[0m\n' "$*"; }

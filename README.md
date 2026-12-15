@@ -2,7 +2,7 @@
 
 A computer networks course project that builds an IPv6 mesh network (OpenThread over IEEE 802.15.4) on nRF52840 boards.
 
-A laptop with one board acts as a Thread Border Router, connects the mesh to the normal network and switches an IKEA GRILLPLATS Matter plug on and off over IPv6: **[docs/border-router.md](docs/border-router.md)**.
+The project includes firmware for mesh nodes and for sleepy devices that send heartbeats or receive values over CoAP, a live topology monitor in the browser, and a laptop-based Thread Border Router that connects the mesh to the normal network and controls an IKEA GRILLPLATS Matter plug.
 
 Sensor data flows through the mesh over CoAP:
 
@@ -20,11 +20,11 @@ ot-rcp/         firmware for the Border Router radio (copy of the NCS coprocesso
 ot-sed/         Sleepy End Device: CoAP heartbeat to a router, GPIO trigger (based on ot-node)
 ot-ssed/        Synchronized Sleepy End Device (CSL): display node, receives values pushed by the router
 ot-router/      storage router (FTD): receives heartbeats, stores them, pushes them to subscribers
-common/         code shared by the firmware apps: LED, low power, heartbeat parser (see common/README.md)
+common/         code shared by the firmware apps: Thread autostart, LED, low power, heartbeat parser (see common/README.md)
 monitor/        laptop UI for the topology reported by an ot-node monitor board (see monitor/README.md)
 compose.yaml    OpenThread Border Router in Docker, uses an ot-rcp board
-scripts/        build, flash, Border Router and Matter plug helpers
-docs/           border-router.md: laptop as Border Router + IKEA Matter plug
+scripts/        build, flash, dataset, Border Router and Matter plug helpers
+docs/           border-router.md (laptop as Border Router + IKEA Matter plug), protocol.md (CoAP messages), testing.md
 .env.example    per-machine settings, copy to .env
 ```
 
@@ -44,13 +44,22 @@ Open a terminal in the NCS v3.4.2 toolchain environment, so that `west` works (i
 ```bash
 scripts/build.sh ot-node      # or ot-rcp, ot-sed, ot-ssed, ot-router
 scripts/flash.sh ot-node      # then double-tap RST to GND when asked
+scripts/build.sh --flash ot-node   # both steps in one command
 ```
 
-Variant names after the app add files from its `extra_conf/` folder, e.g. `scripts/build.sh ot-node monitor`; flash with the same words (`scripts/flash.sh ot-node monitor`). Each combination is built in its own folder, so variants do not overwrite each other. `scripts/build.sh --help` lists the variants of every app.
+Variant names after the app add files from its `extra_conf/` folder, e.g. `scripts/build.sh ot-node monitor`; flash with the same words (`scripts/flash.sh ot-node monitor`), or add `--flash` to build and flash in one go (`scripts/build.sh --flash ot-node monitor`). Each combination is built in its own folder, so variants do not overwrite each other. `scripts/build.sh --help` lists the variants of every app.
 
 `flash.sh` waits for the `NICENANO` USB drive, copies `zephyr.uf2` to it and the board reboots into the new firmware. It finds the drive wherever the distro mounts it (`/media/$USER` on Ubuntu, `/run/media/$USER` on Fedora and Arch), and mounts it itself if the desktop does not. Keep only one board in bootloader mode at a time.
 
-Flash `ot-node` to every mesh board. Flash `ot-rcp` to one board only, the Border Router radio. `ot-sed` is a sleepy end device, see [ot-sed/README.md](ot-sed/README.md); `ot-ssed` is the CSL display node, see [ot-ssed/README.md](ot-ssed/README.md); `ot-router` is the storage router, see [ot-router/README.md](ot-router/README.md). Build variants of `ot-node` (topology monitor, debug logs): [ot-node/README.md](ot-node/README.md).
+| App | Flash it to | Details |
+|---|---|---|
+| `ot-node` | every mesh board | [ot-node](ot-node/README.md): variants for the topology monitor and debug logs |
+| `ot-rcp` | one board, the Border Router radio | [ot-rcp](ot-rcp/README.md) |
+| `ot-sed` | a sleepy sensor node | [ot-sed](ot-sed/README.md) |
+| `ot-ssed` | the CSL display node | [ot-ssed](ot-ssed/README.md) |
+| `ot-router` | the storage router (one board) | [ot-router](ot-router/README.md): `debug` variant |
+
+The messages between the nodes: [docs/protocol.md](docs/protocol.md). Testing the sleepy devices: [docs/testing.md](docs/testing.md).
 
 <details>
 <summary>Without the scripts</summary>
@@ -74,38 +83,32 @@ picocom /dev/ttyACM0            # or the /dev/serial/by-id/... path
 
 *Use Ctrl-A, Ctrl-X to quit. Messages printed before you open the port are lost.*
 
-The `ot-rcp` board has no shell. Do not open it with picocom while the Border Router is running.
+The [`ot-rcp`](ot-rcp/README.md) board has no shell.
 
 ## Setting up the network
 
-### Create a new network (first node)
+The whole team uses **one network**, described by `thread.dataset` in the repo root (not gitignored for simplicity). `scripts/build.sh` builds it into every `ot-node`, `ot-sed` and `ot-ssed` image. On first boot a board stores it and starts Thread by itself, so there is nothing to type, and any board can be flashed in any order: the first one to boot becomes the leader and the others attach to it.
+
+**One person** creates the file and sends it to the others over a private channel (it is the network key):
+
+```bash
+scripts/dataset.sh new          # random network on THREAD_CHANNEL, no hardware needed
+```
+
+**Everyone else** puts the received file in the repo root, or runs `scripts/dataset.sh import <hex>`. Check with `scripts/dataset.sh show` that the network names match. Then build and flash as usual.
+
+If the Border Router created the network first, `scripts/thread-form.sh` already saved it to `thread.dataset`, so use that file ([docs/border-router.md](docs/border-router.md)).
+
+A board already on the same network keeps its stored copy. A board on a different one (older firmware, other team member's network) switches to the built-in network on the next boot, after a reflash. Boards built without `thread.dataset` print a warning and wait for a manual setup:
 
 ```
-ot dataset init new
-ot dataset commit active
+ot dataset set active <hex from thread.dataset>
 ot ifconfig up
 ot thread start
 ot state
-ot dataset active -x
 ```
 
-*After a few seconds `ot state` shows `leader`. `ot dataset active -x` prints the network settings (the active dataset) as a hex string. Copy it to add other nodes to the network*
-
-If the Border Router is running, skip this: its network already exists, and its dataset is in `thread.dataset` (see [docs/border-router.md](docs/border-router.md#add-ot-node-boards-to-the-network)).
-
-### Add a node
-
-```
-ot dataset set active <hex from the first node or thread.dataset>
-ot ifconfig up
-ot thread start
-ot state
-ot ping <ML-EID of another node>
-```
-
-*`ot state` shows `child` first and `router` later. Get the ML-EID of a node with `ot ipaddr` (see [Reading `ot ipaddr`](#reading-ot-ipaddr))*
-
-The network settings are saved in flash. After a reboot, run `ot ifconfig up` and `ot thread start` again.
+*`ot state` shows `child` first and `router` later. Get the ML-EID of a node with `ot ipaddr` (see [Reading `ot ipaddr`](#reading-ot-ipaddr)) and test with `ot ping <ML-EID>`. The settings are saved in flash, so after a reboot the node rejoins by itself.*
 
 ## Main commands
 
@@ -116,6 +119,7 @@ All OpenThread commands start with `ot`. Press Tab to complete commands.
 | `ot state` | Role of this node: `disabled`, `detached`, `child`, `router` or `leader` |
 | `ot ipaddr` | IPv6 addresses of this node |
 | `ot ping <addr>` | Ping another node |
+| `fwinfo` | Which firmware the board runs (`node`, `sed`, `ssed`, ...), its git version, build time and flash use |
 | `ot dataset active -x` | Print the network settings as hex (for joining) |
 | `ot neighbor table` | Nodes within one radio hop |
 | `ot router table` | Routers in the mesh |
@@ -137,20 +141,7 @@ One `ot-node` board built as the monitor asks all routers for their tables and s
 
 ![Monitor page](assets/monitor_ui.png)
 
-Flash the monitor board once (the other boards stay plain `ot-node`):
-
-```bash
-scripts/build.sh ot-node monitor
-scripts/flash.sh ot-node monitor
-```
-
-Start Thread on it as on any node, then launch the UI and open http://localhost:8000:
-
-```bash
-scripts/monitor.sh
-```
-
-Firmware details: [ot-node/README.md](ot-node/README.md#topology-monitor). UI, recording and replay: [monitor/README.md](monitor/README.md).
+Setup and UI: [monitor](monitor/README.md). Firmware: [ot-node](ot-node/README.md#topology-monitor).
 
 ## Border Router and Matter plug
 

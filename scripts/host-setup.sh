@@ -5,6 +5,7 @@
 # Usage: scripts/host-setup.sh
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
+print_help_if_asked "$@"
 require_var INFRA_IF
 
 ip link show "$INFRA_IF" >/dev/null 2>&1 ||

@@ -1,0 +1,16 @@
+diff --git a/src/platform/ESP32/nimble/BLEManagerImpl.cpp b/src/platform/ESP32/nimble/BLEManagerImpl.cpp
+index 71463d6c..68a04f4c 100644
+--- a/src/platform/ESP32/nimble/BLEManagerImpl.cpp
++++ b/src/platform/ESP32/nimble/BLEManagerImpl.cpp
+@@ -633,6 +633,11 @@ CHIP_ERROR BLEManagerImpl::SendWriteRequest(BLE_CONNECTION_OBJECT conId, const C
+     const struct peer_chr * chr;
+     int rc;
+     const struct peer * peer = peer_find(conId);
++    if (peer == nullptr)
++    {
++        // The connection is already closed, e.g. a delayed BTP ack after the commissionee left BLE for Thread
++        return BLE_ERROR_GATT_WRITE_FAILED;
++    }
+ 
+     chr = peer_chr_find_uuid(peer, (ble_uuid_t *) (&ShortUUID_CHIPoBLEService), (ble_uuid_t *) (&UUID128_CHIPoBLEChar_RX));
+     if (chr == nullptr)

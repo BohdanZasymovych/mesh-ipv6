@@ -7,6 +7,7 @@
 #   scripts/monitor.sh --replay mesh.jsonl     play back a recording, no board needed
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
+print_help_if_asked "$@"
 
 # Live mode reads the board with pyserial; replay does not need it
 if [[ " $* " != *" --replay "* ]]; then

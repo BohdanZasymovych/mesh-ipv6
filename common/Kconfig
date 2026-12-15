@@ -8,6 +8,27 @@ source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
 
 menu "Shared mesh code"
 
+config MESH_FW_TYPE
+	string "Firmware type reported by the 'fwinfo' shell command"
+	help
+	  Set by each app in its prj.conf, e.g. "sed".
+
+config MESH_DATASET_HEX
+	string "Thread active dataset (hex TLVs) built into the firmware"
+	default ""
+	help
+	  Set by scripts/build.sh from thread.dataset. If non-empty, thread_autostart() stores it
+	  as the active dataset when the board has no network yet or is on a different one.
+	  Empty: the board keeps whatever network is stored in flash.
+
+config MESH_CHILD_TIMEOUT_SEC
+	int "Child timeout of the sleepy nodes (s)"
+	default 60
+	range 10 3600
+	help
+	  How long the parent waits for a sleepy child before it drops the child. The monitor learns of a
+	  powered-off sleepy node only then (OpenThread default: 240 s). Must stay well above the poll period.
+
 config MESH_LED
 	bool "Blink LED0 (led_blink); each app documents its patterns"
 	default y

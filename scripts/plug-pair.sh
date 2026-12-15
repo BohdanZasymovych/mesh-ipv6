@@ -8,6 +8,7 @@
 #   node-id     number you give the device in chip-tool (default 1)
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
+print_help_if_asked "$@"
 
 code="${1:-}"
 node="${2:-1}"

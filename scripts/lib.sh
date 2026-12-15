@@ -93,3 +93,11 @@ paa_dir() {
 		echo "$HOME/.local/share/chip-tool/paa"
 	fi
 }
+
+# print_help_if_asked "$@": if the first argument is -h or --help, print the
+# comment block at the top of the calling script (its description and usage) and exit.
+print_help_if_asked() {
+	[[ "${1:-}" == -h || "${1:-}" == --help ]] || return 0
+	sed -n '2,/^[^#]/{/^#/s/^# \{0,1\}//p}' "$0"
+	exit 0
+}
