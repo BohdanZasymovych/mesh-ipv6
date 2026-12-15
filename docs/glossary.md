@@ -10,6 +10,9 @@ Short definitions. Each term links to the file that explains it.
 | **Noise floor** | Signal power on the channel when nobody is transmitting; OpenThread usually takes a constant instead: [01](theory/01-radio-802154-6lowpan.md#connection-quality) |
 | **Link margin** | How far the averaged RSSI is above the noise floor, in dB: [01](theory/01-radio-802154-6lowpan.md#connection-quality) |
 | **Link quality** | Rating of a link from $0$ (no link) to $3$ (best), derived from the link margin: [04](theory/04-mle-and-routing.md#link-quality-link-cost-and-path-cost) |
+| **EUI-64** | 64-bit factory-assigned address of a device; Thread does not use it as the MAC address: [01](theory/01-radio-802154-6lowpan.md#addressing) |
+| **Extended address** | Random 64-bit MAC address of a Thread device, replaced after a factory reset: [01](theory/01-radio-802154-6lowpan.md#addressing) |
+| **PAN ID** | 16-bit Personal Area Network Identifier; frames with another PAN ID are ignored: [01](theory/01-radio-802154-6lowpan.md#addressing) |
 | **MLE** | Mesh Link Establishment, the Thread control protocol (UDP port 19788) for attaching, link quality, advertisements and router promotion: [04](theory/04-mle-and-routing.md) |
 | **Link cost** | Cost of one link ($1$, $2$, $4$ or $\infty$), derived from link quality; a path's cost is the sum of its link costs: [04](theory/04-mle-and-routing.md) |
 | **RLOC16** | 16-bit routing locator: Router ID (6 bits) and Child ID (9 bits): [04](theory/04-mle-and-routing.md) |

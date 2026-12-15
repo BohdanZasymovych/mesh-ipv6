@@ -38,6 +38,12 @@ The link margin determines the link quality, which is used for routing (see [Lin
 
 ### Addressing
 
+Thread does not use the factory-assigned address (EUI-64) as the MAC address, to avoid device tracking. Instead, each device generates a random 64-bit **extended address**. It is kept across reboots and replaced after a factory reset.
+
+After attaching, a device also gets a 16-bit **short address**, the [RLOC16](04-mle-and-routing.md#rloc16-and-reaching-children), which most frames use because it takes less space. The extended address is used when there is no short address yet, for example during attaching.
+
+Each network also has a 16-bit **PAN ID** (Personal Area Network Identifier), shared by all its devices. A device ignores frames with another PAN ID, so several networks can use the same channel without processing each other's traffic. They still share airtime. The broadcast value `0xFFFF` is accepted by everyone.
+
 ### Frame structure and payload budget
 
 ### Link-layer security
