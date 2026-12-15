@@ -6,6 +6,10 @@ Short definitions. Each term links to the file that explains it.
 |---|---|
 | **802.15.4** | IEEE standard for low-rate, low-power wireless networks; defines the physical and MAC layers: [01](theory/01-radio-802154-6lowpan.md) |
 | **O-QPSK** | Offset Quadrature Phase-Shift Keying, the modulation of the 2.4 GHz 802.15.4 radio: [01](theory/01-radio-802154-6lowpan.md) |
+| **RSSI** | Received Signal Strength Indicator: power of a received frame, in dBm: [01](theory/01-radio-802154-6lowpan.md#connection-quality) |
+| **Noise floor** | Signal power on the channel when nobody is transmitting; OpenThread usually takes a constant instead: [01](theory/01-radio-802154-6lowpan.md#connection-quality) |
+| **Link margin** | How far the averaged RSSI is above the noise floor, in dB: [01](theory/01-radio-802154-6lowpan.md#connection-quality) |
+| **Link quality** | Rating of a link from $0$ (no link) to $3$ (best), derived from the link margin: [04](theory/04-mle-and-routing.md#link-quality-link-cost-and-path-cost) |
 | **MLE** | Mesh Link Establishment, the Thread control protocol (UDP port 19788) for attaching, link quality, advertisements and router promotion: [04](theory/04-mle-and-routing.md) |
 | **Link cost** | Cost of one link ($1$, $2$, $4$ or $\infty$), derived from link quality; a path's cost is the sum of its link costs: [04](theory/04-mle-and-routing.md) |
 | **RLOC16** | 16-bit routing locator: Router ID (6 bits) and Child ID (9 bits): [04](theory/04-mle-and-routing.md) |

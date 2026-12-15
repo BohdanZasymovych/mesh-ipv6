@@ -20,6 +20,20 @@ Data is transmitted using phase modulation of a 2.4 GHz carrier wave (the standa
 
 Because 4 bits are sent as 32 chips, the symbol is still decoded correctly even if several chips are received wrong. The cost is speed: $2\,\text{Mchip/s}$ carries only $250\,\text{kbit/s}$ of data.
 
+### Connection quality
+
+To measure connection quality, Thread uses RSSI (Received Signal Strength Indicator), expressed in dBm, a logarithmic scale of power relative to 1 milliwatt. The radio measures it for every received frame. To keep a single RSSI value per neighbour, Thread combines the measurements of successive frames with an exponential moving average.
+
+The averaged RSSI is then turned into the link margin using the following formula:
+
+$$
+\text{margin} = \text{RSSI} - \text{noise floor} \quad [\text{dB}]
+$$
+
+In OpenThread the noise floor is usually not measured: it is a constant set to the receiver sensitivity, $-100$ dBm by default in our Zephyr build. It can be estimated by measuring the signal power on the channel while nobody is transmitting.
+
+The link margin determines the link quality, which is used for routing (see [Link quality, link cost and path cost](04-mle-and-routing.md#link-quality-link-cost-and-path-cost)).
+
 ## The frame (MAC)
 
 ### Addressing

@@ -47,13 +47,7 @@ Key rotation increments the KeySequence and derives a new pair. A device without
 
 ## Link quality, link cost and path cost
 
-The radio measures the **RSSI** of every received frame. The **link margin** is how far it is above the noise:
-
-$$
-\text{margin} = \text{RSSI} - \text{noise floor} \quad [\text{dB}]
-$$
-
-The margin is mapped to a **link quality** $LQ \in \{0,1,2,3\}$ and then to a **link cost**:
+The **link margin** is how far the averaged RSSI of the received frames is above the noise floor (see [Connection quality](01-radio-802154-6lowpan.md#connection-quality)). The margin is mapped to a **link quality** $LQ \in \{0,1,2,3\}$ and then to a **link cost**:
 
 | Link margin | $LQ$ | Link cost |
 |---|---|---|
