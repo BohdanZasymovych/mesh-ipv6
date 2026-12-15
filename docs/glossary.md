@@ -13,6 +13,8 @@ Short definitions. Each term links to the file that explains it.
 | **EUI-64** | 64-bit factory-assigned address of a device; Thread does not use it as the MAC address: [01](theory/01-radio-802154-6lowpan.md#addressing) |
 | **Extended address** | Random 64-bit MAC address of a Thread device, replaced after a factory reset: [01](theory/01-radio-802154-6lowpan.md#addressing) |
 | **PAN ID** | 16-bit Personal Area Network Identifier; frames with another PAN ID are ignored: [01](theory/01-radio-802154-6lowpan.md#addressing) |
+| **CSMA-CA** | Carrier Sense Multiple Access with Collision Avoidance: wait a random time, check that the channel is free, then send: [01](theory/01-radio-802154-6lowpan.md#channel-access) |
+| **CCA** | Clear Channel Assessment: the radio listens before sending to see whether the channel is free: [01](theory/01-radio-802154-6lowpan.md#channel-access) |
 | **MLE** | Mesh Link Establishment, the Thread control protocol (UDP port 19788) for attaching, link quality, advertisements and router promotion: [04](theory/04-mle-and-routing.md) |
 | **Link cost** | Cost of one link ($1$, $2$, $4$ or $\infty$), derived from link quality; a path's cost is the sum of its link costs: [04](theory/04-mle-and-routing.md) |
 | **RLOC16** | 16-bit routing locator: Router ID (6 bits) and Child ID (9 bits): [04](theory/04-mle-and-routing.md) |

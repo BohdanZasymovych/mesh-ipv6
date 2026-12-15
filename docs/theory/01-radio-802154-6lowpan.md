@@ -22,7 +22,7 @@ Because 4 bits are sent as 32 chips, the symbol is still decoded correctly even 
 
 ### Connection quality
 
-To measure connection quality, Thread uses RSSI (Received Signal Strength Indicator), expressed in dBm, a logarithmic scale of power relative to 1 milliwatt. The radio measures it for every received frame. To keep a single RSSI value per neighbour, Thread combines the measurements of successive frames with an exponential moving average.
+To measure connection quality, Thread uses **RSSI** (Received Signal Strength Indicator), expressed in dBm, a logarithmic scale of power relative to 1 milliwatt. The radio measures it for every received frame. To keep a single RSSI value per neighbour, Thread combines the measurements of successive frames with an exponential moving average.
 
 The averaged RSSI is then turned into the link margin using the following formula:
 
@@ -49,6 +49,23 @@ Each network also has a 16-bit **PAN ID** (Personal Area Network Identifier), sh
 ### Link-layer security
 
 ### Channel access
+
+All devices on a channel share one medium. To avoid collisions, Thread uses **unslotted CSMA-CA** (Carrier Sense Multiple Access with Collision Avoidance): wait a random time, check that the channel is free, then send.
+
+1. **Random backoff.** Before transmitting, the device waits a random number of backoff periods of $320\,\mu\text{s}$ each:
+
+    $$
+    \text{wait} = \text{random}(0 \dots 2^{BE}-1) \times 320\,\mu\text{s}
+    $$
+
+    The backoff exponent $BE$ starts at $3$, so the first wait is $0$ to $7$ periods, or $0$ to $2.2$ ms.
+
+2. **CCA (Clear Channel Assessment).** The radio listens for $128\,\mu\text{s}$ ($8$ symbols). If the measured energy is below a threshold, the channel counts as free.
+3. **Free channel.** The device transmits the frame.
+4. **Busy channel.** $BE$ goes up by $1$ (at most to $5$) and the device returns to step 1. The range of possible waits roughly doubles until $BE = 5$: $0$ to $31$ periods, about $10$ ms.
+5. **Give up.** If the channel is still busy after $4$ retries ($5$ checks in total), the MAC reports a channel access failure to the upper layer.
+
+The random wait makes it unlikely that two devices that want to transmit at the same time actually do so. Collisions can still happen, for example when two senders cannot hear each other but the node they want to send to can hear both. These are handled by acknowledgements and retransmissions.
 
 ### Acknowledgements and retransmissions
 
