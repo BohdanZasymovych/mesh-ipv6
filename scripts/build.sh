@@ -33,7 +33,7 @@ Variants:
 EOF
 	local app
 	for app in $FIRMWARE_APPS; do
-		printf '  %-8s %s\n' "$app" "$(list_variants "$app" | paste -sd " " -)"
+		printf '  %-10s %s\n' "$app" "$(list_variants "$app" | paste -sd " " -)"
 	done
 }
 

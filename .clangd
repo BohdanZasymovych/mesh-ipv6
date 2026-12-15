@@ -24,6 +24,11 @@ CompileFlags:
   CompilationDatabase: build/ot-ssed/ot-ssed
 ---
 If:
+  PathMatch: ot-router/.*
+CompileFlags:
+  CompilationDatabase: build/ot-router/ot-router
+---
+If:
   PathMatch: common/.*
 CompileFlags:
   CompilationDatabase: build/ot-ssed/ot-ssed

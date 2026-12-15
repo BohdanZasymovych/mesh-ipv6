@@ -4,6 +4,14 @@ A computer networks course project that builds an IPv6 mesh network (OpenThread 
 
 The project includes firmware for mesh nodes and for sleepy devices that send heartbeats or receive values over CoAP, a live topology monitor in the browser, and a laptop-based Thread Border Router that connects the mesh to the normal network and controls an IKEA GRILLPLATS Matter plug.
 
+Sensor data flows through the mesh over CoAP:
+
+```
+ot-sed (SED) ── POST /hb ──> ot-router (stores, tracks) ── PUT /display ──> ot-ssed (SSED, CSL)
+```
+
+The sleepy end device sends a heartbeat (later a sensor value) to the storage router, which pushes every new value to the display node subscribed with `POST /sub`. Formats and test steps: [ot-router/README.md](ot-router/README.md).
+
 ## Repository layout
 
 ```
@@ -11,11 +19,12 @@ ot-node/        firmware for mesh nodes: OpenThread CLI over USB, optional topol
 ot-rcp/         firmware for the Border Router radio (copy of the NCS coprocessor sample)
 ot-sed/         Sleepy End Device: CoAP heartbeat to a router, GPIO trigger (based on ot-node)
 ot-ssed/        Synchronized Sleepy End Device (CSL): display node, receives values pushed by the router
+ot-router/      storage router (FTD): receives heartbeats, stores them, pushes them to subscribers
 common/         code shared by the firmware apps: Thread autostart, LED, low power, heartbeat parser (see common/README.md)
 monitor/        laptop UI for the topology reported by an ot-node monitor board (see monitor/README.md)
 compose.yaml    OpenThread Border Router in Docker, uses an ot-rcp board
 scripts/        build, flash, dataset, Border Router and Matter plug helpers
-docs/           border-router.md (laptop as Border Router + IKEA Matter plug), protocol.md (CoAP messages), testing.md
+docs/           border-router.md (laptop as Border Router + IKEA Matter plug), protocol.md (CoAP messages), testing.md, experiments.md (results)
 .env.example    per-machine settings, copy to .env
 ```
 
@@ -33,7 +42,7 @@ Check a laptop with `scripts/doctor.sh`. It lists what is missing and how to fix
 Open a terminal in the NCS v3.4.2 toolchain environment, so that `west` works (in VS Code: Ctrl+Shift+P → **nRF Connect: Create Shell Terminal**), then from the repo root:
 
 ```bash
-scripts/build.sh ot-node      # or ot-rcp, ot-sed, ot-ssed
+scripts/build.sh ot-node      # or ot-rcp, ot-sed, ot-ssed, ot-router
 scripts/flash.sh ot-node      # then double-tap RST to GND when asked
 scripts/build.sh --flash ot-node   # both steps in one command
 ```
@@ -48,8 +57,9 @@ Variant names after the app add files from its `extra_conf/` folder, e.g. `scrip
 | `ot-rcp` | one board, the Border Router radio | [ot-rcp](ot-rcp/README.md) |
 | `ot-sed` | a sleepy sensor node | [ot-sed](ot-sed/README.md) |
 | `ot-ssed` | the CSL display node | [ot-ssed](ot-ssed/README.md) |
+| `ot-router` | the storage router (one board) | [ot-router](ot-router/README.md): `debug` variant |
 
-The messages between the nodes: [docs/protocol.md](docs/protocol.md). Testing the sleepy devices: [docs/testing.md](docs/testing.md).
+The messages between the nodes: [docs/protocol.md](docs/protocol.md). Testing the application nodes and the full chain: [docs/testing.md](docs/testing.md). Measurements and conclusions: [docs/experiments.md](docs/experiments.md).
 
 <details>
 <summary>Without the scripts</summary>
