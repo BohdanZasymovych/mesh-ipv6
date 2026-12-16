@@ -34,6 +34,13 @@
   .stat b { color: var(--text); font-weight: 600; }
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--bad); }
   .dot.ok { background: var(--ok); }
+  .rec { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .rec button, .rec select {
+    font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 6px; padding: 3px 10px; cursor: pointer;
+  }
+  .rec button.on { color: #fff; background: var(--bad); border-color: var(--bad); }
+  .rec button:disabled { cursor: wait; opacity: .6; }
   main { flex: 1; display: flex; min-height: 0; }
 
   /* Graph */
@@ -123,6 +130,14 @@
   <span class="stat">sweep <b id="seq">–</b></span>
   <span class="stat"><b id="counts">–</b></span>
   <span class="stat">last data <b id="age">–</b></span>
+  <span class="rec">
+    <span id="rec-status" class="muted"></span>
+    <select id="rec-speed" title="Playback speed of the GIF compared to real time">
+      <option value="1">1×</option><option value="5">5×</option>
+      <option value="10" selected>10×</option><option value="30">30×</option>
+    </select>
+    <button id="rec-btn" type="button" title="Record the graph as an animated GIF">● Record GIF</button>
+  </span>
 </header>
 <main>
   <div id="graph"></div>
@@ -545,6 +560,11 @@ function renderPanel() {
 
 /* ---------- Header and update loop ---------- */
 
+function countsText() {
+  const routers = state.nodes.filter(isRouter).length, children = state.nodes.length - routers;
+  return `${routers} router${routers === 1 ? "" : "s"}, ${children} ${children === 1 ? "child" : "children"}`;
+}
+
 function renderHeader() {
   const s = state.status;
   $("dot").className = "dot" + (s.connected ? " ok" : "");
@@ -553,10 +573,266 @@ function renderHeader() {
   $("mon").textContent = m.role ? `${m.role}${m.rloc16 ? " " + m.rloc16 : ""}` : "–";
   $("seq").textContent = state.seq || "–";
   $("expire").textContent = state.expire;
-  const routers = state.nodes.filter(isRouter).length;
-  $("counts").textContent = `${routers} router${routers === 1 ? "" : "s"}, ${state.nodes.length - routers} children`;
+  $("counts").textContent = countsText();
   $("age").textContent = s.last_line ? `${ago(s.last_line, state.now)} ago` : "–";
 }
+
+/* ---------- GIF recording ---------- */
+
+/*
+ * "Record GIF" saves the graph as an animated GIF: one frame per update (once a second), played back
+ * faster (speed selector). Each frame carries the time since the start of the recording and the clock time.
+ * A frame is encoded as soon as it is captured and only the part that changed is stored, so a long
+ * recording stays small. Keep the tab visible while recording: hidden tabs are updated less often.
+ */
+const GIF_W = 960, GIF_H = 720;
+let recorder = null;
+
+/* The page's CSS does not apply inside an exported SVG: the rules for text go in, and the colour variables are resolved */
+const SNAPSHOT_CSS = `
+  text { font-family: system-ui, sans-serif; fill: var(--text);
+         paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+  text.inside { stroke: none; fill: var(--on-node); }
+  tspan.sub { fill: var(--muted); font-size: 11px; }
+  .hit { stroke: transparent; }`;
+
+const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+function svgSnapshot() {
+  const svg = $("graph").querySelector("svg");
+  if (!svg) return null;
+  const clone = svg.cloneNode(true);
+  clone.setAttribute("xmlns", SVG_NS);
+  clone.setAttribute("width", GIF_W);
+  clone.setAttribute("height", GIF_H);
+  clone.insertBefore(el("svg:style", {}, SNAPSHOT_CSS), clone.firstChild);
+  return new XMLSerializer().serializeToString(clone).replace(/var\((--[\w-]+)\)/g, (_, name) => cssVar(name));
+}
+
+function loadImage(svgText) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(new Blob([svgText], { type: "image/svg+xml" }));
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("could not draw the graph")); };
+    img.src = url;
+  });
+}
+
+const mmss = (ms) => {
+  const s = Math.floor(ms / 1000);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+};
+
+class GifRecorder {
+  constructor(speed) {
+    this.speed = speed;
+    this.start = Date.now();
+    this.frames = [];        // encoded frames; frames[i].bytes starts with its delay (Graphic Control Extension)
+    this.prev = null;        // pixels of the last frame, to store only what changed
+    this.queue = Promise.resolve();
+    this.canvas = document.createElement("canvas");
+    this.canvas.width = GIF_W;
+    this.canvas.height = GIF_H;
+    this.ctx = this.canvas.getContext("2d", { willReadFrequently: true });
+  }
+
+  capture(label) {
+    const svg = svgSnapshot();
+    if (!svg) return;
+    const t = Date.now();
+    /* Frames are drawn one after another, in capture order */
+    this.queue = this.queue.then(() => this.addFrame(svg, t, label)).catch((e) => console.error("GIF frame:", e));
+  }
+
+  async addFrame(svgText, t, label) {
+    const img = await loadImage(svgText);
+    const ctx = this.ctx;
+    ctx.fillStyle = cssVar("--bg");
+    ctx.fillRect(0, 0, GIF_W, GIF_H);
+    ctx.drawImage(img, 0, 0, GIF_W, GIF_H);
+    ctx.fillStyle = cssVar("--text");
+    ctx.font = "600 20px system-ui, sans-serif";
+    ctx.fillText(`t = ${mmss(t - this.start)}`, 18, 34);
+    ctx.fillStyle = cssVar("--muted");
+    ctx.font = "15px system-ui, sans-serif";
+    ctx.fillText(`${new Date(t).toLocaleTimeString()} · ${label}`, 18, 58);
+
+    const pixels = new Uint32Array(ctx.getImageData(0, 0, GIF_W, GIF_H).data.buffer);
+    const box = this.prev ? changedBox(pixels, this.prev, GIF_W, GIF_H) : { x: 0, y: 0, w: GIF_W, h: GIF_H };
+    if (!box) return;   // nothing changed: the previous frame just stays on screen longer
+    const last = this.frames[this.frames.length - 1];
+    if (last) setDelay(last.bytes, (t - last.t) / this.speed);
+    this.frames.push({ t, bytes: encodeFrame(pixels, GIF_W, box) });
+    this.prev = pixels;
+  }
+
+  async finish() {
+    await this.queue;
+    const last = this.frames[this.frames.length - 1];
+    if (last) setDelay(last.bytes, 3000);   // hold the final state for 3 s before the loop restarts
+    return new Blob([gifHeader(GIF_W, GIF_H), ...this.frames.map((f) => f.bytes), new Uint8Array([0x3b])],
+      { type: "image/gif" });
+  }
+}
+
+/* Smallest rectangle containing every changed pixel, or null if the frames are equal */
+function changedBox(cur, prev, w, h) {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0, i = 0; y < h; y++) {
+    for (let x = 0; x < w; x++, i++) {
+      if (cur[i] === prev[i]) continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      y1 = y;
+    }
+  }
+  return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+
+/* GIF file: header, logical screen without a global palette (each frame has its own), loop forever */
+function gifHeader(w, h) {
+  const loop = [0x21, 0xff, 0x0b, ..."NETSCAPE2.0"].map((c) => (typeof c === "string" ? c.charCodeAt(0) : c));
+  return new Uint8Array([..."GIF89a"].map((c) => c.charCodeAt(0))
+    .concat([w & 255, w >> 8, h & 255, h >> 8, 0x70, 0, 0], loop, [0x03, 0x01, 0x00, 0x00, 0x00]));
+}
+
+/* Frame delay lives in bytes 4-5 of the Graphic Control Extension, in 1/100 s */
+function setDelay(bytes, ms) {
+  const d = Math.max(2, Math.round(ms / 10));
+  bytes[4] = d & 255;
+  bytes[5] = (d >> 8) & 255;
+}
+
+/* One frame: Graphic Control Extension, image descriptor for the changed box, local palette, LZW data */
+function encodeFrame(pixels, stride, box) {
+  const { palette, indices } = quantize(pixels, stride, box);
+  const lzw = lzwEncode(indices, 8);
+  const out = [0x21, 0xf9, 0x04, 0x04, 0, 0, 0, 0,   // keep the previous frame under this one (disposal 1)
+    0x2c, box.x & 255, box.x >> 8, box.y & 255, box.y >> 8, box.w & 255, box.w >> 8, box.h & 255, box.h >> 8,
+    0x87, ...palette, 8];                           // 0x87: local palette with 256 entries; LZW minimum code size 8
+  for (let i = 0; i < lzw.length; i += 255) {
+    const block = lzw.slice(i, i + 255);
+    out.push(block.length, ...block);
+  }
+  out.push(0);
+  return new Uint8Array(out);
+}
+
+/*
+ * Palette of the 256 most frequent colours in the box; any other colour (anti-aliased edges) maps to the nearest one.
+ * Pixels are read as Uint32 in little-endian RGBA order: red is the low byte.
+ */
+function quantize(pixels, stride, box) {
+  const rgb = (p) => p & 0xffffff;
+  const counts = new Map();
+  for (let y = box.y; y < box.y + box.h; y++) {
+    for (let x = box.x, i = y * stride + box.x; x < box.x + box.w; x++, i++) {
+      const c = rgb(pixels[i]);
+      counts.set(c, (counts.get(c) || 0) + 1);
+    }
+  }
+  const colors = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 256).map(([c]) => c);
+  const palette = new Array(768).fill(0);
+  const index = new Map();
+  colors.forEach((c, k) => {
+    palette[k * 3] = c & 255; palette[k * 3 + 1] = (c >> 8) & 255; palette[k * 3 + 2] = (c >> 16) & 255;
+    index.set(c, k);
+  });
+  const nearest = (c) => {
+    let best = 0, bestD = Infinity;
+    for (let k = 0; k < colors.length; k++) {
+      const dr = (c & 255) - palette[k * 3], dg = ((c >> 8) & 255) - palette[k * 3 + 1], db = ((c >> 16) & 255) - palette[k * 3 + 2];
+      const d = dr * dr + dg * dg + db * db;
+      if (d < bestD) { bestD = d; best = k; }
+    }
+    index.set(c, best);
+    return best;
+  };
+  const indices = new Uint8Array(box.w * box.h);
+  let n = 0;
+  for (let y = box.y; y < box.y + box.h; y++) {
+    for (let x = box.x, i = y * stride + box.x; x < box.x + box.w; x++, i++) {
+      const c = rgb(pixels[i]);
+      const k = index.get(c);
+      indices[n++] = k !== undefined ? k : nearest(c);
+    }
+  }
+  return { palette, indices };
+}
+
+/* GIF variant of LZW: variable code size up to 12 bits, clear code when the table is full, codes packed LSB first */
+function lzwEncode(indices, minCodeSize) {
+  const out = [];
+  const clearCode = 1 << minCodeSize, eoiCode = clearCode + 1;
+  let codeSize = minCodeSize + 1, nextCode = eoiCode + 1;
+  let table = new Map();
+  let cur = 0, shift = 0;
+  const emit = (code) => {
+    cur |= code << shift;
+    shift += codeSize;
+    while (shift >= 8) { out.push(cur & 255); cur >>= 8; shift -= 8; }
+  };
+  emit(clearCode);
+  let prefix = indices[0];
+  for (let i = 1; i < indices.length; i++) {
+    const k = indices[i];
+    const key = (prefix << 8) | k;
+    const code = table.get(key);
+    if (code !== undefined) { prefix = code; continue; }
+    emit(prefix);
+    if (nextCode === 4096) {
+      emit(clearCode);
+      nextCode = eoiCode + 1;
+      codeSize = minCodeSize + 1;
+      table = new Map();
+    } else {
+      if (nextCode >= 1 << codeSize) codeSize++;
+      table.set(key, nextCode++);
+    }
+    prefix = k;
+  }
+  emit(prefix);
+  emit(eoiCode);
+  if (shift > 0) out.push(cur & 255);
+  return out;
+}
+
+function renderRecStatus() {
+  $("rec-status").textContent = recorder
+    ? `REC ${mmss(Date.now() - recorder.start)} · ${recorder.frames.length} frames` : "";
+}
+
+$("rec-btn").addEventListener("click", async () => {
+  const btn = $("rec-btn");
+  if (!recorder) {
+    recorder = new GifRecorder(Number($("rec-speed").value));
+    btn.textContent = "■ Stop and save";
+    btn.classList.add("on");
+    $("rec-speed").disabled = true;
+    if (state) recorder.capture(countsText());
+    renderRecStatus();
+    return;
+  }
+  const r = recorder;
+  recorder = null;
+  btn.disabled = true;
+  btn.textContent = "Saving…";
+  try {
+    const blob = await r.finish();
+    const stamp = new Date(r.start).toISOString().slice(0, 19).replace("T", "_").replace(/:/g, "-");
+    const a = el("a", { href: URL.createObjectURL(blob), download: `topology_${stamp}.gif` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "● Record GIF";
+    btn.classList.remove("on");
+    $("rec-speed").disabled = false;
+    renderRecStatus();
+  }
+});
 
 async function tick() {
   try {
@@ -566,6 +842,8 @@ async function tick() {
     renderGraph();
     renderPanel();
     renderTip();
+    if (recorder) recorder.capture(countsText());
+    renderRecStatus();
   } catch {
     $("dot").className = "dot";
     $("source").textContent = "monitor.py is not running";

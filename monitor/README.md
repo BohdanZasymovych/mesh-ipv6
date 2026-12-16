@@ -23,6 +23,16 @@ Open http://localhost:8000. Needs Python 3 and pyserial (`sudo apt install pytho
 | `--expire N` | 3 | forget a node after N sweeps without an answer |
 | `--host`, `--http-port` | 127.0.0.1, 8000 | where the page is served |
 
+## Recording a GIF
+
+**● Record GIF** in the top right records the graph as an animated GIF, for example to show how the network forms after power-on. Click it again (**■ Stop and save**) to download the file (`topology_<start time>.gif`) to the browser's download folder.
+
+- One frame per page update (once a second); the speed selector next to the button sets how much faster than real time the GIF plays (default 10×).
+- Each frame shows the time since the start of the recording, the clock time and the number of routers and children.
+- Only the changed part of each frame is stored, so a long recording stays small.
+- Keep the tab visible while recording: browsers update hidden tabs less often, and frames would be missing.
+- The data comes from the board only once per diagnostic sweep (`CONFIG_OT_NODE_MONITOR_SWEEP_INTERVAL_SEC`, 30 s by default), so the GIF shows changes with that resolution; the monitor board's own role changes at once.
+
 ## What the page shows
 
 | Element | Meaning |
