@@ -26,8 +26,6 @@ The **Active Timestamp** is the version of the dataset: when two datasets of the
 
 There is no special election at formation. It is the same rule as when a partition splits ([04](04-mle-and-routing.md#partitions)): a router-eligible device that finds no parent creates its own partition, and a single-router partition's router is its Leader. Later devices hear the Leader and attach to it as children, then become routers if needed.
 
-**In this project** the dataset is the file `thread.dataset` in the repo root, created by `scripts/dataset.sh new`. `scripts/build.sh` builds it into every board image; on first boot a board stores it and starts Thread by itself. So boards can be flashed in any order: the first one to boot becomes the Leader and the others attach to it (see [README](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/README.md#setting-up-the-network)).
-
 ## Joining
 
 All three ways come down to one thing: **deliver the dataset to the device**. With the dataset, the device joins with a normal MLE attach ([04](04-mle-and-routing.md#what-mle-does)).
