@@ -46,15 +46,15 @@ info "Waiting for the node to attach..."
 state=""
 for _ in $(seq 1 30); do
 	state="$(otctl state)"
-	[[ "$state" == leader || "$state" == router ]] && break
+	[[ "$state" == child || "$state" == router || "$state" == leader ]] && break
 	sleep 1
 done
-[[ "$state" == leader || "$state" == router ]] ||
+[[ "$state" == child || "$state" == router || "$state" == leader ]] ||
 	die "node did not attach (state: $state). Check: docker compose logs otbr"
 
 current_dataset >"$DATASET_FILE"
 chmod 600 "$DATASET_FILE"
 
-info "State: $state"
+info "Role: $state (a child is promoted to router within about 2 minutes)"
 info "Network name: $(otctl networkname), channel: $(otctl channel)"
 info "Dataset saved to $DATASET_FILE (secret: contains the network key)"
