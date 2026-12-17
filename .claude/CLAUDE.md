@@ -33,4 +33,5 @@ Taken from `INFO_UF2.TXT` on one board; assumed to apply to all 5 unless checked
 - Think about architecture and how to organize code and files clearly and in a standard way, but without overcomplication.
 - Put code shared between firmware apps in `common/`; do not copy it between apps.
 - For all math and formulas, in answers and in Markdown files, use LaTeX instead of Unicode symbols.
-- Sources in docs: end every doc that cites references with a `## **Sources**` section. Each source is one bullet: `- [Title](URL), Publisher: what to read there` (the detail after the colon is optional). Use the full document title; RFCs are written `RFC NNNN: Title`, published by `IETF`. A source with no public URL is written in italics with no link: `- *Title*, Publisher: ...`. Inline citations link the short name, e.g. `[RFC 5952](URL)`.
+- Sources in docs: end every doc that cites references with a `## **Sources**` section. Each source is one bullet: `- [Title](URL), Publisher: what to read there` (the detail after the colon is optional). Use the full document title; RFCs are written `RFC NNNN: Title`, published by `IETF`. Every source must have a link. Inline citations link the short name, e.g. `[RFC 5952](URL)`.
+- Headings in docs are bold, at every level, including the `#` title: `## **Heading**`. Headings inside code blocks are not headings and stay as they are.

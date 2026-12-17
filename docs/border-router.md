@@ -1,4 +1,4 @@
-# Border Router and IKEA GRILLPLATS plug
+# **Border Router and IKEA GRILLPLATS plug**
 
 How to turn a laptop plus one nRF52840 board into a Thread Border Router and switch an IKEA GRILLPLATS Matter plug on and off over IPv6.
 
@@ -13,15 +13,15 @@ Laptop (Linux)                                   Thread mesh (802.15.4)
 - **wpan0** is a virtual network interface created by `otbr-agent`. Packets sent to it go over USB to the RCP and out over the radio.
 - **chip-tool** is the Matter controller. It sends encrypted Matter commands to the plug's IPv6 address (UDP port 5540).
 
-## What you need
+## **What you need**
 
 - Linux laptop with Bluetooth (tested on Pop!_OS 24.04, which is based on Ubuntu 24.04). macOS, Windows and WSL do not work: OTBR needs host networking and the USB serial port
 - One nRF52840 board flashed with `ot-rcp`
 - IKEA GRILLPLATS plug and its Matter QR code (on the plug or on the cover of the paper manual)
 
-## One-time setup
+## **One-time setup**
 
-### 1. Install the tools
+### **1. Install the tools**
 
 Ubuntu / Pop!_OS:
 
@@ -39,11 +39,11 @@ sudo systemctl disable --now ModemManager           # it grabs /dev/ttyACM* port
 
 `docker compose` (v2, with a space) is required, the old `docker-compose` (v1) is not enough.
 
-### 2. Build and flash the RCP firmware
+### **2. Build and flash the RCP firmware**
 
 [Build and flash](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/README.md#building-and-flashing) `ot-rcp`. The name the board then gets in `/dev/serial/by-id/` is given in [ot-rcp](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/ot-rcp/README.md#behaviour).
 
-### 3. Configure
+### **3. Configure**
 
 ```bash
 cp .env.example .env
@@ -52,7 +52,7 @@ ip -br link                  # put the Wi-Fi or Ethernet interface name into INF
 scripts/doctor.sh            # checks everything above, prints what to fix
 ```
 
-## Every session
+## **Every session**
 
 ```bash
 scripts/host-setup.sh        # sysctl settings, needed again after every reboot
@@ -61,17 +61,17 @@ scripts/thread-form.sh       # start the Thread network (creates it the first ti
 scripts/status.sh            # check: state leader, wpan0 has fd... addresses
 ```
 
-## Add ot-node boards to the network
+## **Add ot-node boards to the network**
 
 `thread-form.sh` saves the network settings to `thread.dataset`, the same file that `scripts/build.sh` builds into the boards ([Setting up the network](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/README.md#setting-up-the-network)). Rebuild and reflash the boards after it appears or changes, and they join without typing anything.
 
 The boards then appear in `scripts/status.sh` (router or child table) and can ping the laptop's `wpan0` addresses.
 
-## A second Border Router (teammate's laptop)
+## **A second Border Router (teammate's laptop)**
 
 Thread allows several Border Routers in one network. Send `thread.dataset` to the teammate over a private channel (it contains the network key). They put it in the repo root of their copy and run the [Every session](#every-session) steps: `thread-form.sh` sees the file and joins that network instead of creating a new one.
 
-## Add the plug (once)
+## **Add the plug (once)**
 
 Plug it in (pairing mode lasts 15 minutes, the ON/OFF button restarts it) and run:
 
@@ -90,7 +90,7 @@ scripts/plug-pair.sh "MT:XXXXXXXXXXXXXXXXXXX"
 
 A second or third attempt usually works. See [Troubleshooting](#troubleshooting) for the exact error messages.
 
-## Control the plug
+## **Control the plug**
 
 ```bash
 scripts/plug.sh on
@@ -99,7 +99,7 @@ scripts/plug.sh toggle
 scripts/plug.sh status
 ```
 
-## Remove, reset and re-add the plug
+## **Remove, reset and re-add the plug**
 
 **Normal way: unpair first.** While the plug still answers, remove it from our Matter network:
 
@@ -125,7 +125,7 @@ scripts/plug-pair.sh "MT:XXXXXXXXXXXXXXXXXXX"
 
 Pairing under a different node ID (`scripts/plug-pair.sh "MT:..." 2`, then `scripts/plug.sh toggle 2`) also works, because the stale record belongs to node 1.
 
-## Show that it is IPv6
+## **Show that it is IPv6**
 
 ```bash
 scripts/status.sh                                   # plug appears in router table and SRP hosts
@@ -135,7 +135,7 @@ sudo tcpdump -i wpan0 -n 'ip6 and udp port 5540'    # then run scripts/plug.sh t
 
 Add `-w toggle.pcapng` to tcpdump to open the capture in Wireshark. The payload is encrypted by Matter; the IPv6 and UDP headers are visible.
 
-## Secrets: never commit these
+## **Secrets: never commit these**
 
 | File | What it holds |
 |---|---|
@@ -147,7 +147,7 @@ Add `-w toggle.pcapng` to tcpdump to open the capture in Wireshark. The payload 
 
 All of these are already in `.gitignore` or live outside the repo.
 
-## Troubleshooting
+## **Troubleshooting**
 
 Start with `scripts/doctor.sh`: it checks Docker, `.env`, the RCP port, chip-tool, Bluetooth and avahi.
 

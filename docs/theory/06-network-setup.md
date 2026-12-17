@@ -1,7 +1,7 @@
-# Network setup: formation and joining
+# **Network setup: formation and joining**
 
 
-## The Operational Dataset
+## **The Operational Dataset**
 
 The **Operational Dataset** is the "passport" of a Thread network: a set of parameters that is the same on every device. A device without a dataset does not know which network to join.
 
@@ -17,7 +17,7 @@ The **Operational Dataset** is the "passport" of a Thread network: a set of para
 
 The **Active Timestamp** is the version of the dataset: when two datasets of the same network meet, the one with the newer timestamp wins.
 
-## Forming a new network
+## **Forming a new network**
 
 1. A device generates a dataset with random PAN ID, XPAN ID, prefix and keys (`ot dataset init new`).
 2. Optionally it runs an energy scan and picks the quietest channel.
@@ -26,11 +26,11 @@ The **Active Timestamp** is the version of the dataset: when two datasets of the
 
 There is no special election at formation. It is the same rule as when a partition splits ([04](04-mle-and-routing.md#partitions)): a router-eligible device that finds no parent creates its own partition, and a single-router partition's router is its Leader. Later devices hear the Leader and attach to it as children, then become routers if needed.
 
-## Joining
+## **Joining**
 
 All three ways come down to one thing: **deliver the dataset to the device**. With the dataset, the device joins with a normal MLE attach ([04](04-mle-and-routing.md#what-mle-does)).
 
-### 1. Out-of-band dataset
+### **1. Out-of-band dataset**
 
 The dataset is given to the device outside the Thread radio:
 
@@ -39,7 +39,7 @@ The dataset is given to the device outside the Thread radio:
 
 Simple, but the dataset contains the **Network Key**: whoever has the hex has full access to the network, so it is shared only over a private channel.
 
-### 2. MeshCoP
+### **2. MeshCoP**
 
 The **Mesh Commissioning Protocol** is the standard Thread way for a device without a key to join **over the radio**, securely.
 
@@ -58,7 +58,7 @@ The **Mesh Commissioning Protocol** is the standard Thread way for a device with
 
 The point: **the Network Key is never sent in the clear**; the user only types a per-device passphrase.
 
-### 3. Matter commissioning
+### **3. Matter commissioning**
 
 Matter skips MeshCoP and delivers the dataset **over BLE**:
 
@@ -71,7 +71,7 @@ Matter skips MeshCoP and delivers the dataset **over BLE**:
 
 This is how our ESP controller adds the IKEA GRILLPLATS socket: `matter esp device pair ... --thread <dataset> --transport ble` (see [esp-controller/README.md](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/esp-controller/README.md)).
 
-### Comparison
+### **Comparison**
 
 | | Out-of-band | MeshCoP | Matter |
 |---|---|---|---|

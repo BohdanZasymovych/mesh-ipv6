@@ -1,4 +1,4 @@
-# Application protocol: heartbeat and display
+# **Application protocol: heartbeat and display**
 
 CoAP messages between the application nodes, all on UDP port 5683 with Content-Format JSON.
 
@@ -9,7 +9,7 @@ ot-sed ──POST /hb──▶ router with the storage service ──PUT /displa
 
 No firmware in this repository implements the router's storage service yet, so the `/sub` and `/display` contract is provisional. Each end can be tested against an `ot-node` board: see [testing.md](testing.md).
 
-## Heartbeat: `ot-sed` → router
+## **Heartbeat: `ot-sed` → router**
 
 `POST coap://[<target>]:5683/hb`, confirmable (CON) or non-confirmable (NON):
 
@@ -19,7 +19,7 @@ No firmware in this repository implements the router's storage service yet, so t
 
 CON is retransmitted with growing pauses until acknowledged (tens of seconds), so during an outage several requests can pile up. For loss measurements use NON: one `seq` is exactly one transmission.
 
-## Subscription: `ot-ssed` → router
+## **Subscription: `ot-ssed` → router**
 
 Confirmable `POST coap://[<router>]:5683/sub`:
 
@@ -29,7 +29,7 @@ Confirmable `POST coap://[<router>]:5683/sub`:
 
 The router replies with any 2.xx code and remembers the request's source address (the SSED's ML-EID) and port (5683) as a subscriber. The SSED subscribes after every attach and renews every 300 s, so the router must treat a repeated subscription from the same address as an update, not a new subscriber. If the router does not answer, the SSED retries after 5, 10, 20... s (up to 300 s).
 
-## Update: router → `ot-ssed`
+## **Update: router → `ot-ssed`**
 
 `PUT` (or `POST`) `coap://[<ssed>]:5683/display`, CON or NON:
 
@@ -39,7 +39,7 @@ The router replies with any 2.xx code and remembers the request's source address
 
 The SSED replies `2.04 Changed` to CON and nothing to NON. The whole payload must be shorter than 128 bytes.
 
-## Fields
+## **Fields**
 
 Heartbeats and updates use the same fields. The heartbeat sends no `v` yet.
 
@@ -53,7 +53,7 @@ Heartbeats and updates use the same fields. The heartbeat sends no `v` yet.
 
 Unknown fields are ignored; nested objects and arrays are not supported.
 
-## Tracking senders
+## **Tracking senders**
 
 The receiver ([common/update.c](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/common/update.c)) tracks every `id`:
 

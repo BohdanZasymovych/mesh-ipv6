@@ -1,8 +1,8 @@
-# Testing the sleepy devices
+# **Testing the sleepy devices**
 
 Tests `ot-sed` and `ot-ssed` with an `ot-node` board acting as the router. Message formats: [protocol.md](protocol.md).
 
-## Router setup
+## **Router setup**
 
 On the **router** board (`ot-node` firmware):
 
@@ -17,11 +17,11 @@ ot coap start
 
 3. Add the CoAP resource of the test below. CoAP resources are not saved: add them again after the router restarts.
 
-## Device setup
+## **Device setup**
 
 On the device under test, once: [join the network](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/README.md#add-a-node) with the hex from the router, then set the router address with the command of the test below. Both are saved in flash, so on the next boot the device attaches and works by itself.
 
-## ot-sed
+## **ot-sed**
 
 | Step | Command |
 |---|---|
@@ -36,7 +36,7 @@ Check:
 - Connect P0.17 to GND: the SED logs `Trigger: sending a heartbeat now` and the router gets one extra request (one per press, holding does not repeat)
 - Power off the router: the SED logs `no response (ResponseTimeout)`, then `Thread role: detached` and the heartbeat stops. Power it on again and run `ot coap start`, `ot coap resource hb` on it: the SED reattaches and the heartbeat restarts
 
-## ot-ssed
+## **ot-ssed**
 
 | Step | Command |
 |---|---|

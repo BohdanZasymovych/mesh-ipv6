@@ -1,8 +1,8 @@
-# Documentation
+# **Documentation**
 
 Theory first, then the practical guides for this repository.
 
-## Overview
+## **Overview**
 
 ```
                           Wi-Fi / Ethernet LAN
@@ -17,7 +17,7 @@ Theory first, then the practical guides for this repository.
 
 `ot-sed` sends heartbeats over CoAP to a router, which pushes values to `ot-ssed`. One `ot-node` runs the topology monitor.
 
-## Theory
+## **Theory**
 
 Short background on how Thread and IPv6 work. Read in this order:
 
@@ -31,7 +31,7 @@ Short background on how Thread and IPv6 work. Read in this order:
 
 Unknown term? See the [glossary](glossary.md).
 
-## Guides for this project
+## **Guides for this project**
 
 - [Border Router and IKEA plug](border-router.md)
 - [Application protocol (CoAP messages)](protocol.md)

@@ -1,4 +1,4 @@
-# Thread device roles
+# **Thread device roles**
 
 TODO. Should contain:
 

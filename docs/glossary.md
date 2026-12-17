@@ -1,4 +1,4 @@
-# Glossary
+# **Glossary**
 
 Short definitions. Each term links to the file that explains it.
 

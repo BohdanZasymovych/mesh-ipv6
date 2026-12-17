@@ -1,7 +1,7 @@
-# MLE, partitions and routing
+# **MLE, partitions and routing**
 
 
-## What is MLE
+## **What is MLE**
 
 **MLE (Mesh Link Establishment)** is the control protocol of Thread. It carries no user data; it organises the mesh: who is whose neighbour, who is whose parent, and how routes are spread.
 
@@ -9,7 +9,7 @@
 
 MLE messages are plain **UDP datagrams on port 19788** over IPv6/6LoWPAN. They are sent to link-local (`fe80::/64`) or link-local multicast (`ff02::1`, `ff02::2`) addresses, so MLE always talks only to direct neighbours, never across several hops.
 
-### MLE security
+### **MLE security**
 
 MLE messages are sent **without MAC-layer security** and are encrypted at the MLE layer instead (same AES-CCM).
 
@@ -26,7 +26,7 @@ $$
 
 Key rotation increments the KeySequence and derives a new pair. A device without the Network Key at all must first go through commissioning; its few Discovery messages are not encrypted.
 
-### What MLE does
+### **What MLE does**
 
 1. **Attaching.** A new end device (for example our SED sensor) finds a parent:
 
@@ -45,7 +45,7 @@ Key rotation increments the KeySequence and derives a new pair. A device without
 3. **Advertisements.** Routers periodically multicast MLE Advertisements: "I am alive", the leader and partition data, and their route table. The interval follows the **Trickle** algorithm: rare when the network is stable, frequent after a change.
 4. **Router promotion.** A REED (router-eligible end device) can become a router when there are too few. It asks the Leader for a Router ID, then sets up two-way links with neighbouring routers using MLE **Link Request / Link Accept**.
 
-## Link quality, link cost and path cost
+## **Link quality, link cost and path cost**
 
 The **link margin** is how far the averaged RSSI of the received frames is above the noise floor (see [Connection quality](01-radio-802154-6lowpan.md#connection-quality)). The margin is mapped to a **link quality** $LQ \in \{0,1,2,3\}$ and then to a **link cost**:
 
@@ -70,7 +70,7 @@ $$
 
 Example: two good hops cost $1 + 1 = 2$, a single poor direct link costs $4$, so Thread prefers the detour through another router.
 
-## Routing between routers
+## **Routing between routers**
 
 Thread uses **distance-vector** routing, as in RIP. Each router's Advertisement lists, for every router $X$ in the network, its cost $C_N(X)$ to reach $X$. A router picks, over all neighbours $N$:
 
@@ -83,7 +83,7 @@ The neighbour giving the minimum is the **next hop** to $X$ (Bellman-Ford).
 - There are at most 32 active routers, so every router keeps a route to **every** other router and the table stays small.
 - A cost of $16$ means infinity: the route is dead.
 
-### RLOC16 and reaching children
+### **RLOC16 and reaching children**
 
 Every device has a 16-bit short address, the **RLOC16** (routing locator):
 
@@ -102,13 +102,13 @@ There are **no routes to end devices**. To deliver to `0x0401`, a router takes t
 
 When a child changes parent, its RLOC16 changes too. That is why stable addressing uses other IPv6 addresses (the ML-EID, see [02](02-ipv6-addressing.md)).
 
-## Partitions
+## **Partitions**
 
 A **partition** is a set of Thread devices that can reach each other and share one **Leader**. Normally the whole network is one partition.
 
 The Leader is an ordinary router with extra duties: it assigns Router IDs and owns the Network Data. Each partition has a random 32-bit **Partition ID**; it is carried with the Leader's ID in every Advertisement, so every router knows which partition it belongs to.
 
-### Split
+### **Split**
 
 If routers lose connectivity to the Leader (for example a router in the middle of a chain is switched off):
 
@@ -118,7 +118,7 @@ If routers lose connectivity to the Leader (for example a router in the middle o
 
 Now two independent partitions exist with the same Network Key and PAN ID.
 
-### Losing the Leader
+### **Losing the Leader**
 
 There is no ping to the Leader and no vote. Each router only watches whether it still has a **route to the Leader**:
 
@@ -144,7 +144,7 @@ $$
 
 The exact values depend on the OpenThread version and are worth measuring ([testing](../testing.md)). End devices (our SED and SSED) do not watch the Leader, only their parent, so losing the Leader does not affect them while their parent is alive.
 
-### Merge
+### **Merge**
 
 When connectivity returns, a router hears an Advertisement with a **different Partition ID**. The partitions are compared in order:
 
@@ -154,7 +154,7 @@ When connectivity returns, a router hears an Advertisement with a **different Pa
 
 Devices of the weaker partition **reattach** to the stronger one (first as children, then become routers again if needed). One Leader remains, so the network heals itself.
 
-## Network Data
+## **Network Data**
 
 **Network Data** is the shared notice board of a partition, owned by the Leader and copied to every device. It holds **on-mesh prefixes** (for example a global prefix from the Border Router, used to form addresses), **external routes** ("to reach the internet, go via router X"), **6LoWPAN contexts** (prefixes compressed to a short context ID), and **services** (this is how our router announces the Thread service that stores sensor data, and how the SSED display finds it). A device offering something registers it with the Leader, which merges it and increments the **Data Version**; routers see the new version in Advertisements and fetch the data through MLE. Sleepy devices receive only the **stable** subset, which has its own version, so they wake up less.
 
