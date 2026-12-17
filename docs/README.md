@@ -26,7 +26,7 @@ Short background on how Thread and IPv6 work. Read in this order:
 3. [Roles](theory/03-roles.md): Leader, Router, REED, end devices
 4. [MLE, partitions and routing](theory/04-mle-and-routing.md): how links and routes are built
 5. [Sleepy devices](theory/05-sleepy-devices.md): SED, SSED, polling and CSL
-6. [Network setup](theory/06-network-setup.md): forming, security, joining
+6. [Network setup](theory/06-network-setup.md): forming, joining
 7. [Application layer](theory/07-application-layer.md): CoAP, services, Border Router, Matter
 
 Unknown term? See the [glossary](glossary.md).

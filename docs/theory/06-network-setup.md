@@ -1,4 +1,4 @@
-# Network setup: formation, security and joining
+# Network setup: formation and joining
 
 
 ## The Operational Dataset
@@ -27,37 +27,6 @@ The **Active Timestamp** is the version of the dataset: when two datasets of the
 There is no special election at formation. It is the same rule as when a partition splits ([04](04-mle-and-routing.md#partitions)): a router-eligible device that finds no parent creates its own partition, and a single-router partition's router is its Leader. Later devices hear the Leader and attach to it as children, then become routers if needed.
 
 **In this project** the dataset is the file `thread.dataset` in the repo root, created by `scripts/dataset.sh new`. `scripts/build.sh` builds it into every board image; on first boot a board stores it and starts Thread by itself. So boards can be flashed in any order: the first one to boot becomes the Leader and the others attach to it (see [README](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/README.md#setting-up-the-network)).
-
-## Security
-
-### 802.15.4 frames (key $K_{\text{MAC}}$)
-
-Almost every data frame is protected at the MAC layer with **AES-128-CCM**, which gives:
-
-- **encryption** of the payload, so outsiders cannot read it;
-- a 4-byte **MIC** (Message Integrity Code) over header and payload, so a frame cannot be forged or changed.
-
-Each frame gets an **Auxiliary Security Header** of 6 bytes, holding the **Frame Counter** (replay protection) and the **Key Index** (which key encrypted it, the low bits of the KeySequence). Security therefore costs $6 + 4 = 10$ bytes of the 127-byte frame.
-
-MLE messages are not MAC-protected; they are encrypted at the MLE layer with $K_{\text{MLE}}$ ([04](04-mle-and-routing.md#mle-security)).
-
-### Hop-by-hop, not end-to-end
-
-$K_{\text{MAC}}$ is **one key for the whole network**, and it protects only one hop: every router on the path decrypts the frame and encrypts it again for the next hop. Consequences:
-
-- **Anyone with the Network Key reads all traffic of the network.** This is why our sniffer needs the Network Key for Wireshark to decrypt the frames.
-- **Thread gives no end-to-end security.** Protecting data even from the network's own routers is the application's job, for example DTLS/CoAPS or a Matter CASE session.
-
-### What is not encrypted
-
-- **ACK frames**, which are short and carry only the sequence number.
-- **Discovery** and **Joiner** traffic, from devices that have no key yet. The Joiner is protected by its own DTLS session instead (see [MeshCoP](#2-meshcop)).
-
-### Key rotation and PSKc
-
-The **KeySequence** is incremented periodically (by default every $672$ h, i.e. 28 days) and a new key pair is derived from it. A device receiving a frame with a newer Key Index switches to the new keys. The Network Key itself does not change.
-
-The **PSKc** does not encrypt any traffic. It only lets a **Commissioner** prove it may manage the network.
 
 ## Joining
 
