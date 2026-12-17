@@ -1,15 +1,15 @@
-# Radio (802.15.4) and 6LoWPAN
+# **Radio (802.15.4) and 6LoWPAN**
 
 
-## What is IEEE 802.15.4
+## **What is IEEE 802.15.4**
 
 IEEE 802.15.4 is a standard for low-rate wireless personal area networks (LR-WPAN): small, low-power, low-cost radios with short range. It defines only the two lowest layers, which are the physical layer (PHY) and the media access control layer (MAC). Everything above, such as routing, addressing beyond one hop, and applications, is left to protocols built on top of it, for example Thread, Zigbee and WirelessHART.
 
-## The radio (PHY)
+## **The radio (PHY)**
 
 802.15.4 defines several frequency bands; Thread uses only the 2.4 GHz one (2400–2483.5 MHz). It has 16 channels (numbered 11 to 26) 5 MHz apart. A Thread network uses one channel at a time, chosen at network formation. It changes only through a network-wide channel change.
 
-### How data is carried by the 802.15.4 radio
+### **How data is carried by the 802.15.4 radio**
 
 Data is transmitted using phase modulation of a 2.4 GHz carrier wave (the standard calls it O-QPSK with half-sine pulse shaping).
 
@@ -20,7 +20,7 @@ Data is transmitted using phase modulation of a 2.4 GHz carrier wave (the standa
 
 Because 4 bits are sent as 32 chips, the symbol is still decoded correctly even if several chips are received wrong. The cost is speed: $2\,\text{Mchip/s}$ carries only $250\,\text{kbit/s}$ of data.
 
-### Connection quality
+### **Connection quality**
 
 To measure connection quality, Thread uses **RSSI** (Received Signal Strength Indicator), expressed in dBm, a logarithmic scale of power relative to 1 milliwatt. The radio measures it for every received frame. To keep a single RSSI value per neighbour, Thread combines the measurements of successive frames with an exponential moving average.
 
@@ -34,9 +34,9 @@ In OpenThread the noise floor is usually not measured: it is a constant set to t
 
 The link margin determines the link quality, which is used for routing (see [Link quality, link cost and path cost](04-mle-and-routing.md#link-quality-link-cost-and-path-cost)).
 
-## The frame (MAC)
+## **The frame (MAC)**
 
-### Addressing
+### **Addressing**
 
 Thread does not use the factory-assigned address (EUI-64) as the MAC address, to avoid device tracking. Instead, each device generates a random 64-bit **extended address**. It is kept across reboots and replaced after a factory reset.
 
@@ -44,11 +44,11 @@ After attaching, a device also gets a 16-bit **short address**, the [RLOC16](04-
 
 Each network also has a 16-bit **PAN ID** (Personal Area Network Identifier), shared by all its devices. A device ignores frames with another PAN ID, so several networks can use the same channel without processing each other's traffic. They still share airtime. The broadcast value `0xFFFF` is accepted by everyone.
 
-### Frame structure and payload budget
+### **Frame structure and payload budget**
 
 ![IEEE 802.15.4 frame structure](../images/IEEE_802154_data_frame_structure.png)
 
-#### 1. PHY Layer: The PPDU
+#### **1. PHY Layer: The PPDU**
 
 The full packet transmitted over the air is called the **PHY protocol data unit (PPDU)**. It consists of a fixed 6-byte physical overhead followed by the payload:
 
@@ -57,7 +57,7 @@ The full packet transmitted over the air is called the **PHY protocol data unit 
 - **PHY header (1 byte):** Specifies the length of the upcoming payload.
 - **PHY service data unit / PSDU (≤ 127 bytes):** The PHY payload that carries the complete MAC frame from the layer above.
 
-#### 2. MAC Sublayer: The L2 Frame
+#### **2. MAC Sublayer: The L2 Frame**
 
 Inside that ≤ 127-byte PSDU sits the Layer 2 MAC frame, divided into three main sections: the **MHR** (MAC Header), the **MAC Payload**, and the **MFR** (MAC Footer).
 
@@ -73,9 +73,9 @@ Inside that ≤ 127-byte PSDU sits the Layer 2 MAC frame, divided into three mai
 **MAC Footer:**
 - **FCS / Frame Check Sequence (2 bytes):** A 16-bit CRC checksum calculated over the frame to detect bit errors.
 
-### Link-layer security
+### **Link-layer security**
 
-#### 802.15.4 frames (key $K_{\text{MAC}}$)
+#### **802.15.4 frames (key $K_{\text{MAC}}$)**
 
 Almost every data frame is protected at the MAC layer with **AES-128-CCM**, which gives:
 
@@ -86,25 +86,25 @@ Each frame gets an **Auxiliary Security Header** of 6 bytes, holding the **Frame
 
 MLE messages are not MAC-protected; they are encrypted at the MLE layer with $K_{\text{MLE}}$ ([04](04-mle-and-routing.md#mle-security)).
 
-#### Hop-by-hop, not end-to-end
+#### **Hop-by-hop, not end-to-end**
 
 $K_{\text{MAC}}$ is **one key for the whole network**, and it protects only one hop: every router on the path decrypts the frame and encrypts it again for the next hop. Consequences:
 
 - **Anyone with the Network Key reads all traffic of the network.** This is why our sniffer needs the Network Key for Wireshark to decrypt the frames.
 - **Thread gives no end-to-end security.** Protecting data even from the network's own routers is the application's job, for example DTLS/CoAPS or a Matter CASE session.
 
-#### What is not encrypted
+#### **What is not encrypted**
 
 - **ACK frames**, which are short and carry only the sequence number.
 - **Discovery** and **Joiner** traffic, from devices that have no key yet. The Joiner is protected by its own DTLS session instead (see [MeshCoP](06-network-setup.md#2-meshcop)).
 
-#### Key rotation and PSKc
+#### **Key rotation and PSKc**
 
 The **KeySequence** is incremented periodically (by default every $672$ h, i.e. 28 days) and a new key pair is derived from it. A device receiving a frame with a newer Key Index switches to the new keys. The Network Key itself does not change.
 
 The **PSKc** does not encrypt any traffic. It only lets a **Commissioner** prove it may manage the network.
 
-### Channel access
+### **Channel access**
 
 All devices on a channel share one medium. To avoid collisions, Thread uses **unslotted CSMA-CA** (Carrier Sense Multiple Access with Collision Avoidance): wait a random time, check that the channel is free, then send.
 
@@ -123,7 +123,7 @@ All devices on a channel share one medium. To avoid collisions, Thread uses **un
 
 The random wait makes it unlikely that two devices that want to transmit at the same time actually do so. Collisions can still happen, for example when two senders cannot hear each other but the node they want to send to can hear both. These are handled by acknowledgments and retransmissions.
 
-### Acknowledgments and retransmissions
+### **Acknowledgments and retransmissions**
 
 Wireless links are prone to noise and collisions, so Layer 2 uses **Acknowledgments (ACKs)** and **Retransmissions** to make each hop reliable:
 
@@ -131,15 +131,15 @@ Wireless links are prone to noise and collisions, so Layer 2 uses **Acknowledgme
 - **Sending the ACK:** If the receiver gets a valid frame (passes FCS), it immediately sends back an ACK frame carrying the exact same **Sequence Number** as the received frame. The immediate acknowledgment skips the CSMA/CA channel access sequence and replies right away before other nodes are allowed to transmit.
 - **Retransmissions:** If the sender does not receive the matching ACK within a short timeout, it assumes the frame was lost, backs off briefly (CSMA/CA), and retransmits the exact same frame. After hitting the retry limit, the sender gives up and reports a transmission failure for that hop.
 
-## 6LoWPAN
+## **6LoWPAN**
 
 Plain IPv6 headers would waste much of an IEEE 802.15.4 frame, which is strictly capped at 127 bytes (leaving only ~80–106 bytes for payload after MAC overhead, security, and FCS). To bridge this gap, Thread uses **6LoWPAN**, an adaptation layer between Layer 2 and Layer 3 that handles **header compression**, **fragmentation**, and **mesh-under/route-over addressing**.
 
-### Header compression
+### **Header compression**
 
 Compression relies on two standards: IPHC (IP Header Compression) for the 40-byte IPv6 header and NHC (Next Header Compression) for the 8-byte UDP header.
 
-#### IP Header Compression (IPHC)
+#### **IP Header Compression (IPHC)**
 
 IPHC replaces the 40-byte IPv6 header with a compact **2-byte dispatch header** that indicates which fields were omitted or shortened:
 
@@ -148,7 +148,7 @@ IPHC replaces the 40-byte IPv6 header with a compact **2-byte dispatch header** 
   - **Interface IDs (last 64 bits):** Omitted and rebuilt directly from the sender/receiver MAC addresses already present in the Layer 2 header.
   - **Prefixes (first 64 bits):** Instead of carrying a full 8-byte prefix, shared prefixes (like Thread's Mesh-Local prefix) are referenced using a short **4-bit Context ID** pointing to the receiver's shared prefix table.
 
-#### Fragmentation and Reassembly
+#### **Fragmentation and Reassembly**
 
 If an IPv6 packet is still larger than the available 802.15.4 payload space after header compression, 6LoWPAN splits it into multiple smaller L2 frames:
 
@@ -158,12 +158,12 @@ If an IPv6 packet is still larger than the available 802.15.4 payload space afte
 
 Fragmentation is costly because every fragment repeats full PHY, MAC, and security overhead—increasing latency, congestion, battery drain, and RAM usage—while losing even a single fragment causes the entire IPv6 packet to be dropped and retransmitted from scratch.
 
-## Routing: L2 (Mesh-Under) vs. L3 (Route-Over)
+## **Routing: L2 (Mesh-Under) vs. L3 (Route-Over)**
 
 - **L2 (Mesh-Under) — Inside the Thread mesh:** Intermediate routers forward packets using the 6LoWPAN **Mesh Header** and 16-bit **RLOC16** addresses without decompressing IPv6 or decrementing the Hop Limit. Fragments are only reassembled at the final destination.
 - **L3 (Route-Over) — Crossing out of/into the mesh:** Handled at the **Border Router**, which reassembles fragments, decompresses the IPv6 header, decrements the Hop Limit, and forwards the packet using standard IPv6 routing (e.g., to Wi-Fi/Ethernet).
 
-### The 6LoWPAN Mesh Header
+### **The 6LoWPAN Mesh Header**
 
 Because a standard 802.15.4 MAC header only stores the current hop's source and destination addresses, multi-hop forwarding inside the mesh requires a small extra header inserted inside the MAC payload (typically 5 bytes in Thread):
 
@@ -173,9 +173,9 @@ Because a standard 802.15.4 MAC header only stores the current hop's source and 
 
 As a packet hops across routers, the 802.15.4 MAC addresses change on every link while the Mesh Header stays constant (aside from decrementing *Hops Left*).
 
-## Sources
+## **Sources**
 
-- https://en.wikipedia.org/wiki/IEEE_802.15.4
-- https://www.researchgate.net/figure/EEE-802154-data-frame-structure_fig1_315993987
-- https://datatracker.ietf.org/doc/html/rfc4944
-- https://datatracker.ietf.org/doc/html/rfc6282
+- [IEEE 802.15.4](https://en.wikipedia.org/wiki/IEEE_802.15.4), Wikipedia
+- [IEEE 802.15.4 data frame structure](https://www.researchgate.net/figure/EEE-802154-data-frame-structure_fig1_315993987), ResearchGate
+- [RFC 4944: Transmission of IPv6 Packets over IEEE 802.15.4 Networks](https://datatracker.ietf.org/doc/html/rfc4944)
+- [RFC 6282: Compression Format for IPv6 Datagrams over IEEE 802.15.4-Based Networks](https://datatracker.ietf.org/doc/html/rfc6282)
