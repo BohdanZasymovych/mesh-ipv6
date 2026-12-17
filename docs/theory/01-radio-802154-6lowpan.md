@@ -180,5 +180,5 @@ As a packet hops across routers, the 802.15.4 MAC addresses change on every link
 
 - [IEEE 802.15.4](https://en.wikipedia.org/wiki/IEEE_802.15.4), Wikipedia
 - [IEEE 802.15.4 data frame structure](https://www.researchgate.net/figure/EEE-802154-data-frame-structure_fig1_315993987), ResearchGate
-- [RFC 4944: Transmission of IPv6 Packets over IEEE 802.15.4 Networks](https://datatracker.ietf.org/doc/html/rfc4944)
-- [RFC 6282: Compression Format for IPv6 Datagrams over IEEE 802.15.4-Based Networks](https://datatracker.ietf.org/doc/html/rfc6282)
+- [RFC 4944: Transmission of IPv6 Packets over IEEE 802.15.4 Networks](https://datatracker.ietf.org/doc/html/rfc4944), IETF
+- [RFC 6282: Compression Format for IPv6 Datagrams over IEEE 802.15.4-Based Networks](https://datatracker.ietf.org/doc/html/rfc6282), IETF

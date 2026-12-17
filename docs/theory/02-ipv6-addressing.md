@@ -127,10 +127,10 @@ A Thread device automatically configures most of its IPv6 addresses without manu
 
 ## **Sources**
 
-- Thread Group, *Thread 1.3 Specification*: addressing (Mesh-Local Prefix, RLOC, ALOC, ML-EID) and multicast chapters.
-- OpenThread, [Thread Primer](https://openthread.io/guides/thread-primer): addressing overview.
-- [RFC 4291: IP Version 6 Addressing Architecture](https://datatracker.ietf.org/doc/html/rfc4291): address structure, IIDs and the modified EUI-64 format.
-- [RFC 5952: A Recommendation for IPv6 Address Text Representation](https://datatracker.ietf.org/doc/html/rfc5952): writing and shortening rules.
-- [RFC 4193: Unique Local IPv6 Unicast Addresses](https://datatracker.ietf.org/doc/html/rfc4193): the `fd00::/8` ULA format.
-- [RFC 4862: IPv6 Stateless Address Autoconfiguration](https://datatracker.ietf.org/doc/html/rfc4862): SLAAC.
-- [RFC 8415: Dynamic Host Configuration Protocol for IPv6 (DHCPv6)](https://datatracker.ietf.org/doc/html/rfc8415): stateful address assignment.
+- [Thread 1.3.0 Features White Paper](https://www.threadgroup.org/Portals/0/documents/support/Thread1.3.0WhitePaper_07192022_3990_1.pdf), Thread Group: overview of the Thread 1.3 release. The full [Thread 1.3 Specification](https://www.threadgroup.org/ThreadSpec) (request form) contains addressing (Mesh-Local Prefix, RLOC, ALOC, ML-EID) and multicast chapters.
+- [Thread Primer](https://openthread.io/guides/thread-primer), OpenThread: addressing overview.
+- [RFC 4291: IP Version 6 Addressing Architecture](https://datatracker.ietf.org/doc/html/rfc4291), IETF: address structure, IIDs and the modified EUI-64 format.
+- [RFC 5952: A Recommendation for IPv6 Address Text Representation](https://datatracker.ietf.org/doc/html/rfc5952), IETF: writing and shortening rules.
+- [RFC 4193: Unique Local IPv6 Unicast Addresses](https://datatracker.ietf.org/doc/html/rfc4193), IETF: the `fd00::/8` ULA format.
+- [RFC 4862: IPv6 Stateless Address Autoconfiguration](https://datatracker.ietf.org/doc/html/rfc4862), IETF: SLAAC.
+- [RFC 8415: Dynamic Host Configuration Protocol for IPv6 (DHCPv6)](https://datatracker.ietf.org/doc/html/rfc8415), IETF: stateful address assignment.

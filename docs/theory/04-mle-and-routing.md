@@ -159,8 +159,8 @@ Devices of the weaker partition **reattach** to the stronger one (first as child
 **Network Data** is the shared notice board of a partition, owned by the Leader and copied to every device. It holds **on-mesh prefixes** (for example a global prefix from the Border Router, used to form addresses), **external routes** ("to reach the internet, go via router X"), **6LoWPAN contexts** (prefixes compressed to a short context ID), and **services** (this is how our router announces the Thread service that stores sensor data, and how the SSED display finds it). A device offering something registers it with the Leader, which merges it and increments the **Data Version**; routers see the new version in Advertisements and fetch the data through MLE. Sleepy devices receive only the **stable** subset, which has its own version, so they wake up less.
 
 
-## Sources
+## **Sources**
 
-- Thread Group, *Thread 1.3 Specification*, chapter 4 (MLE) and chapter 5 (Network Layer).
-- OpenThread, [Thread Primer](https://openthread.io/guides/thread-primer): Node Roles and Types, Router Selection, Network Discovery and Formation, Network Data.
-- RFC 6206, *The Trickle Algorithm*.
+- [Thread 1.3.0 Features White Paper](https://www.threadgroup.org/Portals/0/documents/support/Thread1.3.0WhitePaper_07192022_3990_1.pdf), Thread Group: overview of the Thread 1.3 release. The full [Thread 1.3 Specification](https://www.threadgroup.org/ThreadSpec) (request form) contains chapter 4 (MLE) and chapter 5 (Network Layer).
+- [Thread Primer](https://openthread.io/guides/thread-primer), OpenThread: Node Roles and Types, Router Selection, Network Discovery and Formation, Network Data.
+- [RFC 6206: The Trickle Algorithm](https://datatracker.ietf.org/doc/html/rfc6206), IETF

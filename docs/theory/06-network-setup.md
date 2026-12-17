@@ -80,9 +80,9 @@ This is how our ESP controller adds the IKEA GRILLPLATS socket: `matter esp devi
 | In this project | nRF52840 boards, ESP | not used | IKEA GRILLPLATS |
 
 
-## Sources
+## **Sources**
 
-- Thread Group, *Thread 1.3 Specification*: security and commissioning (MeshCoP) chapters.
-- OpenThread, [Thread Primer](https://openthread.io/guides/thread-primer): Network Discovery and Formation, Thread Commissioning.
-- OpenThread, [Operational Datasets](https://openthread.io/guides/thread-primer/network-discovery#operational_dataset).
-- Connectivity Standards Alliance, *Matter Core Specification*, chapter 5 (Commissioning).
+- [Thread 1.3.0 Features White Paper](https://www.threadgroup.org/Portals/0/documents/support/Thread1.3.0WhitePaper_07192022_3990_1.pdf), Thread Group: overview of the Thread 1.3 release. The full [Thread 1.3 Specification](https://www.threadgroup.org/ThreadSpec) (request form) contains security and commissioning (MeshCoP) chapters.
+- [Thread Primer](https://openthread.io/guides/thread-primer), OpenThread: Network Discovery and Formation, Thread Commissioning.
+- [Operational Datasets](https://openthread.io/guides/thread-primer/network-discovery#operational_dataset), OpenThread.
+- [Matter Core Specification](https://csa-iot.org/developer-resource/specifications-download-request/), Connectivity Standards Alliance: chapter 5 (Commissioning).

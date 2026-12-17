@@ -157,8 +157,10 @@ ESP (controller + SRP server) → Thread → plug
 A Border Router is needed only when the controller is **outside** Thread (a laptop or a phone on Wi-Fi).
 
 
-## Sources
+## **Sources**
 
-- OpenThread, [Border Router](https://openthread.io/guides/border-router) guides: prefixes, NAT64, SRP, Border Agent, RCP.
-- RFC 6762 (mDNS), RFC 6763 (DNS-SD), RFC 9665 (SRP).
-- Connectivity Standards Alliance, *Matter Core Specification*: data model, commissioning, CASE.
+- [Border Router](https://openthread.io/guides/border-router), OpenThread: prefixes, NAT64, SRP, Border Agent, RCP.
+- [RFC 6762: Multicast DNS](https://datatracker.ietf.org/doc/html/rfc6762), IETF
+- [RFC 6763: DNS-Based Service Discovery](https://datatracker.ietf.org/doc/html/rfc6763), IETF
+- [RFC 9665: Service Registration Protocol for DNS-Based Service Discovery](https://datatracker.ietf.org/doc/html/rfc9665), IETF
+- [Matter Core Specification](https://csa-iot.org/developer-resource/specifications-download-request/), Connectivity Standards Alliance: data model, commissioning, CASE.
