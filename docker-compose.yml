@@ -20,9 +20,9 @@ services:
     privileged: true
     restart: unless-stopped
     devices:
-      - "${RCP_DEVICE:?set RCP_DEVICE in .env}:/dev/ttyACM0"
+      - "${RCP_DEVICE}:/dev/otbr-rcp"
     environment:
-      OT_RCP_DEVICE: "spinel+hdlc+uart:///dev/ttyACM0?uart-baudrate=1000000"
+      OT_RCP_DEVICE: "spinel+hdlc+uart:///dev/otbr-rcp?uart-baudrate=1000000"
       OT_INFRA_IF: "${INFRA_IF:?set INFRA_IF in .env}"
       OT_THREAD_IF: "wpan0"
       OT_LOG_LEVEL: "${OT_LOG_LEVEL:-5}"
