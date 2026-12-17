@@ -45,7 +45,7 @@ else
 	else
 		bad "'docker compose' (v2) missing; the old 'docker-compose' is not enough" "sudo apt install docker-compose-v2"
 	fi
-	image="$(sed -n 's/^[[:space:]]*image:[[:space:]]*//p' "$REPO_ROOT/compose.yaml" | head -1)"
+	image="$(sed -n 's/^[[:space:]]*image:[[:space:]]*//p' "$REPO_ROOT/docker-compose.yml" | head -1)"
 	if docker image inspect "$image" >/dev/null 2>&1; then
 		ok "OTBR image pulled"
 	else
