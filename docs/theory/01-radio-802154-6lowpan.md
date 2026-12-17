@@ -148,8 +148,8 @@ IPHC replaces the 40-byte IPv6 header with a compact **2-byte dispatch header** 
 
 - **Fixed & derivable fields:** Predictable fields (Version, Traffic Class, Flow Label, and Payload Length) are dropped and reconstructed from defaults or the PHY frame length. Common **Hop Limit** values (`1`, `64`, `255`) are encoded in just 2 bits.
 - **Addresses (biggest savings):**
-  - **Interface IDs (last 64 bits):** Omitted and rebuilt directly from the sender/receiver MAC addresses already present in the Layer 2 header.
-  - **Prefixes (first 64 bits):** Instead of carrying a full 8-byte prefix, shared prefixes (like Thread's Mesh-Local prefix) are referenced using a short **4-bit Context ID** pointing to the receiver's shared prefix table.
+    - **Interface IDs (last 64 bits):** Omitted and rebuilt directly from the sender/receiver MAC addresses already present in the Layer 2 header.
+    - **Prefixes (first 64 bits):** Instead of carrying a full 8-byte prefix, shared prefixes (like Thread's Mesh-Local prefix) are referenced using a short **4-bit Context ID** pointing to the receiver's shared prefix table.
 
 #### **Fragmentation and Reassembly**
 
