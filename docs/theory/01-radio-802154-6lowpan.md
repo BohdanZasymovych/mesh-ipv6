@@ -62,20 +62,23 @@ The full packet transmitted over the air is called the **PHY protocol data unit 
 Inside that ≤ 127-byte PSDU sits the Layer 2 MAC frame, divided into three main sections: the **MHR** (MAC Header), the **MAC Payload**, and the **MFR** (MAC Footer).
 
 **MAC Header:**
+
 - **Frame Control (2 bytes):** Defines the frame type, addressing modes, and flags (such as whether security or an ACK is requested).
 - **Sequence Number (1 byte):** A counter used to track frames, detect duplicates, and match acknowledgments.
 - **Addressing Fields (4–20 bytes):** Contains the PAN ID(s) and the source/destination addresses (16-bit short or 64-bit extended). May be absent for ACK frames.
 - **Auxiliary Security Header (0–14 bytes):** Optional metadata for encryption and replay protection.
 
 **MAC Payload:**
+
 - Contains the actual data passed down from higher layers.
 
 **MAC Footer:**
+
 - **FCS / Frame Check Sequence (2 bytes):** A 16-bit CRC checksum calculated over the frame to detect bit errors.
 
 ### **Link-layer security**
 
-#### **802.15.4 frames (key $K_{\text{MAC}}$)**
+#### **802.15.4 frames**
 
 Almost every data frame is protected at the MAC layer with **AES-128-CCM**, which gives:
 
