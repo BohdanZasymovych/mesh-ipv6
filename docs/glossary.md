@@ -18,7 +18,7 @@ Short definitions. Each term links to the file that explains it.
 | **EUI-64** | 64-bit factory-assigned address of a device; Thread does not use it as the MAC address: [01](theory/01-radio-802154-6lowpan.md#addressing) |
 | **Extended address** | Random 64-bit MAC address of a Thread device, replaced after a factory reset: [01](theory/01-radio-802154-6lowpan.md#addressing) |
 | **Short address** | 16-bit address of a device, used in most frames after attaching; in Thread it is the RLOC16: [01](theory/01-radio-802154-6lowpan.md#addressing) |
-| **RLOC16** | 16-bit routing locator: Router ID (6 bits) and Child ID (9 bits): [04](theory/04-mle-and-routing.md) |
+| **RLOC16** | 16-bit routing locator, the short address of a device in the mesh: [02](theory/02-ipv6-addressing.md#rloc-layout) |
 | **PAN ID** | 16-bit Personal Area Network Identifier; frames with another PAN ID are ignored: [01](theory/01-radio-802154-6lowpan.md#addressing) |
 | **PPDU** | PHY Protocol Data Unit: the full packet on the air, with preamble, start-of-packet delimiter, PHY header and PSDU: [01](theory/01-radio-802154-6lowpan.md#frame-structure-and-payload-budget) |
 | **PSDU** | PHY Service Data Unit: the MAC frame inside a PPDU, at most 127 bytes: [01](theory/01-radio-802154-6lowpan.md#frame-structure-and-payload-budget) |

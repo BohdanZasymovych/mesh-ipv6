@@ -85,18 +85,7 @@ The neighbour giving the minimum is the **next hop** to $X$ (Bellman-Ford).
 
 ### **RLOC16 and reaching children**
 
-Every device has a 16-bit short address, the **RLOC16** (routing locator):
-
-```
- 15        10   9   8                 0
-+------------+---+--------------------+
-| Router ID  | 0 |     Child ID       |
-|  (6 bits)  |   |     (9 bits)       |
-+------------+---+--------------------+
-```
-
-- A router has Child ID $= 0$, for example `0x0400` is router 1.
-- Its children share the upper bits and have Child ID $\neq 0$, for example `0x0401` is the first child of router 1.
+Every device has a 16-bit short address, the **RLOC16** (routing locator), whose layout is described in [RLOC Layout](02-ipv6-addressing.md#rloc-layout). A router has Child ID $= 0$ and its children share its Router ID. For example, router 1 is `0x0400` and its first child is `0x0401`.
 
 There are **no routes to end devices**. To deliver to `0x0401`, a router takes the Router ID (1) from the address, forwards along its route table to router 1, and router 1 hands the packet to its child. The parent is the post box of its children.
 
