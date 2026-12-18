@@ -23,7 +23,7 @@ ot-router/      storage router (FTD): receives heartbeats, stores them, pushes t
 common/         code shared by the firmware apps: Thread autostart, LED, low power, heartbeat parser (see common/README.md)
 monitor/        laptop UI for the topology reported by an ot-node monitor board (see monitor/README.md)
 compose.yaml    OpenThread Border Router in Docker, uses an ot-rcp board
-scripts/        build, flash, dataset, Border Router and Matter plug helpers
+scripts/        build, flash, dataset, Border Router, Matter plug and sniffer helpers
 docs/           border-router.md (laptop as Border Router + IKEA Matter plug), protocol.md (CoAP messages), testing.md, experiments.md (results)
 .env.example    per-machine settings, copy to .env
 ```
