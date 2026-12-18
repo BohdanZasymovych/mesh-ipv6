@@ -1,0 +1,1670 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Theory and guides for the IPv6 mesh course project built with Thread on nRF52840 boards">
+      
+      
+      
+      
+        <link rel="prev" href="../06-network-setup/">
+      
+      
+        <link rel="next" href="../../border-router/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Application layer - IPv6 Mesh (Thread)</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#application-layer" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="IPv6 Mesh (Thread)" class="md-header__button md-logo" aria-label="IPv6 Mesh (Thread)" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            IPv6 Mesh (Thread)
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Application layer
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/BohdanZasymovych/mesh-ipv6" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="IPv6 Mesh (Thread)" class="md-nav__button md-logo" aria-label="IPv6 Mesh (Thread)" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    IPv6 Mesh (Thread)
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/BohdanZasymovych/mesh-ipv6" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Theory
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-radio-802154-6lowpan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio (802.15.4) and 6LoWPAN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-ipv6-addressing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IPv6 Addressing in Thread
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-roles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thread device roles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-mle-and-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLE, partitions and routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-sleepy-devices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sleepy devices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-network-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network setup: formation and joining
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application layer
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#coap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CoAP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Services
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#border-router" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Border Router
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Border Router">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#prefix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prefix
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#forwarding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Forwarding
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nat64" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NAT64
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#srp-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SRP server
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#border-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Border Agent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RCP
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#srp-and-dns-sd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SRP and DNS-SD
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SRP and DNS-SD">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-problem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The problem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#why-not-mdns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why not mDNS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-idea-a-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The idea: a directory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-an-entry-holds-dns-sd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What an entry holds (DNS-SD)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#registering-srp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Registering (SRP)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#looking-up-dns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Looking up (DNS)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#in-this-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In this project
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#matter-over-thread" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matter over Thread
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Matter over Thread">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#data-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fabric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fabric
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#from-a-new-plug-to-turn-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From a new plug to "turn on"
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#two-ways-to-control-the-plug-in-this-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two ways to control the plug in this project
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../border-router/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Border Router and IKEA GRILLPLATS plug
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application protocol: heartbeat and display
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing the application nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sniffer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sniffing the radio traffic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../experiments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Experiments and results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#coap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CoAP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Services
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#border-router" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Border Router
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Border Router">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#prefix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prefix
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#forwarding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Forwarding
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nat64" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NAT64
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#srp-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SRP server
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#border-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Border Agent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RCP
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#srp-and-dns-sd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SRP and DNS-SD
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SRP and DNS-SD">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-problem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The problem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#why-not-mdns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why not mDNS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-idea-a-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The idea: a directory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-an-entry-holds-dns-sd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What an entry holds (DNS-SD)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#registering-srp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Registering (SRP)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#looking-up-dns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Looking up (DNS)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#in-this-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In this project
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#matter-over-thread" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matter over Thread
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Matter over Thread">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#data-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fabric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fabric
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#from-a-new-plug-to-turn-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From a new plug to "turn on"
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#two-ways-to-control-the-plug-in-this-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two ways to control the plug in this project
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="application-layer"><strong>Application layer</strong><a class="headerlink" href="#application-layer" title="Permanent link">&para;</a></h1>
+<h2 id="coap"><strong>CoAP</strong><a class="headerlink" href="#coap" title="Permanent link">&para;</a></h2>
+<p>TODO.</p>
+<h2 id="services"><strong>Services</strong><a class="headerlink" href="#services" title="Permanent link">&para;</a></h2>
+<p>TODO.</p>
+<h2 id="border-router"><strong>Border Router</strong><a class="headerlink" href="#border-router" title="Permanent link">&para;</a></h2>
+<p>A <strong>Border Router (BR)</strong> connects a Thread network to another IP network (Wi-Fi or Ethernet). Without one, Thread devices can reach only each other. A network may have <strong>several Border Routers</strong> for redundancy.</p>
+<div class="highlight"><pre><span></span><code>Wi-Fi / Ethernet (laptop, phone, internet)
+        │
+   Border Router      one device, two interfaces
+        │
+Thread mesh (802.15.4)
+</code></pre></div>
+<h3 id="prefix"><strong>Prefix</strong><a class="headerlink" href="#prefix" title="Permanent link">&para;</a></h3>
+<p>The mesh-local <code>fd…</code> prefix (<a href="../06-network-setup/#the-operational-dataset">06</a>) is internal and meaningless outside Thread. So the BR:</p>
+<ul>
+<li>picks an <strong>OMR prefix</strong> (Off-Mesh Routable), for example <code>fd12:…::/64</code>, or takes a global prefix from the home router;</li>
+<li>publishes it in the <strong>Network Data</strong> (<a href="../04-mle-and-routing/#network-data">04</a>); every device sees it and forms one more address from it;</li>
+<li>sends <strong>Router Advertisements</strong> on Wi-Fi/Ethernet saying "the Thread prefix is reached through me", so hosts there know where to send packets.</li>
+</ul>
+<h3 id="forwarding"><strong>Forwarding</strong><a class="headerlink" href="#forwarding" title="Permanent link">&para;</a></h3>
+<p>The BR is an ordinary IPv6 <strong>router</strong> between its two interfaces, not a bridge: each side has its own prefix. A packet from Wi-Fi to an OMR address is forwarded into Thread; a packet from Thread to an outside address goes out on Wi-Fi/Ethernet.</p>
+<h3 id="nat64"><strong>NAT64</strong><a class="headerlink" href="#nat64" title="Permanent link">&para;</a></h3>
+<p>Thread devices are <strong>IPv6-only</strong>, while much of the internet is still IPv4. The BR publishes a NAT64 prefix (usually <code>64:ff9b::/96</code>) in the Network Data. To reach the IPv4 address <code>a.b.c.d</code>, a device sends to <code>64:ff9b::a.b.c.d</code>, and the BR translates the packet between IPv6 and IPv4. This project does not need NAT64, since all traffic stays inside the network.</p>
+<h3 id="srp-server"><strong>SRP server</strong><a class="headerlink" href="#srp-server" title="Permanent link">&para;</a></h3>
+<p>Thread devices <strong>register</strong> their name, service and IPv6 address on the BR's SRP server (<a href="#srp-and-dns-sd">SRP and DNS-SD</a>). The BR's <strong>Advertising Proxy</strong> republishes these records on Wi-Fi/Ethernet with ordinary <strong>mDNS</strong>, so a laptop finds a Thread device the same way it finds a Wi-Fi one.</p>
+<h3 id="border-agent"><strong>Border Agent</strong><a class="headerlink" href="#border-agent" title="Permanent link">&para;</a></h3>
+<p>The Border Agent is the entry point for an outside <strong>Commissioner</strong> (<a href="../06-network-setup/#2-meshcop">MeshCoP</a>). The BR advertises <code>_meshcop._udp</code> (with network name and XPAN ID) on Wi-Fi/Ethernet; a phone app connects to it over <strong>DTLS with the PSKc</strong>, and the Border Agent relays its messages into the Thread network.</p>
+<h3 id="rcp"><strong>RCP</strong><a class="headerlink" href="#rcp" title="Permanent link">&para;</a></h3>
+<p>Two ways to split the work between the radio chip and a host:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>RCP</strong> (Radio Co-Processor)</th>
+<th><strong>SoC / NCP</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On the radio chip</td>
+<td>only the radio and the lowest part of the MAC</td>
+<td>the whole Thread stack</td>
+</tr>
+<tr>
+<td>Thread stack</td>
+<td>on the host (laptop, Raspberry Pi)</td>
+<td>on the chip</td>
+</tr>
+<tr>
+<td>Link to the host</td>
+<td><strong>Spinel</strong> over USB/UART</td>
+<td>Spinel (NCP) or no host</td>
+</tr>
+</tbody>
+</table>
+<p>Border Routers usually use an RCP: the stack on a powerful host is easier to update and to integrate with Linux networking.</p>
+<p><strong>In this project</strong> an nRF52840 board with <code>ot-rcp</code> is only the radio; <code>otbr-agent</code> in Docker on the laptop runs the whole stack and creates the <code>wpan0</code> interface (<a href="../../border-router/">border-router.md</a>).</p>
+<h2 id="srp-and-dns-sd"><strong>SRP and DNS-SD</strong><a class="headerlink" href="#srp-and-dns-sd" title="Permanent link">&para;</a></h2>
+<h3 id="the-problem"><strong>The problem</strong><a class="headerlink" href="#the-problem" title="Permanent link">&para;</a></h3>
+<p>A controller knows <strong>what</strong> it wants (for example "plug, node 1") but not its <strong>IPv6 address and port</strong>, and the address can change (after a reset, or a new parent). It needs to find devices by name.</p>
+<h3 id="why-not-mdns"><strong>Why not mDNS</strong><a class="headerlink" href="#why-not-mdns" title="Permanent link">&para;</a></h3>
+<p>On Wi-Fi this is usually done with <strong>mDNS</strong>: the query is multicast, and each device answers for itself. On Thread this is bad:</p>
+<ul>
+<li>multicast floods the whole mesh and loads the radio channel;</li>
+<li>a <strong>sleepy device</strong> does not hear the query while asleep, so it cannot answer.</li>
+</ul>
+<h3 id="the-idea-a-directory"><strong>The idea: a directory</strong><a class="headerlink" href="#the-idea-a-directory" title="Permanent link">&para;</a></h3>
+<p>One device keeps a <strong>directory</strong>: the <strong>SRP server</strong> (on the Border Router, or in this project also on the ESP).</p>
+<ul>
+<li><strong>SRP</strong> (Service Registration Protocol): a device <strong>writes itself</strong> into the directory.</li>
+<li><strong>DNS</strong>: a controller <strong>looks a device up</strong> in the directory.</li>
+<li><strong>DNS-SD</strong> (DNS Service Discovery): the <strong>format</strong> of the entries.</li>
+</ul>
+<p>After registering, the device may sleep; the server answers for it.</p>
+<h3 id="what-an-entry-holds-dns-sd"><strong>What an entry holds (DNS-SD)</strong><a class="headerlink" href="#what-an-entry-holds-dns-sd" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Question</th>
+<th>Example (our plug)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PTR</strong></td>
+<td>which instances of a service type exist?</td>
+<td><code>_matter._tcp</code> <span class="arithmatex">\(\rightarrow\)</span> <code>ABCD1234-0001._matter._tcp</code></td>
+</tr>
+<tr>
+<td><strong>SRV</strong></td>
+<td>which host and port?</td>
+<td><span class="arithmatex">\(\rightarrow\)</span> <code>plug.local</code>, port <code>5540</code></td>
+</tr>
+<tr>
+<td><strong>TXT</strong></td>
+<td>extra parameters</td>
+<td>for example sleep intervals</td>
+</tr>
+<tr>
+<td><strong>AAAA</strong></td>
+<td>the host's IPv6 address</td>
+<td><span class="arithmatex">\(\rightarrow\)</span> <code>fd12:…:1</code></td>
+</tr>
+</tbody>
+</table>
+<p>A <strong>service</strong> is a program on a device that waits for network requests (a web server, a printer, the Matter plug), reached by address, port and protocol. The <strong>service type</strong> (<code>_matter._tcp</code>) says what it does; the <strong>instance</strong> (<code>ABCD1234-0001</code>) is one concrete device of that type. In Matter the instance name is <code>&lt;fabric&gt;-&lt;node ID&gt;</code>, so a controller knows the name to look up.</p>
+<h3 id="registering-srp"><strong>Registering (SRP)</strong><a class="headerlink" href="#registering-srp" title="Permanent link">&para;</a></h3>
+<ol>
+<li>The device finds the SRP server in the <strong>Network Data</strong>, where the server announced itself.</li>
+<li>It sends one unicast <strong>DNS Update</strong> with all its records.</li>
+<li>The update is <strong>signed with the device's key</strong>: the first device to register a name owns it, and nobody else can overwrite it with another address.</li>
+<li>The server accepts the records for a <strong>lease</strong> (a few hours). The device must refresh them before the lease ends, also when its address changes.</li>
+</ol>
+<h3 id="looking-up-dns"><strong>Looking up (DNS)</strong><a class="headerlink" href="#looking-up-dns" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Inside Thread:</strong> the controller sends an ordinary unicast DNS query to the server and gets the address and port.</li>
+<li><strong>From Wi-Fi:</strong> the Border Router's <strong>Advertising Proxy</strong> republishes the records with mDNS (see <a href="#srp-server">SRP server</a>).</li>
+</ul>
+<h3 id="in-this-project"><strong>In this project</strong><a class="headerlink" href="#in-this-project" title="Permanent link">&para;</a></h3>
+<ul>
+<li>On the ESP the server is started with <code>srp server enable</code>; <code>srp server host</code> lists the registered devices.</li>
+<li><strong>Server not running:</strong> the plug has nowhere to register, the ESP cannot find it, and commissioning stops at <code>Lookup started</code>.</li>
+<li><strong>Stale record after a reset:</strong> the plug rejoins with a new address, but the old record lives until its lease ends. The controller finds the old address and CASE times out (<a href="../../border-router/#remove-reset-and-re-add-the-plug">border-router.md</a>).</li>
+</ul>
+<h2 id="matter-over-thread"><strong>Matter over Thread</strong><a class="headerlink" href="#matter-over-thread" title="Permanent link">&para;</a></h2>
+<p><strong>Matter</strong> is a <strong>common application language</strong> for smart home devices: sockets, lamps and sensors from different vendors understand the same commands. That is why our ESP can control an IKEA socket without IKEA knowing anything about it.</p>
+<p>Matter defines only <strong>what</strong> is said; the network below delivers it. On Thread, Matter messages are ordinary IPv6 packets (UDP, port 5540).</p>
+<h3 id="data-model"><strong>Data model</strong><a class="headerlink" href="#data-model" title="Permanent link">&para;</a></h3>
+<p>Every Matter device is described the same way:</p>
+<ul>
+<li><strong>Node</strong>: the device. The plug is node 1.</li>
+<li><strong>Endpoint</strong>: one function of the device. Endpoint 1 of the plug is the socket.</li>
+<li><strong>Cluster</strong>: a standard set of features. <strong>On/Off</strong> is cluster 6.</li>
+<li><strong>Command</strong>: an action: <code>Off</code> = 0, <code>On</code> = 1, <code>Toggle</code> = 2.</li>
+<li><strong>Attribute</strong>: readable state: <code>OnOff</code> = 0.</li>
+</ul>
+<p>So <code>invoke 1 1 6 1</code> means node 1, endpoint 1, cluster On/Off, command On.</p>
+<h3 id="fabric"><strong>Fabric</strong><a class="headerlink" href="#fabric" title="Permanent link">&para;</a></h3>
+<p>A <strong>fabric</strong> is a family of devices with one owner. The owner (here the ESP) holds a root certificate and gives each of its devices an <strong>operational certificate</strong>. A device accepts commands only from holders of a certificate of the same fabric. A device can belong to several fabrics (for example Apple Home and Google Home at once).</p>
+<h3 id="from-a-new-plug-to-turn-on"><strong>From a new plug to "turn on"</strong><a class="headerlink" href="#from-a-new-plug-to-turn-on" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Commissioning, once, over Bluetooth</strong> (<a href="../06-network-setup/#3-matter-commissioning">06</a>): PASE with the setup code from the QR code, device attestation, operational certificate, Thread dataset. The plug joins Thread.</li>
+<li><strong>Discovery:</strong> the plug registers with SRP; the controller looks up its address with DNS (<a href="#srp-and-dns-sd">SRP and DNS-SD</a>).</li>
+<li><strong>CASE:</strong> controller and plug show each other their operational certificates and agree on session keys. From then on everything is encrypted <strong>end-to-end</strong>: Thread routers forward the packets but cannot read them.</li>
+<li><strong>Command:</strong> the controller sends <code>On/Off</code> over Thread; the plug switches and replies.</li>
+</ol>
+<h3 id="two-ways-to-control-the-plug-in-this-project"><strong>Two ways to control the plug in this project</strong><a class="headerlink" href="#two-ways-to-control-the-plug-in-this-project" title="Permanent link">&para;</a></h3>
+<p>Through the <strong>Border Router</strong> (laptop), when the controller is outside Thread:</p>
+<div class="highlight"><pre><span></span><code>laptop (chip-tool) → wpan0 → RCP board → Thread → plug
+</code></pre></div>
+<p>Directly from the <strong>ESP</strong>, which is itself a Thread node (controller and SRP server), so no Border Router is needed:</p>
+<div class="highlight"><pre><span></span><code>ESP (controller + SRP server) → Thread → plug
+</code></pre></div>
+<p>A Border Router is needed only when the controller is <strong>outside</strong> Thread (a laptop or a phone on Wi-Fi).</p>
+<h2 id="sources"><strong>Sources</strong><a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://openthread.io/guides/border-router">Border Router</a>, OpenThread: prefixes, NAT64, SRP, Border Agent, RCP.</li>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc6762">RFC 6762: Multicast DNS</a>, IETF</li>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc6763">RFC 6763: DNS-Based Service Discovery</a>, IETF</li>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc9665">RFC 9665: Service Registration Protocol for DNS-Based Service Discovery</a>, IETF</li>
+<li><a href="https://csa-iot.org/developer-resource/specifications-download-request/">Matter Core Specification</a>, Connectivity Standards Alliance: data model, commissioning, CASE.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../06-network-setup/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Network setup: formation and joining">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Network setup: formation and joining
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../border-router/" class="md-footer__link md-footer__link--next" aria-label="Next: Border Router and IKEA GRILLPLATS plug">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Border Router and IKEA GRILLPLATS plug
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.instant", "navigation.top", "navigation.footer", "toc.follow", "content.code.copy", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="../../javascripts/fold-sidebars.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

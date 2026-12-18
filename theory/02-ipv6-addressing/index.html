@@ -1,0 +1,1409 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Theory and guides for the IPv6 mesh course project built with Thread on nRF52840 boards">
+      
+      
+      
+      
+        <link rel="prev" href="../01-radio-802154-6lowpan/">
+      
+      
+        <link rel="next" href="../03-roles/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>IPv6 Addressing in Thread - IPv6 Mesh (Thread)</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#ipv6-addressing-in-thread" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="IPv6 Mesh (Thread)" class="md-header__button md-logo" aria-label="IPv6 Mesh (Thread)" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            IPv6 Mesh (Thread)
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              IPv6 Addressing in Thread
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/BohdanZasymovych/mesh-ipv6" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="IPv6 Mesh (Thread)" class="md-nav__button md-logo" aria-label="IPv6 Mesh (Thread)" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    IPv6 Mesh (Thread)
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/BohdanZasymovych/mesh-ipv6" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Theory
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-radio-802154-6lowpan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio (802.15.4) and 6LoWPAN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IPv6 Addressing in Thread
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IPv6 Addressing in Thread
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#ipv6-address-basics-structure-and-notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IPv6 Address Basics: Structure and Notation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="IPv6 Address Basics: Structure and Notation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#writing-and-shortening-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing and Shortening Rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prefix-notation-cidr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prefix Notation (CIDR)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interface-identifiers-iid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interface Identifiers (IID)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Interface Identifiers (IID)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#from-the-extended-address-to-the-link-local-iid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the extended address to the link-local IID
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#thread-unicast-address-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Thread Unicast Address Types
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mesh-local-prefix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mesh-Local Prefix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rloc-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RLOC Layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#multicast-addresses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multicast Addresses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-nodes-get-their-addresses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How Nodes Get Their Addresses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-roles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thread device roles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-mle-and-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLE, partitions and routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-sleepy-devices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sleepy devices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-network-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network setup: formation and joining
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-application-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../border-router/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Border Router and IKEA GRILLPLATS plug
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application protocol: heartbeat and display
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing the application nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sniffer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sniffing the radio traffic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../experiments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Experiments and results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#ipv6-address-basics-structure-and-notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IPv6 Address Basics: Structure and Notation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="IPv6 Address Basics: Structure and Notation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#writing-and-shortening-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing and Shortening Rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prefix-notation-cidr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prefix Notation (CIDR)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interface-identifiers-iid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interface Identifiers (IID)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Interface Identifiers (IID)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#from-the-extended-address-to-the-link-local-iid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the extended address to the link-local IID
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#thread-unicast-address-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Thread Unicast Address Types
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mesh-local-prefix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mesh-Local Prefix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rloc-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RLOC Layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#multicast-addresses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multicast Addresses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-nodes-get-their-addresses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How Nodes Get Their Addresses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="ipv6-addressing-in-thread"><strong>IPv6 Addressing in Thread</strong><a class="headerlink" href="#ipv6-addressing-in-thread" title="Permanent link">&para;</a></h1>
+<h2 id="ipv6-address-basics-structure-and-notation"><strong>IPv6 Address Basics: Structure and Notation</strong><a class="headerlink" href="#ipv6-address-basics-structure-and-notation" title="Permanent link">&para;</a></h2>
+<p>An IPv6 address is <strong>128 bits</strong> long (16 bytes), split into two main parts:</p>
+<ul>
+<li><strong>Network Prefix (first 64 bits):</strong> Identifies the network or subnet (e.g., link-local, mesh-local, or global).</li>
+<li><strong>Interface Identifier / IID (last 64 bits):</strong> Identifies the specific device or role on that network. How the IID is chosen is explained in <a href="#interface-identifiers-iid">Interface Identifiers</a>.</li>
+</ul>
+<h3 id="writing-and-shortening-rules"><strong>Writing and Shortening Rules</strong><a class="headerlink" href="#writing-and-shortening-rules" title="Permanent link">&para;</a></h3>
+<p>Addresses are written as <strong>eight 16-bit groups</strong> of 4 hexadecimal digits, separated by colons (<code>:</code>). To keep them readable, two compression rules apply (<a href="https://datatracker.ietf.org/doc/html/rfc5952">RFC 5952</a>):</p>
+<ol>
+<li><strong>Omit leading zeros:</strong> Remove leading zeros inside any 16-bit group (<code>00ff</code> → <code>ff</code>, <code>0000</code> → <code>0</code>).</li>
+<li><strong>Collapse consecutive zero groups (<code>::</code>):</strong> Replace a run of two or more all-zero groups with a double colon <code>::</code> (<strong>can only be used once</strong> per address to avoid ambiguity).</li>
+</ol>
+<p><strong>Example:</strong></p>
+<ul>
+<li>Full: <code>fd00:00db:8000:0000:0000:00ff:fe00:1400</code></li>
+<li>Shortened: <code>fd00:db:8000::ff:fe00:1400</code></li>
+</ul>
+<h3 id="prefix-notation-cidr"><strong>Prefix Notation (CIDR)</strong><a class="headerlink" href="#prefix-notation-cidr" title="Permanent link">&para;</a></h3>
+<p>Subnets are written as <code>&lt;address&gt;/&lt;prefix-length&gt;</code>, where the number after <code>/</code> indicates how many leading bits belong to the network prefix (e.g., <code>fe80::/64</code> means the first 64 bits are fixed to <code>fe80:0000:0000:0000</code>).</p>
+<h2 id="interface-identifiers-iid"><strong>Interface Identifiers (IID)</strong><a class="headerlink" href="#interface-identifiers-iid" title="Permanent link">&para;</a></h2>
+<p>The IID is the lower 64 bits of an address. Thread does not use one rule for all addresses; the source depends on the address type:</p>
+<ul>
+<li><strong>Link-local and OMR (SLAAC):</strong> derived from the 64-bit IEEE 802.15.4 <strong>extended address</strong> (link-local) or chosen randomly (SLAAC).</li>
+<li><strong>ML-EID:</strong> random, chosen by the device itself.</li>
+<li><strong>RLOC and ALOC:</strong> not random; the IID is the fixed pattern <code>0000:00ff:fe00:XXXX</code>, where <code>XXXX</code> is the RLOC16 or the anycast ID.</li>
+</ul>
+<h3 id="from-the-extended-address-to-the-link-local-iid"><strong>From the extended address to the link-local IID</strong><a class="headerlink" href="#from-the-extended-address-to-the-link-local-iid" title="Permanent link">&para;</a></h3>
+<p>The extended address is a random 64-bit value, but the IPv6 stack expects the layout of a modified EUI-64 identifier (<a href="https://datatracker.ietf.org/doc/html/rfc4291">RFC 4291</a>, section 2.5.1). To get it, the <strong>universal/local (U/L) bit</strong>, the second-lowest bit of the first byte, is inverted:</p>
+<div class="arithmatex">\[
+\text{IID} = \text{extended address} \oplus \text{0x0200000000000000}
+\]</div>
+<p><strong>Example:</strong> extended address <code>a1b2:c3d4:e5f6:0718</code> has first byte <code>a1</code> = <code>1010 0001</code>. Inverting its U/L bit gives <code>a3</code>, so the IID is <code>a3b2:c3d4:e5f6:0718</code> and the link-local address is <code>fe80::a3b2:c3d4:e5f6:718</code>.</p>
+<p>The extended address itself is described in <a href="../01-radio-802154-6lowpan/#addressing">01</a>.</p>
+<h2 id="thread-unicast-address-types"><strong>Thread Unicast Address Types</strong><a class="headerlink" href="#thread-unicast-address-types" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Address Type</th>
+<th>Prefix / Format</th>
+<th>Scope</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Link-Local</strong></td>
+<td><code>fe80::/64</code> + IID (from extended address, see above)</td>
+<td>Single hop (local link)</td>
+<td>Reaching immediate neighbors (e.g., MLE discovery, attaching, parent/child communication). Never forwarded across routers. See <a href="../04-mle-and-routing/#what-mle-does">MLE</a>.</td>
+</tr>
+<tr>
+<td><strong>ML-EID</strong> (Mesh-Local Endpoint Identifier)</td>
+<td>Mesh-Local Prefix (<code>/64</code>) + random IID</td>
+<td>Thread mesh</td>
+<td>Stable, application-level identifier for a Thread device inside the mesh. Remains unchanged even if the device moves to a new parent or changes its topology position.</td>
+</tr>
+<tr>
+<td><strong>RLOC</strong> (Routing Locator)</td>
+<td>Mesh-Local Prefix (<code>/64</code>) + <code>0000:00ff:fe00:</code> + <code>RLOC16</code></td>
+<td>Thread mesh</td>
+<td>Identifies a device's current location in the mesh topology (Router ID + Child ID). Used for forwarding/routing packets inside the mesh; changes if the device reattaches or changes role. See <a href="../04-mle-and-routing/#rloc16-and-reaching-children">RLOC16</a>.</td>
+</tr>
+<tr>
+<td><strong>ALOC</strong> (Anycast Locator)</td>
+<td>Mesh-Local Prefix (<code>/64</code>) + <code>0000:00ff:fe00:fcXX</code></td>
+<td>Thread mesh</td>
+<td>Reaches <em>any</em> device performing a specific role (e.g., Leader, Commissioner, DHCPv6 Agent, DNS/SRP Server) without needing to know its current RLOC or ML-EID.</td>
+</tr>
+<tr>
+<td><strong>Global (OMR)</strong> (Off-Mesh Routable)</td>
+<td>Global or ULA prefix advertised by a Border Router</td>
+<td>Off-mesh (external IP networks / Internet)</td>
+<td>Enables communication between Thread devices and external hosts outside the Thread mesh (e.g., Wi-Fi, Ethernet, or the Internet) via a Thread Border Router. See <a href="../07-application-layer/#border-router">Border Router</a>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mesh-local-prefix"><strong>Mesh-Local Prefix</strong><a class="headerlink" href="#mesh-local-prefix" title="Permanent link">&para;</a></h2>
+<p>The <strong>Mesh-Local Prefix</strong> is the <code>/64</code> prefix that all internal addresses of a Thread network share (ML-EID, RLOC, ALOC). It is a <strong>Unique Local Address</strong> (ULA, <a href="https://datatracker.ietf.org/doc/html/rfc4193">RFC 4193</a>):</p>
+<ul>
+<li>the first 8 bits are <code>fd</code>;</li>
+<li>the next 40 bits are a <strong>Global ID</strong>, chosen at random when the network is formed;</li>
+<li>the last 16 bits of the <code>/64</code> are zero.</li>
+</ul>
+<p><strong>Example:</strong> <code>fd12:3456:789a::/64</code>.</p>
+<p>The prefix is created once, when the network is formed, and stored in the <strong>Operational Dataset</strong> (<a href="../06-network-setup/#the-operational-dataset">06</a>). Every device gets it from the dataset, so all devices of one network agree on it. It changes only if the network's dataset is changed.</p>
+<p>Because it is a ULA, the prefix is not routable on the Internet. Internal addresses therefore never leave the mesh. A device that needs to reach the outside uses an OMR address from the Border Router instead (<a href="../07-application-layer/#prefix">07</a>).</p>
+<h2 id="rloc-layout"><strong>RLOC Layout</strong><a class="headerlink" href="#rloc-layout" title="Permanent link">&para;</a></h2>
+<p>An <strong>RLOC</strong> (Routing Locator) is a 128-bit IPv6 address that encodes a device's current position in the Thread mesh topology:</p>
+<div class="highlight"><pre><span></span><code>|  Mesh-Local Prefix (64 bits)  |  0000:00ff:fe00 (48 bits)  |  RLOC16 (16 bits)  |
+</code></pre></div>
+<p>The final 16 bits—the <strong>RLOC16</strong>—are split into three fields:</p>
+<ul>
+<li><strong>Router ID (top 6 bits):</strong> Identifies the router itself (values <code>0</code>–<code>62</code>, up to 63 routers in a Thread partition; <code>63</code> is reserved for ALOCs).</li>
+<li><strong>Reserved (middle 1 bit):</strong> Always set to <code>0</code>.</li>
+<li><strong>Child ID (bottom 9 bits):</strong> Identifies an End Device or Sleepy End Device attached to that router (values <code>1</code>–<code>511</code>). For a router itself, the Child ID is always <code>0</code>.</li>
+</ul>
+<div class="highlight"><pre><span></span><code>Bit:    0  1  2  3  4  5 | 6 | 7  8  9 10 11 12 13 14 15
+      +------------------+---+---------------------------+
+      |   Router ID (6)  | 0 |      Child ID (9)         |
+      +------------------+---+---------------------------+
+</code></pre></div>
+<p>The RLOC16 is also the <strong>short address</strong> used in 802.15.4 frames and in the 6LoWPAN Mesh Header (<a href="../01-radio-802154-6lowpan/#the-6lowpan-mesh-header">01</a>).</p>
+<h2 id="multicast-addresses"><strong>Multicast Addresses</strong><a class="headerlink" href="#multicast-addresses" title="Permanent link">&para;</a></h2>
+<p>Thread uses <strong>IPv6 multicast addresses</strong> to send a single packet to a group of devices (e.g., all neighbors, all routers, or all devices in the mesh) without knowing their individual unicast addresses.</p>
+<p>To avoid flooding low-power radios unnecessarily, Thread relies on <strong>link-local</strong> and <strong>realm-local</strong> scopes for internal traffic:</p>
+<table>
+<thead>
+<tr>
+<th>Address</th>
+<th>Scope</th>
+<th>Targets</th>
+<th>Typical Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ff02::1</code></td>
+<td>Link-Local</td>
+<td>All nodes (single hop)</td>
+<td>Discovering immediate neighbors, MLE Advertisements (<a href="../04-mle-and-routing/#what-mle-does">04</a>)</td>
+</tr>
+<tr>
+<td><code>ff02::2</code></td>
+<td>Link-Local</td>
+<td>All routers (single hop)</td>
+<td>Communicating with neighboring routers</td>
+</tr>
+<tr>
+<td><code>ff03::1</code></td>
+<td>Realm-Local</td>
+<td>All nodes in the Thread mesh</td>
+<td>Mesh-wide announcements (e.g., Network Data updates, see <a href="../04-mle-and-routing/#network-data">Network Data</a>)</td>
+</tr>
+<tr>
+<td><code>ff03::2</code></td>
+<td>Realm-Local</td>
+<td>All routers in the Thread mesh</td>
+<td>Router-only mesh coordination</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-nodes-get-their-addresses"><strong>How Nodes Get Their Addresses</strong><a class="headerlink" href="#how-nodes-get-their-addresses" title="Permanent link">&para;</a></h2>
+<p>A Thread device automatically configures most of its IPv6 addresses without manual setup, acquiring them in stages as it attaches to the network and learns the network's prefixes:</p>
+<ol>
+<li>
+<p><strong>Link-Local Address (self-generated before attaching).</strong> As soon as the radio interface starts, the node builds its link-local address (<code>fe80::/64</code>) from its extended address, as described in <a href="#from-the-extended-address-to-the-link-local-iid">Interface Identifiers</a>.</p>
+</li>
+<li>
+<p><strong>ML-EID (self-generated after commissioning).</strong> Once the node joins the network and receives the shared <strong>Mesh-Local Prefix</strong>, it generates a random 64-bit IID to form its topology-independent <strong>Mesh-Local Endpoint Identifier (ML-EID)</strong>.</p>
+</li>
+<li>
+<p><strong>RLOC (assigned by Parent Router or Leader).</strong> During the <strong>MLE attach</strong> handshake (<a href="../04-mle-and-routing/#what-mle-does">04</a>), the node receives its 16-bit <strong>RLOC16</strong> and combines it with the Mesh-Local Prefix and <code>0000:00ff:fe00:</code>:</p>
+<ul>
+<li><strong>As an End Device (Child):</strong> Its <strong>Parent Router</strong> assigns it a unique Child ID (combined with the parent's Router ID).</li>
+<li><strong>When promoted to a Router:</strong> The <strong>Leader</strong> assigns it a new Router ID (with Child ID <code>0</code>).</li>
+</ul>
+</li>
+<li>
+<p><strong>ALOC (assigned by role).</strong> A node automatically configures an Anycast Locator (<code>...::ff:fe00:fcXX</code>) whenever it takes on a specific network role, such as the Leader using <code>0xfc00</code>, or a node acting as a DHCPv6 Agent. The full list of <code>fcXX</code> values is in the Thread specification.</p>
+</li>
+<li>
+<p><strong>Global / OMR addresses (via Network Data from a Border Router).</strong> If a <strong>Thread Border Router</strong> advertises an external prefix (Global or ULA) in the Thread <strong>Network Data</strong> (<a href="../04-mle-and-routing/#network-data">04</a>), nodes configure an address using one of two standard IPv6 methods:</p>
+<ul>
+<li><strong>SLAAC (Stateless Address Autoconfiguration, <a href="https://datatracker.ietf.org/doc/html/rfc4862">RFC 4862</a>):</strong> Most common in Thread. The node picks its own random 64-bit IID and combines it with the advertised prefix.</li>
+<li><strong>DHCPv6 (Stateful, <a href="https://datatracker.ietf.org/doc/html/rfc8415">RFC 8415</a>):</strong> The node requests a leased address from a <strong>DHCPv6 Server</strong> (typically reached via a DHCPv6 Agent ALOC on the Border Router).</li>
+</ul>
+</li>
+</ol>
+<h2 id="sources"><strong>Sources</strong><a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.threadgroup.org/Portals/0/documents/support/Thread1.3.0WhitePaper_07192022_3990_1.pdf">Thread 1.3.0 Features White Paper</a>, Thread Group: overview of the Thread 1.3 release. The full <a href="https://www.threadgroup.org/ThreadSpec">Thread 1.3 Specification</a> (request form) contains addressing (Mesh-Local Prefix, RLOC, ALOC, ML-EID) and multicast chapters.</li>
+<li><a href="https://openthread.io/guides/thread-primer">Thread Primer</a>, OpenThread: addressing overview.</li>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc4291">RFC 4291: IP Version 6 Addressing Architecture</a>, IETF: address structure, IIDs and the modified EUI-64 format.</li>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc5952">RFC 5952: A Recommendation for IPv6 Address Text Representation</a>, IETF: writing and shortening rules.</li>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc4193">RFC 4193: Unique Local IPv6 Unicast Addresses</a>, IETF: the <code>fd00::/8</code> ULA format.</li>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc4862">RFC 4862: IPv6 Stateless Address Autoconfiguration</a>, IETF: SLAAC.</li>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc8415">RFC 8415: Dynamic Host Configuration Protocol for IPv6 (DHCPv6)</a>, IETF: stateful address assignment.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../01-radio-802154-6lowpan/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Radio (802.15.4) and 6LoWPAN">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Radio (802.15.4) and 6LoWPAN
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../03-roles/" class="md-footer__link md-footer__link--next" aria-label="Next: Thread device roles">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Thread device roles
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.instant", "navigation.top", "navigation.footer", "toc.follow", "content.code.copy", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="../../javascripts/fold-sidebars.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

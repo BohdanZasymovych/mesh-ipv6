@@ -1,0 +1,1183 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Theory and guides for the IPv6 mesh course project built with Thread on nRF52840 boards">
+      
+      
+      
+      
+        <link rel="prev" href="../experiments/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Glossary - IPv6 Mesh (Thread)</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#glossary" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="IPv6 Mesh (Thread)" class="md-header__button md-logo" aria-label="IPv6 Mesh (Thread)" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            IPv6 Mesh (Thread)
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Glossary
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/BohdanZasymovych/mesh-ipv6" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="IPv6 Mesh (Thread)" class="md-nav__button md-logo" aria-label="IPv6 Mesh (Thread)" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    IPv6 Mesh (Thread)
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/BohdanZasymovych/mesh-ipv6" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Theory
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory/01-radio-802154-6lowpan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio (802.15.4) and 6LoWPAN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory/02-ipv6-addressing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IPv6 Addressing in Thread
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory/03-roles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thread device roles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory/04-mle-and-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLE, partitions and routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory/05-sleepy-devices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sleepy devices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory/06-network-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network setup: formation and joining
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory/07-application-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../border-router/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Border Router and IKEA GRILLPLATS plug
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application protocol: heartbeat and display
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing the application nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sniffer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sniffing the radio traffic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../experiments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Experiments and results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="glossary"><strong>Glossary</strong><a class="headerlink" href="#glossary" title="Permanent link">&para;</a></h1>
+<p>Short definitions. Each term links to the file that explains it.</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>802.15.4</strong></td>
+<td>IEEE standard for low-rate, low-power wireless networks; defines the physical and MAC layers: <a href="../theory/01-radio-802154-6lowpan/">01</a></td>
+</tr>
+<tr>
+<td><strong>6LoWPAN</strong></td>
+<td>Adaptation layer between the MAC and IPv6 that compresses headers, fragments packets and supports mesh-under routing: <a href="../theory/01-radio-802154-6lowpan/#6lowpan">01</a></td>
+</tr>
+<tr>
+<td><strong>PHY</strong></td>
+<td>Physical layer: the radio, its modulation and channels; the lowest layer of 802.15.4: <a href="../theory/01-radio-802154-6lowpan/#the-radio-phy">01</a></td>
+</tr>
+<tr>
+<td><strong>O-QPSK</strong></td>
+<td>Offset Quadrature Phase-Shift Keying, the modulation of the 2.4 GHz 802.15.4 radio: <a href="../theory/01-radio-802154-6lowpan/">01</a></td>
+</tr>
+<tr>
+<td><strong>Symbol</strong></td>
+<td>4-bit value; each byte is sent as two symbols, and each symbol is spread into 32 chips: <a href="../theory/01-radio-802154-6lowpan/#how-data-is-carried-by-the-802154-radio">01</a></td>
+</tr>
+<tr>
+<td><strong>Chip</strong></td>
+<td>One bit of the 32-bit spreading sequence that represents a symbol; sent as a phase change of the carrier: <a href="../theory/01-radio-802154-6lowpan/#how-data-is-carried-by-the-802154-radio">01</a></td>
+</tr>
+<tr>
+<td><strong>RSSI</strong></td>
+<td>Received Signal Strength Indicator: power of a received frame, in dBm: <a href="../theory/01-radio-802154-6lowpan/#connection-quality">01</a></td>
+</tr>
+<tr>
+<td><strong>Link margin</strong></td>
+<td>How far the averaged RSSI is above the noise floor, in dB: <a href="../theory/01-radio-802154-6lowpan/#connection-quality">01</a></td>
+</tr>
+<tr>
+<td><strong>Noise floor</strong></td>
+<td>Signal power on the channel when nobody is transmitting; OpenThread usually takes a constant instead: <a href="../theory/01-radio-802154-6lowpan/#connection-quality">01</a></td>
+</tr>
+<tr>
+<td><strong>Link quality</strong></td>
+<td>Rating of a link from <span class="arithmatex">\(0\)</span> (no link) to <span class="arithmatex">\(3\)</span> (best), derived from the link margin: <a href="../theory/04-mle-and-routing/#link-quality-link-cost-and-path-cost">04</a></td>
+</tr>
+<tr>
+<td><strong>Link cost</strong></td>
+<td>Cost of one link (<span class="arithmatex">\(1\)</span>, <span class="arithmatex">\(2\)</span>, <span class="arithmatex">\(4\)</span> or <span class="arithmatex">\(\infty\)</span>), derived from link quality; a path's cost is the sum of its link costs: <a href="../theory/04-mle-and-routing/">04</a></td>
+</tr>
+<tr>
+<td><strong>EUI-64</strong></td>
+<td>64-bit factory-assigned address of a device; Thread does not use it as the MAC address: <a href="../theory/01-radio-802154-6lowpan/#addressing">01</a></td>
+</tr>
+<tr>
+<td><strong>Extended address</strong></td>
+<td>Random 64-bit MAC address of a Thread device, replaced after a factory reset: <a href="../theory/01-radio-802154-6lowpan/#addressing">01</a></td>
+</tr>
+<tr>
+<td><strong>Short address</strong></td>
+<td>16-bit address of a device, used in most frames after attaching; in Thread it is the RLOC16: <a href="../theory/01-radio-802154-6lowpan/#addressing">01</a></td>
+</tr>
+<tr>
+<td><strong>RLOC16</strong></td>
+<td>16-bit routing locator, the short address of a device in the mesh: <a href="../theory/02-ipv6-addressing/#rloc-layout">02</a></td>
+</tr>
+<tr>
+<td><strong>PAN ID</strong></td>
+<td>16-bit Personal Area Network Identifier; frames with another PAN ID are ignored: <a href="../theory/01-radio-802154-6lowpan/#addressing">01</a></td>
+</tr>
+<tr>
+<td><strong>PPDU</strong></td>
+<td>PHY Protocol Data Unit: the full packet on the air, with preamble, start-of-packet delimiter, PHY header and PSDU: <a href="../theory/01-radio-802154-6lowpan/#frame-structure-and-payload-budget">01</a></td>
+</tr>
+<tr>
+<td><strong>PSDU</strong></td>
+<td>PHY Service Data Unit: the MAC frame inside a PPDU, at most 127 bytes: <a href="../theory/01-radio-802154-6lowpan/#frame-structure-and-payload-budget">01</a></td>
+</tr>
+<tr>
+<td><strong>MHR / MFR</strong></td>
+<td>MAC Header and MAC Footer of a frame; the footer holds the FCS: <a href="../theory/01-radio-802154-6lowpan/#frame-structure-and-payload-budget">01</a></td>
+</tr>
+<tr>
+<td><strong>Frame Control</strong></td>
+<td>2-byte MAC header field: frame type, addressing modes, and flags such as security and ACK request: <a href="../theory/01-radio-802154-6lowpan/#frame-structure-and-payload-budget">01</a></td>
+</tr>
+<tr>
+<td><strong>ACK</strong></td>
+<td>Short frame that a receiver sends back at once, with the same Sequence Number, if the frame passed its FCS: <a href="../theory/01-radio-802154-6lowpan/#acknowledgments-and-retransmissions">01</a></td>
+</tr>
+<tr>
+<td><strong>Sequence Number</strong></td>
+<td>1-byte MAC frame counter used to detect duplicates and to match ACKs: <a href="../theory/01-radio-802154-6lowpan/#frame-structure-and-payload-budget">01</a></td>
+</tr>
+<tr>
+<td><strong>Auxiliary Security Header</strong></td>
+<td>6-byte header of a secured frame, holding the Frame Counter and the Key Index: <a href="../theory/01-radio-802154-6lowpan/#802154-frames-key-k_textmac">01</a></td>
+</tr>
+<tr>
+<td><strong>FCS</strong></td>
+<td>Frame Check Sequence: 16-bit CRC over a frame; a frame that fails it is not accepted: <a href="../theory/01-radio-802154-6lowpan/#frame-structure-and-payload-budget">01</a></td>
+</tr>
+<tr>
+<td><strong>AES-128-CCM</strong></td>
+<td>Cipher that encrypts a frame's payload and computes its MIC; used for MAC security: <a href="../theory/01-radio-802154-6lowpan/#802154-frames-key-k_textmac">01</a></td>
+</tr>
+<tr>
+<td><strong>MIC</strong></td>
+<td>Message Integrity Code: 4-byte tag over a secured frame's header and payload, so forged or changed frames are detected: <a href="../theory/01-radio-802154-6lowpan/#802154-frames-key-k_textmac">01</a></td>
+</tr>
+<tr>
+<td><strong>Frame Counter</strong></td>
+<td>Counter in each secured frame; a receiver drops a frame whose counter is not newer (replay protection): <a href="../theory/01-radio-802154-6lowpan/#802154-frames-key-k_textmac">01</a></td>
+</tr>
+<tr>
+<td><strong>Key Index</strong></td>
+<td>Field that tells which key encrypted a frame (the low bits of the KeySequence): <a href="../theory/01-radio-802154-6lowpan/#802154-frames-key-k_textmac">01</a></td>
+</tr>
+<tr>
+<td><strong>KeySequence</strong></td>
+<td>Counter that is incremented periodically (every 672 h by default); a new key pair is derived from it: <a href="../theory/01-radio-802154-6lowpan/#key-rotation-and-pskc">01</a></td>
+</tr>
+<tr>
+<td><strong>MLE</strong></td>
+<td>Mesh Link Establishment, the Thread control protocol (UDP port 19788) for attaching, link quality, advertisements and router promotion: <a href="../theory/04-mle-and-routing/">04</a></td>
+</tr>
+<tr>
+<td><strong>Network Key</strong></td>
+<td>128-bit key of the network; the MAC and MLE keys are derived from it: <a href="../theory/06-network-setup/">06</a></td>
+</tr>
+<tr>
+<td><strong>Matter</strong></td>
+<td>Common application-layer standard for smart home devices, over IPv6: <a href="../theory/07-application-layer/">07</a></td>
+</tr>
+<tr>
+<td><strong>CASE</strong></td>
+<td>Matter session set up with operational certificates; end-to-end encryption: <a href="../theory/07-application-layer/">07</a></td>
+</tr>
+<tr>
+<td><strong>MeshCoP</strong></td>
+<td>Mesh Commissioning Protocol: secure joining of a new device over the Thread radio: <a href="../theory/06-network-setup/">06</a></td>
+</tr>
+<tr>
+<td><strong>PSKc</strong></td>
+<td>Key derived from a passphrase that authenticates a Commissioner: <a href="../theory/06-network-setup/">06</a></td>
+</tr>
+<tr>
+<td><strong>CSMA-CA</strong></td>
+<td>Carrier Sense Multiple Access with Collision Avoidance: wait a random time, check that the channel is free, then send: <a href="../theory/01-radio-802154-6lowpan/#channel-access">01</a></td>
+</tr>
+<tr>
+<td><strong>CCA</strong></td>
+<td>Clear Channel Assessment: the radio listens before sending to see whether the channel is free: <a href="../theory/01-radio-802154-6lowpan/#channel-access">01</a></td>
+</tr>
+<tr>
+<td><strong>Fragmentation</strong></td>
+<td>Splitting a packet that is larger than one 802.15.4 frame into fragments, reassembled at the destination: <a href="../theory/01-radio-802154-6lowpan/#fragmentation-and-reassembly">01</a></td>
+</tr>
+<tr>
+<td><strong>Mesh-under</strong></td>
+<td>Routing inside the mesh at Layer 2, using the 6LoWPAN Mesh Header and RLOC16 addresses: <a href="../theory/01-radio-802154-6lowpan/#routing-l2-mesh-under-vs-l3-route-over">01</a></td>
+</tr>
+<tr>
+<td><strong>Route-over</strong></td>
+<td>Routing at Layer 3 (IPv6), used when a packet leaves the mesh: the Border Router decompresses it and forwards it with IPv6 routing: <a href="../theory/01-radio-802154-6lowpan/#routing-l2-mesh-under-vs-l3-route-over">01</a></td>
+</tr>
+<tr>
+<td><strong>IPHC</strong></td>
+<td>IP Header Compression: replaces the 40-byte IPv6 header with a 2-byte dispatch header: <a href="../theory/01-radio-802154-6lowpan/#ip-header-compression-iphc">01</a></td>
+</tr>
+<tr>
+<td><strong>Mesh Header</strong></td>
+<td>6LoWPAN header for mesh-under routing: Originator Address, Final Destination Address and Hops Left: <a href="../theory/01-radio-802154-6lowpan/#the-6lowpan-mesh-header">01</a></td>
+</tr>
+<tr>
+<td><strong>Border Router</strong></td>
+<td>Connects a Thread network to Wi-Fi/Ethernet: prefix, forwarding, NAT64, SRP server, Border Agent: <a href="../theory/07-application-layer/">07</a></td>
+</tr>
+<tr>
+<td><strong>Leader</strong></td>
+<td>The router that assigns Router IDs and owns the Network Data of a partition: <a href="../theory/04-mle-and-routing/">04</a></td>
+</tr>
+<tr>
+<td><strong>FTD</strong></td>
+<td>Full Thread Device: radio always on, can be a router: <a href="../theory/03-roles/#two-device-types">03</a></td>
+</tr>
+<tr>
+<td><strong>MTD</strong></td>
+<td>Minimal Thread Device: never routes, only has a parent, may sleep: <a href="../theory/03-roles/#two-device-types">03</a></td>
+</tr>
+<tr>
+<td><strong>Router</strong></td>
+<td>FTD that forwards packets for others and keeps routes to all other routers; at most 32 per partition: <a href="../theory/03-roles/#roles">03</a></td>
+</tr>
+<tr>
+<td><strong>REED</strong></td>
+<td>Router-Eligible End Device: a child that can be promoted to a router when the network needs one: <a href="../theory/03-roles/#roles">03</a></td>
+</tr>
+<tr>
+<td><strong>FED</strong></td>
+<td>Full End Device: an FTD child that never becomes a router: <a href="../theory/03-roles/#roles">03</a></td>
+</tr>
+<tr>
+<td><strong>MED</strong></td>
+<td>Minimal End Device: an MTD child with the radio always on: <a href="../theory/03-roles/#roles">03</a></td>
+</tr>
+<tr>
+<td><strong>SED</strong></td>
+<td>Sleepy End Device: sleeps and polls its parent for messages: <a href="../theory/05-sleepy-devices/#polling-sed">05</a></td>
+</tr>
+<tr>
+<td><strong>SSED</strong></td>
+<td>Synchronized Sleepy End Device: sleeps and wakes on a schedule shared with its parent (CSL): <a href="../theory/05-sleepy-devices/#csl-ssed">05</a></td>
+</tr>
+<tr>
+<td><strong>Parent / child</strong></td>
+<td>An end device is attached to one router, its parent, which forwards its traffic and holds messages while it sleeps: <a href="../theory/03-roles/#parent-and-child">03</a></td>
+</tr>
+<tr>
+<td><strong>Indirect transmission</strong></td>
+<td>The parent keeps messages for a sleepy child and sends them only when the child can receive: <a href="../theory/05-sleepy-devices/#indirect-transmission">05</a></td>
+</tr>
+<tr>
+<td><strong>Data Request (poll)</strong></td>
+<td>Short frame from a SED asking its parent whether messages are waiting: <a href="../theory/05-sleepy-devices/#polling-sed">05</a></td>
+</tr>
+<tr>
+<td><strong>CSL</strong></td>
+<td>Coordinated Sampled Listening: the child wakes at an agreed interval and the parent sends exactly then: <a href="../theory/05-sleepy-devices/#csl-ssed">05</a></td>
+</tr>
+<tr>
+<td><strong>Duty cycle</strong></td>
+<td>Part of time the radio is on; sets the power use of a sleepy device: <a href="../theory/05-sleepy-devices/#duty-cycle-and-power">05</a></td>
+</tr>
+<tr>
+<td><strong>Child timeout</strong></td>
+<td>Time after which a parent removes a child it has not heard from: <a href="../theory/05-sleepy-devices/#child-timeout">05</a></td>
+</tr>
+<tr>
+<td><strong>Partition</strong></td>
+<td>A set of Thread devices that reach each other and share one Leader: <a href="../theory/04-mle-and-routing/">04</a></td>
+</tr>
+<tr>
+<td><strong>Network Data</strong></td>
+<td>Partition-wide data owned by the Leader: prefixes, external routes, 6LoWPAN contexts, services: <a href="../theory/04-mle-and-routing/">04</a></td>
+</tr>
+<tr>
+<td><strong>Operational Dataset</strong></td>
+<td>The parameters shared by every device of a network: channel, PAN ID, XPAN ID, name, mesh-local prefix, Network Key, PSKc: <a href="../theory/06-network-setup/">06</a></td>
+</tr>
+<tr>
+<td><strong>PSKd</strong></td>
+<td>Per-device joining passphrase used by a Joiner in MeshCoP: <a href="../theory/06-network-setup/">06</a></td>
+</tr>
+<tr>
+<td><strong>Fabric</strong></td>
+<td>A Matter family of devices with one owner and one root certificate: <a href="../theory/07-application-layer/">07</a></td>
+</tr>
+<tr>
+<td><strong>OMR prefix</strong></td>
+<td>Off-Mesh Routable prefix published by a Border Router, reachable from outside Thread: <a href="../theory/07-application-layer/">07</a></td>
+</tr>
+<tr>
+<td><strong>NAT64</strong></td>
+<td>Translation between IPv6 and IPv4, done by the Border Router: <a href="../theory/07-application-layer/">07</a></td>
+</tr>
+<tr>
+<td><strong>SRP</strong></td>
+<td>Service Registration Protocol: a device registers its DNS-SD records on a server: <a href="../theory/07-application-layer/">07</a></td>
+</tr>
+<tr>
+<td><strong>DNS-SD</strong></td>
+<td>DNS Service Discovery: DNS records (PTR, SRV, TXT, AAAA) that describe a service: <a href="../theory/07-application-layer/">07</a></td>
+</tr>
+<tr>
+<td><strong>RCP</strong></td>
+<td>Radio Co-Processor: the chip is only the radio, the Thread stack runs on a host: <a href="../theory/07-application-layer/">07</a></td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../experiments/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Experiments and results">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Experiments and results
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.instant", "navigation.top", "navigation.footer", "toc.follow", "content.code.copy", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="../javascripts/fold-sidebars.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
