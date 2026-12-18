@@ -1,4 +1,4 @@
-# Sniffing the radio traffic
+# **Sniffing the radio traffic**
 
 `wpan0` on the Border Router only shows packets that reach the laptop's IP layer. To see all the 802.15.4 frames of the mesh (MLE, CoAP between nodes, 6LoWPAN), use a **second board flashed with `ot-rcp`** as a sniffer (the Border Router's own RCP is busy while OTBR runs):
 
@@ -10,7 +10,7 @@ scripts/sniffer.sh --write mesh.pcap   # or save to a file only
 
 The script finds the sniffer board (the `Thread_Co-Processor` that is not `RCP_DEVICE`) and installs `pyspinel` into `build/sniffer-venv` on the first run. Put the board close to the nodes you watch. Options: `scripts/sniffer.sh --help`.
 
-## Wireshark setup (once)
+## **Wireshark setup (once)**
 
 The frames are encrypted with the network key, so set:
 
@@ -19,7 +19,7 @@ The frames are encrypted with the network key, so set:
 
 Wireshark remembers both. Do not use Reload (Ctrl+R) in the live window: it breaks the pipe and stops the sniffer. Reload from the saved file instead.
 
-## Reading the capture
+## **Reading the capture**
 
 - Red rows with `ff03::2` as destination are not errors: Wireshark's rule "IPv6 hop limit low or unexpected" marks multicast packets with hop limit 63, which are copies forwarded by a router.
 - `Decryption error` warnings come from the sleepy children's polls: Wireshark does not know their extended addresses, because they joined before the capture started.

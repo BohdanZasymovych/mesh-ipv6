@@ -1,12 +1,12 @@
-# Testing the application nodes
+# **Testing the application nodes**
 
 Tests `ot-sed` and `ot-ssed` with an `ot-node` board acting as the router, then `ot-router` and the full chain. Results of these tests: [experiments.md](experiments.md). Message formats: [protocol.md](protocol.md).
 
-## Router setup
+## **Router setup**
 
 On the **router** board (`ot-node` firmware):
 
-1. [Create a network](../README.md#create-a-new-network-first-node), or [join an existing one](../README.md#add-a-node).
+1. [Create a network](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/README.md#create-a-new-network-first-node), or [join an existing one](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/README.md#add-a-node).
 2. Wait until `ot state` shows `leader` or `router`, then:
 
 ```
@@ -17,11 +17,11 @@ ot coap start
 
 3. Add the CoAP resource of the test below. CoAP resources are not saved: add them again after the router restarts.
 
-## Device setup
+## **Device setup**
 
-On the device under test, once: [join the network](../README.md#add-a-node) with the hex from the router, then set the router address with the command of the test below. Both are saved in flash, so on the next boot the device attaches and works by itself.
+On the device under test, once: [join the network](https://github.com/BohdanZasymovych/mesh-ipv6/blob/main/README.md#add-a-node) with the hex from the router, then set the router address with the command of the test below. Both are saved in flash, so on the next boot the device attaches and works by itself.
 
-## ot-sed
+## **ot-sed**
 
 | Step | Command |
 |---|---|
@@ -36,7 +36,7 @@ Check:
 - Connect P0.17 to GND: the SED logs `Trigger: sending a heartbeat now` and the router gets one extra request (one per press, holding does not repeat)
 - Power off the router: the SED logs `no response (ResponseTimeout)`, then `Thread role: detached` and the heartbeat stops. Power it on again and run `ot coap start`, `ot coap resource hb` on it: the SED reattaches and the heartbeat restarts
 
-## ot-ssed
+## **ot-ssed**
 
 | Step | Command |
 |---|---|
@@ -60,7 +60,7 @@ Check:
 - Send nothing for 60 s: SSED log `DISPLAY stale: ...`
 - Latency: from the router, `ot ping <SSED ML-EID>` answers within about one CSL period (≤ 0.5 s); `ot ping <SED ML-EID>` to an `ot-sed` board only after its next poll (up to 3 s)
 
-## ot-router
+## **ot-router**
 
 Flash `ot-router` to one board and a plain `ot-node` to another one as a fake client. Built with the same `thread.dataset`, both join the network by themselves. On the router, `router status` shows the role (`leader` or `router`) and the `ml-eid` to copy.
 
@@ -83,7 +83,7 @@ Check:
 - Router log: `HB ... ev=first`, `HB ... seq=3 missed=1 ev=gap` and two `PUSH ... result=sent`. `router data`: `received=2 missed=1`
 - `ot coap get` prints the JSON as hex bytes: decode with `echo <hex> | xxd -r -p`
 
-## Full chain
+## **Full chain**
 
 `ot-router`, `ot-sed` and `ot-ssed`, all built with the same `thread.dataset`, so they join the network by themselves. Once, with the router's ML-EID from `router status`:
 

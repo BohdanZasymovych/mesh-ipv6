@@ -22,9 +22,9 @@ ot-ssed/        Synchronized Sleepy End Device (CSL): display node, receives val
 ot-router/      storage router (FTD): receives heartbeats, stores them, pushes them to subscribers
 common/         code shared by the firmware apps: Thread autostart, LED, low power, heartbeat parser (see common/README.md)
 monitor/        laptop UI for the topology reported by an ot-node monitor board (see monitor/README.md)
-compose.yaml    OpenThread Border Router in Docker, uses an ot-rcp board
+docker-compose.yml  OpenThread Border Router in Docker, uses an ot-rcp board
 scripts/        build, flash, dataset, Border Router, Matter plug and sniffer helpers
-docs/           border-router.md (laptop as Border Router + IKEA Matter plug), protocol.md (CoAP messages), testing.md, sniffer.md (Wireshark capture of the radio traffic), experiments.md (results)
+docs/           theory/ (how Thread and IPv6 work), glossary.md, border-router.md (laptop as Border Router + IKEA Matter plug), protocol.md (CoAP messages), testing.md, sniffer.md (Wireshark capture of the radio traffic), experiments.md (results); start with docs/README.md
 .env.example    per-machine settings, copy to .env
 ```
 

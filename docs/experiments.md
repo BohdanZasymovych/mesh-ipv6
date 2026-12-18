@@ -1,4 +1,4 @@
-# Experiments and results
+# **Experiments and results**
 
 What we measured on the hardware, how, and what we learned. The setup and commands for each test are in [testing.md](testing.md); the message formats in [protocol.md](protocol.md).
 
@@ -12,7 +12,7 @@ Hardware: nRF52840 boards (nice!nano) with NCS v3.4.2, OpenThread 1.4 (Nordic li
 
 Times in the tables come from the router log: every heartbeat line carries the router's uptime, e.g. `HB id=6d2d boot=4 seq=65 ... rx_ms=617872`, so intervals and outages are differences of `rx_ms`.
 
-## 1. SED heartbeat, with an `ot-node` board as the router
+## **1. SED heartbeat, with an `ot-node` board as the router**
 
 **What:** the SED sends a CoAP heartbeat that the router receives, and the extra paths (manual send, GPIO trigger, period change) work.
 
@@ -28,7 +28,7 @@ Times in the tables come from the router log: every heartbeat line carries the r
 
 **Conclusion:** the SED heartbeat, the trigger and the runtime settings behave as designed; one `seq` per attempt makes gaps visible at the receiver.
 
-## 2. Losing the parent: SED, CON and NON
+## **2. Losing the parent: SED, CON and NON**
 
 **What:** what a sleepy device notices when its router disappears.
 
@@ -48,7 +48,7 @@ $$T_0\,(1 + 2 + 4 + 8 + 16) = 31\,T_0 \in [62, 93]\ \text{s}.$$
 
 **Conclusion:** CON detects a dead receiver but only after 1 to 1.5 minutes; NON is blind to it. For loss measurements NON is the cleaner choice (one `seq` = one transmission), for "is the link alive" CON.
 
-## 3. SSED on its own
+## **3. SSED on its own**
 
 **What:** the SSED shell, settings and CSL period handling, with no router.
 
@@ -60,7 +60,7 @@ $$T_0\,(1 + 2 + 4 + 8 + 16) = 31\,T_0 \in [62, 93]\ \text{s}.$$
 | Reboot | target and CSL period restored from flash |
 | No data for 60 s | `DISPLAY stale: no data for 60 s` |
 
-## 4. Full chain: SED → router → SSED
+## **4. Full chain: SED → router → SSED**
 
 **What:** the publish/subscribe flow through the storage router.
 
@@ -77,7 +77,7 @@ $$T_0\,(1 + 2 + 4 + 8 + 16) = 31\,T_0 \in [62, 93]\ \text{s}.$$
 
 **Conclusion:** the SED and the SSED never talk to each other; the router stores and republishes, which decouples the sensor from the display.
 
-## 5. Recovery after a restart
+## **5. Recovery after a restart**
 
 **What:** how long each failure interrupts the data flow, and whether everything recovers without commands.
 
@@ -93,7 +93,7 @@ The router needs about 34 s because, before forming a partition of its own, it t
 
 **Conclusion:** every board recovers on its own; the single router is the weak point (about 40 s without data). A second router should shorten this, since the children could reattach to it (not tested yet).
 
-## 6. Latency: polling (SED) vs CSL (SSED)
+## **6. Latency: polling (SED) vs CSL (SSED)**
 
 **What:** how long the router waits before a frame reaches a sleepy device.
 
@@ -118,7 +118,7 @@ With pings at random times the expected wait is half the period: $T_{\text{wait}
 
 **Conclusion:** CSL delivers to a sleeping device within one CSL period, without the device asking. At 500 ms the SSED answers about 3.5 times faster than the SED that polls every 3 s, and it polls far less often (every 19 s). The CSL period is a direct trade-off: latency is proportional to $T_{\text{CSL}}$, while the number of receive windows, and with it the energy, is proportional to $1/T_{\text{CSL}}$. At 2000 ms the SSED is no faster than the SED.
 
-## 7. Confirmable pushes and a dead subscriber
+## **7. Confirmable pushes and a dead subscriber**
 
 **What:** whether the router notices a subscriber that is gone.
 
@@ -138,7 +138,7 @@ While the SSED was off, `router status` showed `children: 1`: the router had als
 
 **Conclusion:** CON lets the router clean up dead subscribers, but slowly: about 75 to 90 s per message and about 2 minutes to drop a subscriber. With NON (the default) it would keep pushing into the void until the 900 s subscription timeout.
 
-## Problems found while testing
+## **Problems found while testing**
 
 | Problem | Effect | Fix |
 |---|---|---|
@@ -150,7 +150,7 @@ While the SSED was off, `router status` showed `children: 1`: the router had als
 | OpenThread CLI prints payloads in pieces | the prompt `uart:~$` can appear inside a hex payload | drop it before decoding |
 | A wire touched to GND bounces | several triggers per touch (up to 3 within a second) | expected; a real button with the 50 ms debounce gives one |
 
-## Not measured yet
+## **Not measured yet**
 
 - Loss over distance and through walls (with NON heartbeats)
 - Energy use with the `low_power` variants on battery
