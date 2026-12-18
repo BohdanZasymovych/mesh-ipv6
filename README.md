@@ -143,6 +143,17 @@ One `ot-node` board built as the monitor asks all routers for their tables and s
 
 Setup and UI: [monitor](monitor/README.md). Firmware: [ot-node](ot-node/README.md#topology-monitor).
 
+## Radio traffic in Wireshark
+
+![Wireshark capture of the mesh](assets/network_traffic.png)
+
+A second `ot-rcp` board used as a sniffer captures the 802.15.4 frames of the mesh ([docs/sniffer.md](docs/sniffer.md)). The capture shows one topology sweep:
+
+- **Query:** the monitor (`0x7800`) multicasts a diagnostic query (`/d/dq`, `ff03::2`).
+- **Answer:** router `0xe800` replies in two 6LoWPAN fragments (`/d/da`, `Len=124`), and the monitor acknowledges it (`Len=6`).
+- **Red rows:** the router's repeats of the query (hop limit 63, MPL forwarding).
+- **Other frames:** MLE advertisements of the two routers, polls (`Data Request`) of the sleepy children `0xe801` (every 3 s) and `0xe802` (about every 20 s), and 5-byte link-layer ACKs.
+
 ## Border Router and Matter plug
 
 A laptop with one `ot-rcp` board becomes a Thread Border Router that connects the mesh to the normal network and controls an IKEA GRILLPLATS Matter plug over IPv6. Setup, scripts and troubleshooting: [docs/border-router.md](docs/border-router.md).
