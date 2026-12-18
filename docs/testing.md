@@ -102,17 +102,3 @@ Check:
 - Unplug and plug in any board: it rejoins by itself; the SSED subscribes again (`SUB refresh`). The router keeps its data in RAM only, so after its restart `router data` starts empty
 
 From the laptop through the Border Router: `coap-client -m get coap://[<router OMR address>]/hb` (the router's address with the Border Router's prefix, `ot ipaddr` on the router).
-
-## Sniffing the radio traffic
-
-`wpan0` on the Border Router only shows packets that reach the laptop's IP layer. To see all the 802.15.4 frames of the mesh (MLE, CoAP between nodes, 6LoWPAN), use a **second board flashed with `ot-rcp`** as a sniffer (the Border Router's own RCP is busy):
-
-```bash
-scripts/build.sh ot-rcp --flash   # on the spare board (double-tap RST)
-scripts/sniffer.sh                                   # opens Wireshark live and also saves logs/sniffer-<time>.pcap
-scripts/sniffer.sh --write mesh.pcap                 # or save to a file
-```
-
-The script finds the sniffer board (the `Thread_Co-Processor` that is not `RCP_DEVICE`) and installs `pyspinel` into `build/sniffer-venv` on the first run. Put the board close to the nodes you watch. Options: `scripts/sniffer.sh --help`.
-
-The frames are encrypted, so once in Wireshark: Edit, Preferences, Protocols, IEEE 802.15.4, Decryption Keys, add the output of `scripts/sniffer.sh --key` with key index 1 and key hash "Thread hash". Wireshark remembers it. Do not use Reload (Ctrl+R) in the live window, it breaks the pipe and stops the sniffer: reload from the saved file instead. The key is the network key: do not share or commit it.

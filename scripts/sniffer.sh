@@ -4,7 +4,7 @@
 # Border Router's own RCP is busy with OTBR. The first run installs pyspinel into build/sniffer-venv.
 #
 # Usage: scripts/sniffer.sh [--port PORT] [--channel N] [--write FILE.pcap] [-- SNIFFER_ARGS]
-#        scripts/sniffer.sh --key    print the network key to enter in Wireshark (see docs/testing.md)
+#        scripts/sniffer.sh --key    print the network key to enter in Wireshark (see docs/sniffer.md)
 #   --port     serial port of the sniffer board (default: the only Thread_Co-Processor that is not RCP_DEVICE)
 #   --channel  Thread channel (default THREAD_CHANNEL, 25)
 #   --write    save to a file instead of opening Wireshark
@@ -77,6 +77,6 @@ fi
 command -v wireshark >/dev/null || die "wireshark not found: sudo apt install wireshark"
 mkdir -p -m 700 "$LOG_DIR"
 save="$LOG_DIR/sniffer-$(date +%Y%m%d-%H%M%S).pcap"
-info "Sniffing channel $channel on $port. In Wireshark, set the network key once (scripts/sniffer.sh --key, docs/testing.md)"
+info "Sniffing channel $channel on $port. In Wireshark, set the network key once (scripts/sniffer.sh --key, docs/sniffer.md)"
 info "Also saved to ${save#"$REPO_ROOT"/}. Do not use Reload (Ctrl+R) in the live window: it breaks the pipe. Open the file instead"
 "${sniff[@]}" | tee "$save" | wireshark -k -i -

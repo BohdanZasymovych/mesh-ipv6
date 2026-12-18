@@ -24,7 +24,7 @@ common/         code shared by the firmware apps: Thread autostart, LED, low pow
 monitor/        laptop UI for the topology reported by an ot-node monitor board (see monitor/README.md)
 compose.yaml    OpenThread Border Router in Docker, uses an ot-rcp board
 scripts/        build, flash, dataset, Border Router, Matter plug and sniffer helpers
-docs/           border-router.md (laptop as Border Router + IKEA Matter plug), protocol.md (CoAP messages), testing.md, experiments.md (results)
+docs/           border-router.md (laptop as Border Router + IKEA Matter plug), protocol.md (CoAP messages), testing.md, sniffer.md (Wireshark capture of the radio traffic), experiments.md (results)
 .env.example    per-machine settings, copy to .env
 ```
 
