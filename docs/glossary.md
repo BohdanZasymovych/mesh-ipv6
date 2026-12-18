@@ -48,6 +48,20 @@ Short definitions. Each term links to the file that explains it.
 | **Mesh Header** | 6LoWPAN header for mesh-under routing: Originator Address, Final Destination Address and Hops Left: [01](theory/01-radio-802154-6lowpan.md#the-6lowpan-mesh-header) |
 | **Border Router** | Connects a Thread network to Wi-Fi/Ethernet: prefix, forwarding, NAT64, SRP server, Border Agent: [07](theory/07-application-layer.md) |
 | **Leader** | The router that assigns Router IDs and owns the Network Data of a partition: [04](theory/04-mle-and-routing.md) |
+| **FTD** | Full Thread Device: radio always on, can be a router: [03](theory/03-roles.md#two-device-types) |
+| **MTD** | Minimal Thread Device: never routes, only has a parent, may sleep: [03](theory/03-roles.md#two-device-types) |
+| **Router** | FTD that forwards packets for others and keeps routes to all other routers; at most 32 per partition: [03](theory/03-roles.md#roles) |
+| **REED** | Router-Eligible End Device: a child that can be promoted to a router when the network needs one: [03](theory/03-roles.md#roles) |
+| **FED** | Full End Device: an FTD child that never becomes a router: [03](theory/03-roles.md#roles) |
+| **MED** | Minimal End Device: an MTD child with the radio always on: [03](theory/03-roles.md#roles) |
+| **SED** | Sleepy End Device: sleeps and polls its parent for messages: [05](theory/05-sleepy-devices.md#polling-sed) |
+| **SSED** | Synchronized Sleepy End Device: sleeps and wakes on a schedule shared with its parent (CSL): [05](theory/05-sleepy-devices.md#csl-ssed) |
+| **Parent / child** | An end device is attached to one router, its parent, which forwards its traffic and holds messages while it sleeps: [03](theory/03-roles.md#parent-and-child) |
+| **Indirect transmission** | The parent keeps messages for a sleepy child and sends them only when the child can receive: [05](theory/05-sleepy-devices.md#indirect-transmission) |
+| **Data Request (poll)** | Short frame from a SED asking its parent whether messages are waiting: [05](theory/05-sleepy-devices.md#polling-sed) |
+| **CSL** | Coordinated Sampled Listening: the child wakes at an agreed interval and the parent sends exactly then: [05](theory/05-sleepy-devices.md#csl-ssed) |
+| **Duty cycle** | Part of time the radio is on; sets the power use of a sleepy device: [05](theory/05-sleepy-devices.md#duty-cycle-and-power) |
+| **Child timeout** | Time after which a parent removes a child it has not heard from: [05](theory/05-sleepy-devices.md#child-timeout) |
 | **Partition** | A set of Thread devices that reach each other and share one Leader: [04](theory/04-mle-and-routing.md) |
 | **Network Data** | Partition-wide data owned by the Leader: prefixes, external routes, 6LoWPAN contexts, services: [04](theory/04-mle-and-routing.md) |
 | **Operational Dataset** | The parameters shared by every device of a network: channel, PAN ID, XPAN ID, name, mesh-local prefix, Network Key, PSKc: [06](theory/06-network-setup.md) |
