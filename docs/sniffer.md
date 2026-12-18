@@ -8,7 +8,7 @@ scripts/sniffer.sh                # opens Wireshark live and also saves logs/sni
 scripts/sniffer.sh --write mesh.pcap   # or save to a file only
 ```
 
-The script finds the sniffer board (the `Thread_Co-Processor` that is not `RCP_DEVICE`) and installs `pyspinel` into `build/sniffer-venv` on the first run. Put the board close to the nodes you watch. Options: `scripts/sniffer.sh --help`.
+The script uses `SNIFFER_DEVICE` from `.env` as the sniffer board, or else finds it (the `Thread_Co-Processor` that is not `RCP_DEVICE`) and installs `pyspinel` into `build/sniffer-venv` on the first run. Put the board close to the nodes you watch. Options: `scripts/sniffer.sh --help`.
 
 ## **Wireshark setup (once)**
 

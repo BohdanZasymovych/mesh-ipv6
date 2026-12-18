@@ -5,7 +5,8 @@
 #
 # Usage: scripts/sniffer.sh [--port PORT] [--channel N] [--write FILE.pcap] [-- SNIFFER_ARGS]
 #        scripts/sniffer.sh --key    print the network key to enter in Wireshark (see docs/sniffer.md)
-#   --port     serial port of the sniffer board (default: the only Thread_Co-Processor that is not RCP_DEVICE)
+#   --port     serial port of the sniffer board (default: SNIFFER_DEVICE from .env, else the only
+#              Thread_Co-Processor that is not RCP_DEVICE)
 #   --channel  Thread channel (default THREAD_CHANNEL, 25)
 #   --write    save to a file instead of opening Wireshark
 #   --         pass the rest to pyspinel's sniffer.py (e.g. -- --rssi)
@@ -14,7 +15,7 @@ source "$(dirname "$0")/lib.sh"
 print_help_if_asked "$@"
 
 VENV="$REPO_ROOT/build/sniffer-venv"
-port="" channel="$THREAD_CHANNEL" out="" extra=()
+port="${SNIFFER_DEVICE:-}" channel="$THREAD_CHANNEL" out="" extra=()
 
 # network_key: the 16-byte network key from DATASET_FILE (TLV type 5), as hex.
 network_key() {
