@@ -34,6 +34,7 @@
 #endif // CONFIG_AUTO_UPDATE_RCP
 #elif CONFIG_OPENTHREAD_ENABLED
 #include <platform/ESP32/OpenthreadLauncher.h>
+#include "thread_autostart.h"
 #endif // CONFIG_OPENTHREAD_BORDER_ROUTER
 
 #if CONFIG_CUSTOM_REVOKED_DAC_CHAIN_CHECK
@@ -114,6 +115,10 @@ extern "C" void app_main()
     /* Matter start */
     err = esp_matter::start(app_event_cb);
     ABORT_APP_ON_FAILURE(err == ESP_OK, ESP_LOGE(TAG, "Failed to start Matter, err:%d", err));
+
+#if CONFIG_OPENTHREAD_ENABLED && !CONFIG_OPENTHREAD_BORDER_ROUTER
+    thread_autostart();
+#endif
 
 #if CONFIG_OPENTHREAD_BORDER_ROUTER && CONFIG_AUTO_UPDATE_RCP
     {

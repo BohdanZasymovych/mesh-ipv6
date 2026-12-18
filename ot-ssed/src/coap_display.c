@@ -178,7 +178,7 @@ static void display_request(void* context, otMessage* message, const otMessageIn
     handle_payload(from, payload, len);
 }
 
-// --- Subscription: POST /sub to the router (provisional contract) ---
+// --- Subscription: POST /sub to the router (docs/protocol.md) ---
 
 // Called with the OpenThread mutex held
 static void sub_failed(void) {
@@ -259,7 +259,7 @@ static void sub_handler(struct k_work* work) {
             sub_failed();
         } else {
             atomic_set(&sub_state, SUB_PENDING);
-            LOG_INF("POST /%s %s to [%s] (provisional contract)", URI_SUB, SUB_PAYLOAD, target_str);
+            LOG_INF("POST /%s %s to [%s]", URI_SUB, SUB_PAYLOAD, target_str);
         }
     }
     openthread_mutex_unlock();

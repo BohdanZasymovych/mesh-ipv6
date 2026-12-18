@@ -121,6 +121,7 @@ int update_parse(const char* buf, size_t len, struct update* u) {
         } else if (strcmp(key, "v") == 0) {
             strcpy(u->v, val);
             u->has_v = true;
+            u->v_quoted = quoted;
         }
 
         p = skip_ws(p, end);
@@ -174,7 +175,11 @@ enum update_event update_track(struct tracker* t, const struct update* u, uint32
         ev = UPDATE_FIRST;
     } else if (u->boot != s->last.boot) {
         ev = UPDATE_NEW_BOOT;
+        s->reboots++;
+        t->reboots++;
     } else if (u->seq <= s->last.seq) {
+        s->duplicates++;
+        t->duplicates++;
         return UPDATE_OLD;
     } else if (u->seq == s->last.seq + 1) {
         ev = UPDATE_IN_ORDER;
@@ -191,12 +196,67 @@ enum update_event update_track(struct tracker* t, const struct update* u, uint32
     return ev;
 }
 
+int update_find(const struct tracker* t, const char* id) {
+    for (size_t i = 0; i < CONFIG_MESH_UPDATE_MAX_SENDERS; i++) {
+        if (t->senders[i].used && strcmp(t->senders[i].last.id, id) == 0) return (int) i;
+    }
+    return -1;
+}
+
+int json_get_string(const char* buf, size_t len, const char* key, char* out, size_t out_len) {
+    const char* p = buf;
+    const char* end = buf + len;
+
+    p = skip_ws(p, end);
+    if (p == end || *p++ != '{') return -EINVAL;
+
+    for (;;) {
+        char k[KEY_MAX];
+        const char* next;
+        bool match;
+
+        p = skip_ws(p, end);
+        if (p < end && *p == '}') return -ENOENT;
+        if (p == end || *p != '"') return -EINVAL;
+
+        next = parse_string(p, end, k, sizeof(k));
+        if (next == NULL) {
+            k[0] = '\0';
+            next = parse_string(p, end, NULL, 0);
+        }
+        if (next == NULL) return -EINVAL;
+        p = skip_ws(next, end);
+        if (p == end || *p++ != ':') return -EINVAL;
+        p = skip_ws(p, end);
+        if (p == end) return -EINVAL;
+
+        match = strcmp(k, key) == 0;
+        if (*p == '"') {
+            p = parse_string(p, end, match ? out : NULL, out_len);
+            if (p == NULL) return -EINVAL;
+            if (match) return 0;
+        } else {
+            if (match) return -EINVAL;
+            p = parse_token(p, end, NULL, 0);
+            if (p == NULL) return -EINVAL;
+        }
+
+        p = skip_ws(p, end);
+        if (p < end && *p == ',') {
+            p++;
+            continue;
+        }
+        if (p < end && *p == '}') return -ENOENT;
+        return -EINVAL;
+    }
+}
+
 const char* update_event_str(enum update_event ev) {
     switch (ev) {
         case UPDATE_FIRST: return "first";
-        case UPDATE_IN_ORDER: return "in order";
+        case UPDATE_IN_ORDER: return "in_order";
         case UPDATE_GAP: return "gap";
-        case UPDATE_NEW_BOOT: return "new boot";
+        case UPDATE_NEW_BOOT: return "new_boot";
         case UPDATE_OLD: return "old";
     }
     return "?";

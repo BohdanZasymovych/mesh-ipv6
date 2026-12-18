@@ -46,6 +46,8 @@ nav:
       - border-router.md
       - protocol.md
       - testing.md
+      - sniffer.md
+      - experiments.md
   - Glossary: glossary.md
 
 markdown_extensions:

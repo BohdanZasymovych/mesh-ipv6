@@ -34,7 +34,7 @@ MAX_EVENTS = 50
 
 # Answers to a sweep arrive within milliseconds to a second. Only after this many seconds does
 # a node that did not answer count as having missed the sweep (avoids flicker right after each request).
-SWEEP_GRACE_S = 5
+SWEEP_GRACE_S = 3
 
 # The sweep is one unacknowledged multicast, so a single lost packet looks like a missed answer.
 # A node counts as not answering only after this many completed sweeps in a row without an answer.
